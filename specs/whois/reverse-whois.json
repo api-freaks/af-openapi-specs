@@ -3,7 +3,7 @@
   "info": {
     "title": "Reverse WHOIS API - Search Domains by Owner Name, Email, Company, or Keyword",
     "version": "1.0.0",
-    "description": "Search all domain names registered under a particular owner, email, company name, or keyword using reverse WHOIS lookup. Returns matching domains with full registration details (default mode) or a condensed summary (mini mode). Supports exact-match filtering and paginated results (50 per page in default mode, 100 in mini mode). At least one search parameter (keyword, email, owner, or company) is required. A 404 is returned when no domains match the search criteria.",
+    "description": "Search current and historical WHOIS records for the domains registered under an email address, company, owner name or keyword. Returns matching domains with full registration details (default mode, up to 50 per page) or key fields (mini mode, up to 100 per page). Send exactly one of keyword, email, owner or company per request. A search with no matches returns 404 and costs no credits.",
     "contact": {
       "name": "APIFreaks Support",
       "url": "https://apifreaks.com/contact",
@@ -28,7 +28,7 @@
             "name": "format",
             "in": "query",
             "required": false,
-            "description": "Format of the response.",
+            "description": "json (default) or xml. An unsupported value returns 406.",
             "schema": {
               "type": "string",
               "enum": ["json", "xml"],
@@ -39,16 +39,18 @@
             "name": "keyword",
             "in": "query",
             "required": false,
-            "description": "Keyword to search for in domain names (case-insensitive pattern matching).",
+            "description": "Text to find in domain names, 3 to 63 characters, case-insensitive. By default it matches any domain name that contains the text (keyword=airbnb also returns 123airbnb.com); with exact=true it matches only domains named exactly that text, on any extension. Send only one of keyword, email, owner or company.",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 63
             }
           },
           {
             "name": "email",
             "in": "query",
             "required": false,
-            "description": "Email address to search for in registrant records (case-insensitive exact or regex match; * wildcard supported).",
+            "description": "Registrant email address to search for. A full address matches that address exactly, ignoring case. Use * in the part before the @ to stand for any characters, for example *@example.com or sales*@example.com, and give the domain after the @ in full. Wide patterns on large mail domains can run for minutes. exact has no effect on email. Send only one of keyword, email, owner or company.",
             "schema": {
               "type": "string"
             }
@@ -57,7 +59,7 @@
             "name": "owner",
             "in": "query",
             "required": false,
-            "description": "Registrant or owner name to search for (full-text phrase matching).",
+            "description": "Registrant (owner) name to search for, ignoring case. By default it matches names that contain the words you send; exact=true returns only records with exactly that name. Some registries put the company in this field, so search it as well as company. Send only one of keyword, email, owner or company.",
             "schema": {
               "type": "string"
             }
@@ -66,7 +68,7 @@
             "name": "company",
             "in": "query",
             "required": false,
-            "description": "Organization or company name to search for (full-text phrase matching).",
+            "description": "Registrant organization or company name to search for, ignoring case. By default it matches names that contain the words you send, so company=Google also returns Google LLC and Google Inc.; exact=true returns only records filed under exactly that name. Send only one of keyword, email, owner or company.",
             "schema": {
               "type": "string"
             }
@@ -75,7 +77,7 @@
             "name": "exact",
             "in": "query",
             "required": false,
-            "description": "Set to true to return only exact matches for keyword, owner, or company. Default is false.",
+            "description": "true returns only exact matches for keyword, owner or company. It has no effect on email. Default false.",
             "schema": {
               "type": "boolean",
               "default": false
@@ -85,7 +87,7 @@
             "name": "mode",
             "in": "query",
             "required": false,
-            "description": "Response detail level. 'default' returns full WHOIS data per domain; 'mini' returns only key fields.",
+            "description": "default returns the full WHOIS record of each match, up to 50 per page. mini returns domain_name, create_date, update_date, expiry_date, name, email and company_name, up to 100 per page. Both cost the same per request. Any other value returns 400.",
             "schema": {
               "type": "string",
               "enum": ["default", "mini"],
@@ -96,7 +98,7 @@
             "name": "page",
             "in": "query",
             "required": false,
-            "description": "Page number for paginated results.",
+            "description": "Page of results to return, starting at 1. total_Pages in the response is the last page. Each page is a separate request and is billed like a search.",
             "schema": {
               "type": "integer",
               "default": 1
@@ -188,6 +190,17 @@
                     }
                   }
                 }
+              },
+              "application/xml": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReverseWhoisResponse"
+                },
+                "examples": {
+                  "miniMode": {
+                    "summary": "Mini mode as XML (company=Spotify AB, exact=true, mode=mini, format=xml; live 26 Nov 2026, first rows)",
+                    "value": "<ReverseWhoisMiniResponse>\n  <total_Result>763</total_Result>\n  <total_Pages>8</total_Pages>\n  <current_Page>1</current_Page>\n  <whois_domains_historical>\n    <domainInfo>\n      <num>1</num>\n      <domain_name>preact.com</domain_name>\n      <create_date>1997-01-28</create_date>\n      <update_date>2026-01-22</update_date>\n      <expiry_date>2027-01-29</expiry_date>\n      <email>Contact Form located at https://ext.abion.com/whoismail/</email>\n      <company_name>Spotify AB</company_name>\n    </domainInfo>\n    <domainInfo>\n      <num>2</num>\n      <domain_name>soundtrap.com</domain_name>\n      <create_date>1998-04-13</create_date>\n      <update_date>2023-07-12</update_date>\n      <expiry_date>2024-04-12</expiry_date>\n      <company_name>Spotify AB</company_name>\n    </domainInfo>\n  </whois_domains_historical>\n</ReverseWhoisMiniResponse>"
+                  }
+                }
               }
             },
             "headers": {
@@ -203,7 +216,7 @@
             }
           },
           "400": {
-            "description": "Bad Request -- Missing API key, missing or invalid search parameters, or an unsupported mode",
+            "description": "Bad Request -- Missing API key, missing or invalid search parameters (such as a keyword shorter than 3 characters), or an unsupported mode. No credits charged.",
             "content": {
               "application/json": {
                 "schema": {
@@ -231,13 +244,21 @@
                     }
                   },
                   "invalidMode": {
-                    "summary": "Unsupported mode value (live upstream error)",
+                    "summary": "Unsupported mode value (mode must be default or mini)",
                     "value": {
                       "timestamp": "2026-11-20T11:13:00.645837354Z",
                       "status": 400,
                       "error": "Invalid Param Exception",
-                      "message": "Please pass domain param correct value [For Technical Support: support@apifreaks.com]",
-                      "path": "/v1.0/whois"
+                      "message": "Please pass domain param correct value [For Technical Support: support@apifreaks.com]"
+                    }
+                  },
+                  "keywordTooShort": {
+                    "summary": "Keyword shorter than 3 characters (keyword=ab)",
+                    "value": {
+                      "timestamp": "2026-11-26T13:56:58.821893817Z",
+                      "status": 400,
+                      "error": "Invalid Param Exception",
+                      "message": "Invalid keyword parameter"
                     }
                   }
                 }
@@ -256,7 +277,7 @@
             }
           },
           "404": {
-            "description": "Not Found -- No domains match the search criteria, or the HTTP method is not supported by the endpoint",
+            "description": "Not Found -- No domains match the search criteria (no credits charged), or the HTTP method is not supported by the endpoint",
             "content": {
               "application/json": {
                 "schema": {
@@ -269,8 +290,7 @@
                       "timestamp": "2026-11-20T11:12:59.683452852Z",
                       "status": 404,
                       "error": "Record Not Found",
-                      "message": "Record not found",
-                      "path": "/v1.0/whois"
+                      "message": "Record not found"
                     }
                   },
                   "resourceNotFound": {
@@ -444,24 +464,33 @@
               }
             }
           },
+          "408": {
+            "description": "Request Timeout -- the search ran too long, usually a wide email pattern on a large mail domain. Narrow the pattern and retry. Costs no credits.",
+            "headers": {
+              "X-AF-Credits-Cost": {
+                "$ref": "#/components/headers/X-AF-Credits-Cost"
+              },
+              "X-Concurrent-Threads": {
+                "$ref": "#/components/headers/X-Concurrent-Threads"
+              },
+              "X-Concurrent-Threads-Active": {
+                "$ref": "#/components/headers/X-Concurrent-Threads-Active"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "412": {
             "description": "Precondition Failed -- API plan request limit exceeded and subscription canceled",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "examples": {
-                  "planLimitExceeded": {
-                    "summary": "API plan request limit exceeded",
-                    "value": {
-                      "timestamp": "2024-07-10T13:47:02.486Z",
-                      "status": 412,
-                      "error": "Fetching Whois Data Failed",
-                      "message": "You have exceeded the limit of api plan requests and your subscription is canceled. [For Technical Support email at: support@apifreaks.com]",
-                      "path": "/v1.0/domain/whois/reverse"
-                    }
-                  }
                 }
               }
             },
@@ -485,16 +514,6 @@
                   "$ref": "#/components/schemas/ErrorResponse"
                 },
                 "examples": {
-                  "surchargeLimitExceeded": {
-                    "summary": "Surcharge request limit exceeded",
-                    "value": {
-                      "timestamp": "2024-07-10T13:47:02.486Z",
-                      "status": 413,
-                      "error": "Fetching Whois Data Failed",
-                      "message": "You have exceeded the limit of Surcharge Requests [allowed_surcharge_request_no]. Please upgrade your plan. [For Technical Support email at: support@apifreaks.com]",
-                      "path": "/v1.0/domain/whois/reverse"
-                    }
-                  },
                   "creditsLimitExceeded": {
                     "summary": "API credits request limit exceeded",
                     "value": {
@@ -523,21 +542,17 @@
             }
           },
           "429": {
-            "description": "Too Many Requests -- Per-minute request limit reached",
+            "description": "Too Many Requests -- more requests than your plan allows; Reverse WHOIS is limited by concurrency (see X-Concurrent-Threads). Wait for a request to finish, then retry. Costs no credits.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 },
                 "examples": {
-                  "rateLimited": {
-                    "summary": "Per-minute request limit reached",
+                  "concurrencyLimit": {
+                    "summary": "Concurrency limit reached (message as documented for the platform)",
                     "value": {
-                      "timestamp": "2024-07-10T13:47:02.486Z",
-                      "status": 429,
-                      "error": "Fetching Whois Data Failed",
-                      "message": "Please slow down. Your maximum request limit per minute reached.",
-                      "path": "/v1.0/domain/whois/reverse"
+                      "message": "Please slow down. Allowed Maximum concurrent request limit has been reached."
                     }
                   }
                 }
@@ -590,18 +605,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "examples": {
-                  "internalError": {
-                    "summary": "Internal server error",
-                    "value": {
-                      "timestamp": "2024-07-10T13:47:02.486Z",
-                      "status": 500,
-                      "error": "Fetching Whois Data Failed",
-                      "message": "Internal Server error occurred. [For Technical Support email at: support@apifreaks.com]",
-                      "path": "/v1.0/domain/whois/reverse"
-                    }
-                  }
                 }
               }
             },
@@ -623,18 +626,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "examples": {
-                  "serviceUnavailable": {
-                    "summary": "Service unavailable",
-                    "value": {
-                      "timestamp": "2024-07-10T13:47:02.486Z",
-                      "status": 503,
-                      "error": "Fetching Whois Data Failed",
-                      "message": "Service is unavailable. Please try after some time. [For Technical Support email at: support@apifreaks.com]",
-                      "path": "/v1.0/domain/whois/reverse"
-                    }
-                  }
                 }
               }
             },
@@ -656,18 +647,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "examples": {
-                  "timedOut": {
-                    "summary": "Request timed out",
-                    "value": {
-                      "timestamp": "2024-07-10T13:47:02.486Z",
-                      "status": 504,
-                      "error": "Fetching Whois Data Failed",
-                      "message": "Request is timed-out. [For Technical Support email at: support@apifreaks.com]",
-                      "path": "/v1.0/domain/whois/reverse"
-                    }
-                  }
                 }
               }
             },
@@ -771,11 +750,11 @@
         "properties": {
           "total_Result": {
             "type": "integer",
-            "description": "Total number of domain records matching the search criteria."
+            "description": "Number of matching records on the day of the request; it grows as records are added."
           },
           "total_Pages": {
             "type": "integer",
-            "description": "Total number of pages available (50 records per page in default mode, 100 in mini mode)."
+            "description": "total_Result divided by 50 in default mode or 100 in mini mode, rounded up."
           },
           "current_Page": {
             "type": "integer",
@@ -804,7 +783,7 @@
         "properties": {
           "num": {
             "type": "integer",
-            "description": "Sequential result number."
+            "description": "Position of the record on this page, starting at 1 on every page."
           },
           "status": {
             "type": "boolean",
@@ -816,11 +795,11 @@
           },
           "query_time": {
             "type": ["string", "null"],
-            "description": "Timestamp of the WHOIS query (YYYY-MM-DD HH:mm:ss)."
+            "description": "When this WHOIS record was collected (YYYY-MM-DD HH:mm:ss); a match can be an older stored record."
           },
           "whois_server": {
             "type": ["string", "null"],
-            "description": "WHOIS server that provided the domain information."
+            "description": "WHOIS server that provided the domain information. Can be an empty string."
           },
           "domain_registered": {
             "type": ["string", "null"],
@@ -840,7 +819,7 @@
           "expiry_date": {
             "type": ["string", "null"],
             "format": "date",
-            "description": "Date when the domain registration expires if not renewed (YYYY-MM-DD)."
+            "description": "Expiry date in the matched record (YYYY-MM-DD); a past date can mean the domain lapsed or that the record is an older snapshot taken before a renewal."
           },
           "domain_registrar": {
             "$ref": "#/components/schemas/DomainRegistrar"
@@ -885,12 +864,12 @@
       },
       "ReverseWhoisDomainMini": {
         "type": "object",
-        "description": "Condensed WHOIS record for a matching domain in mini mode, containing only key registration fields.",
+        "description": "Condensed WHOIS record for a matching domain in mini mode, containing only key registration fields. Fields with no value are omitted.",
         "required": ["num", "domain_name"],
         "properties": {
           "num": {
             "type": "integer",
-            "description": "Sequential result number."
+            "description": "Position of the record on this page, starting at 1 on every page."
           },
           "domain_name": {
             "type": "string",
@@ -909,7 +888,7 @@
           "expiry_date": {
             "type": ["string", "null"],
             "format": "date",
-            "description": "Date when the domain registration expires if not renewed (YYYY-MM-DD)."
+            "description": "Expiry date in the matched record (YYYY-MM-DD); a past date can mean the domain lapsed or that the record is an older snapshot taken before a renewal."
           },
           "name": {
             "type": ["string", "null"],
