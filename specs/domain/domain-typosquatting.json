@@ -79,11 +79,11 @@
                     "summary": "Keyword search (paypal)",
                     "value": {
                       "status": true,
-                      "totalRecords": 1284,
+                      "totalRecords": 1304,
                       "currentPage": 1,
+                      "totalPages": 14,
                       "hasNextPage": true,
-                      "totalPages": 13,
-                      "nextPageToken": "<opaque_token>",
+                      "nextPageToken": "eyJkb21haW5OYW1lIjoicGFlcGFsLmZyIiwiY3VycmVudFBhZ2UiOjF9",
                       "domains": [
                         {
                           "domainName": "p-aypal.com",
@@ -101,42 +101,67 @@
                           "domainName": "p0aypal.com",
                           "createDate": "2017-12-29",
                           "expiryDate": "2026-12-29",
-                          "lastSeen": "2026-08-18",
+                          "lastSeen": "2026-11-06",
                           "isDropped": false
                         },
                         {
-                          "domainName": "p7ypal.com",
-                          "isDropped": true
+                          "domainName": "p4ypal.com",
+                          "createDate": "2020-10-15",
+                          "expiryDate": "2030-10-15",
+                          "lastSeen": "2026-11-06",
+                          "isDropped": false
                         },
                         {
-                          "domainName": "pa-pal.club",
-                          "createDate": "2019-10-25",
-                          "expiryDate": "2020-10-25",
+                          "domainName": "paapal.com",
+                          "createDate": "2018-12-24",
+                          "expiryDate": "2026-12-24",
+                          "lastSeen": "2026-09-29",
+                          "isDropped": false
+                        },
+                        {
+                          "domainName": "paaypal.asia",
+                          "createDate": "2008-03-24",
+                          "expiryDate": "2027-03-24",
+                          "lastSeen": "2026-08-22",
+                          "isDropped": false
+                        },
+                        {
+                          "domainName": "paaypal.com",
+                          "createDate": "2000-05-21",
+                          "expiryDate": "2027-05-21",
+                          "lastSeen": "2026-11-07",
+                          "isDropped": false
+                        },
+                        {
+                          "domainName": "padpal.com",
+                          "createDate": "2000-04-09",
+                          "expiryDate": "2027-04-09",
+                          "lastSeen": "2026-09-29",
                           "isDropped": false
                         }
                       ]
                     }
                   },
                   "patternSuccess": {
-                    "summary": "Wildcard pattern search (*paypal*)",
+                    "summary": "Wildcard pattern search (paypal-*)",
                     "value": {
                       "status": true,
-                      "totalRecords": 5471,
+                      "totalRecords": 10370,
                       "currentPage": 1,
+                      "totalPages": 104,
                       "hasNextPage": true,
-                      "totalPages": 55,
-                      "nextPageToken": "<opaque_token>",
+                      "nextPageToken": "eyJkb21haW5OYW1lIjoicGFpcGFsbC5jb20iLCJjdXJyZW50UGFnZSI6MX0=",
                       "domains": [
                         {
-                          "domainName": "paypal-support.com",
-                          "createDate": "2024-11-02",
-                          "expiryDate": "2026-11-02",
-                          "lastSeen": "2026-08-30",
-                          "isDropped": false
+                          "domainName": "p-aypal.com",
+                          "createDate": "2025-04-17",
+                          "expiryDate": "2026-04-17",
+                          "lastSeen": "2026-05-29",
+                          "isDropped": true
                         },
                         {
-                          "domainName": "login-paypal.net",
-                          "lastSeen": "2025-12-14",
+                          "domainName": "p-aypal.de",
+                          "lastSeen": "2024-07-11",
                           "isDropped": true
                         }
                       ]
@@ -232,7 +257,14 @@
     "schemas": {
       "DomainTyposquattingResponse": {
         "type": "object",
-        "required": ["status", "totalRecords", "currentPage", "hasNextPage", "totalPages", "domains"],
+        "required": [
+          "status",
+          "totalRecords",
+          "currentPage",
+          "hasNextPage",
+          "totalPages",
+          "domains"
+        ],
         "properties": {
           "status": {
             "type": "boolean",
