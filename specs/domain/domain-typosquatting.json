@@ -3,7 +3,7 @@
   "info": {
     "title": "Domain Typosquatting API - Find Typo and Look-Alike Domains for Brand Protection and Phishing Discovery",
     "version": "1.0.0",
-    "description": "Search for registered domains that read like typo variants of a brand keyword, or that match a wildcard pattern, across the full TLD set. Each match returns what is available of its registration date, expiry date, last-seen date, and drop status, paginated at 100 domains per page. Built for brand and trademark protection, phishing discovery, scheduled monitoring, and domain reclaim.",
+    "description": "Find the registered lookalike domains of a brand by keyword or by wildcard pattern, across 7,851 TLDs and SLDs. Each match returns its registration, expiry and last-seen dates where available and a drop flag, 100 matches to a page. Built for brand and trademark protection, phishing discovery, scheduled monitoring and reclaiming names that come free.",
     "contact": {
       "name": "APIFreaks Support",
       "url": "https://apifreaks.com/contact",
@@ -21,7 +21,7 @@
       "get": {
         "tags": ["Domain APIs"],
         "summary": "Find registered typo-variant or wildcard-pattern domains for a brand keyword.",
-        "description": "The Domain Typosquatting API searches for registered domains that are typo or look-alike variants of a brand keyword, or that match a wildcard pattern. Results include registration lifecycle data and drop status across 1529+ TLDs, paginated at 100 domains per page.",
+        "description": "The Domain Typosquatting API searches registered domains for names that look like a brand. Send a keyword for typo and homoglyph variants, or a wildcard pattern to also catch brand-plus-word and IDN names; each request takes one of the two, never both. Results cover 7,851 TLDs and SLDs and include each match's registration, expiry and last-seen dates where available and its drop flag, 100 matches to a page.",
         "parameters": [
           {
             "name": "format",
@@ -51,10 +51,10 @@
             "required": false,
             "schema": {
               "type": "string",
-              "minLength": 3,
+              "minLength": 5,
               "maxLength": 63
             },
-            "description": "Wildcard search string that combines fuzzy matching with * wildcards. 3-63 characters total, * is the only supported wildcard and each one matches zero or more characters, maximum 3 asterisks per request. Use either keyword or pattern, never both."
+            "description": "Wildcard search that combines fuzzy matching with * wildcards, to also catch names that add words around the brand and IDN names (start the pattern with xn--). * is the only wildcard and each one matches zero or more characters, anywhere in the pattern, up to 3 per request. The pattern needs at least 5 characters besides the asterisks and at most 63 in total; more than 3 asterisks or any other regex character returns 400. Use either keyword or pattern, never both."
           },
           {
             "name": "pageToken",
@@ -63,7 +63,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Token from nextPageToken in the previous response. Required to retrieve page 2 and onward. The original keyword or pattern must be passed alongside the token on every page request. Results page at 100 domains per page."
+            "description": "Token from nextPageToken in the previous response. Required to retrieve page 2 and onward. The original keyword or pattern must be passed alongside the token on every page request; a request with only pageToken returns 400. Results page at 100 matches per page, and each page is a separate search."
           }
         ],
         "responses": {
@@ -278,15 +278,15 @@
           },
           "createDate": {
             "type": "string",
-            "description": "Domain creation date (YYYY-MM-DD). May be absent for older or less-actively-tracked entries."
+            "description": "Registration date (YYYY-MM-DD), where available."
           },
           "expiryDate": {
             "type": "string",
-            "description": "Domain expiration date (YYYY-MM-DD). May be absent for older or less-actively-tracked entries."
+            "description": "Expiry date (YYYY-MM-DD), where available."
           },
           "lastSeen": {
             "type": "string",
-            "description": "Last time the domain was observed (YYYY-MM-DD). One of the two fields reliably meaningful across a full result set."
+            "description": "Last time the domain was observed (YYYY-MM-DD), where available."
           },
           "isDropped": {
             "type": "boolean",
