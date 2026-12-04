@@ -73,6 +73,38 @@
               ]
             },
             "description": "A comma-separated list of DNS record types for lookup. Possible values: A, AAAA, MX, NS, SOA, SPF, TXT, CNAME, PTR, or all. Values are case-insensitive. PTR is looked up from `ipAddress`; the other types are looked up from `host-name`. With only `ipAddress` sent, use `PTR` or `all`."
+          },
+          {
+            "name": "isAuthoritative",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "description": "Set true to read the records from the zone's own nameservers instead of a recursive resolver. Every TTL is then the zone's full value rather than what is left of a cached copy. A name that is an alias into another zone returns its CNAME and no address; pass cnameDepth to follow it. Answers read this way are not added to the historical DNS database."
+          },
+          {
+            "name": "cnameDepth",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4,
+              "default": 0
+            },
+            "description": "How many CNAME links to follow before returning the records they point at. 0 returns only what the queried name itself holds. A value below 0 or above 4 is rejected with a 400."
+          },
+          {
+            "name": "relativeRecords",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": true
+            },
+            "description": "Keeps the records picked up for other names along the way, such as a CNAME target's own records. Set false to return only the records whose name is the queried domain itself. PTR records are kept either way."
           }
         ],
         "responses": {

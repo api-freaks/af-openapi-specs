@@ -3,6 +3,14 @@
 All notable changes to the `@apifreaks/openapi-specs` package are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.4.27] - 2026-12-04
+
+### Added: new DNS Lookup, Bulk DNS and Reverse DNS parameters
+
+- **DNS Lookup**: `isAuthoritative`, `cnameDepth` (0 to 4) and `relativeRecords`.
+- **Bulk DNS Lookup**: `isAuthoritative` and `cname_depth` (0 to 4).
+- **Reverse DNS Lookup**: `sort` (`asc` or `desc`, by last-seen time); `exact` description updated.
+
 ## [0.4.25] - 2026-11-25
 
 ### Changed — specs aligned with the live API (scraper, financial, DNS, commodity, phone, weather, geocoding)

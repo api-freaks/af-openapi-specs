@@ -46,8 +46,41 @@
               "type": "array",
               "items": {
                 "type": "string",
-                "enum": ["A", "AAAA", "MX", "NS", "SOA", "SPF", "TXT", "CNAME", "PTR", "all"]
+                "enum": [
+                  "A",
+                  "AAAA",
+                  "MX",
+                  "NS",
+                  "SOA",
+                  "SPF",
+                  "TXT",
+                  "CNAME",
+                  "PTR",
+                  "all"
+                ]
               }
+            }
+          },
+          {
+            "name": "isAuthoritative",
+            "in": "query",
+            "required": false,
+            "description": "Set true to read the records from each zone's own nameservers instead of a recursive resolver. Every TTL is then the zone's full value rather than what is left of a cached copy. A name that is an alias into another zone returns its CNAME and no address; pass cname_depth to follow it. Answers read this way are not added to the historical DNS database.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "cname_depth",
+            "in": "query",
+            "required": false,
+            "description": "How many CNAME links to follow before returning the records they point at, from 0 to 4. The default, 0, returns only what each queried name itself holds. A value below 0 or above 4 is rejected with a 400. Note the spelling: the single DNS lookup names this cnameDepth.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4,
+              "default": 0
             }
           }
         ],
@@ -193,9 +226,7 @@
                               "ttl": 300,
                               "rawText": "example.com.\t\t300\tIN\tTXT\t\"_k2n1y4vw3qtb4skdx9e7dxt97qrmmq9\"",
                               "rRsetType": 16,
-                              "strings": [
-                                "_k2n1y4vw3qtb4skdx9e7dxt97qrmmq9"
-                              ]
+                              "strings": ["_k2n1y4vw3qtb4skdx9e7dxt97qrmmq9"]
                             },
                             {
                               "name": "example.com",
@@ -222,9 +253,7 @@
                               "ttl": 300,
                               "rawText": "example.com.\t\t300\tIN\tSPF\t\"v=spf1 -all\"",
                               "rRsetType": 99,
-                              "strings": [
-                                "v=spf1 -all"
-                              ]
+                              "strings": ["v=spf1 -all"]
                             }
                           ]
                         }

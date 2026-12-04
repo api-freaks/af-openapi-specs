@@ -58,7 +58,7 @@
             "name": "exact",
             "in": "query",
             "required": false,
-            "description": "When true, returns only records that exactly match the input (NS, MX, CNAME, SOA, SPF, TXT). When false, returns all matches (default when omitted).",
+            "description": "When false (default), the value is matched as a pattern, where '*' matches any characters. When true, the value is matched exactly. Ignored for A and AAAA records, which always match the IP.",
             "schema": {
               "type": "boolean",
               "default": false
@@ -74,6 +74,19 @@
               "minimum": 1,
               "default": 1
             }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            },
+            "description": "Sort results by last-seen time: asc for ascending or desc for descending. Results are not sorted when omitted."
           }
         ],
         "responses": {
