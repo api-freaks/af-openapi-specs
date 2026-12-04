@@ -3,6 +3,12 @@
 All notable changes to the `@apifreaks/openapi-specs` package are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.4.28] - 2026-12-04
+
+### Changed: DNS Lookup examples
+
+- **DNS Lookup**: response examples updated to match live API responses.
+
 ## [0.4.27] - 2026-12-04
 
 ### Added: new DNS Lookup, Bulk DNS and Reverse DNS parameters

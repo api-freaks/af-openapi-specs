@@ -117,117 +117,382 @@
                 },
                 "examples": {
                   "default": {
+                    "summary": "All record types",
                     "value": {
                       "status": true,
-                      "queryTime": "2026-06-06 10:43:05",
-                      "domainName": "example.com",
+                      "queryTime": "2026-12-04 12:01:29",
+                      "domainName": "github.com",
                       "domainRegistered": true,
                       "dnsTypes": {
                         "A": 1,
                         "NS": 2,
                         "SOA": 6,
                         "MX": 15,
-                        "TXT": 16,
-                        "AAAA": 28,
-                        "SPF": 99
+                        "TXT": 16
                       },
                       "dnsRecords": [
                         {
-                          "name": "example.com",
+                          "name": "github.com",
                           "type": 1,
                           "dnsType": "A",
-                          "ttl": 300,
-                          "rawText": "example.com.\t\t300\tIN\tA\t104.20.23.154",
+                          "ttl": 35,
+                          "rawText": "github.com.\t\t35\tIN\tA\t140.82.121.3",
                           "rRsetType": 1,
-                          "address": "104.20.23.154"
+                          "address": "140.82.121.3"
                         },
                         {
-                          "name": "example.com",
-                          "type": 1,
-                          "dnsType": "A",
-                          "ttl": 300,
-                          "rawText": "example.com.\t\t300\tIN\tA\t172.66.147.243",
-                          "rRsetType": 1,
-                          "address": "172.66.147.243"
-                        },
-                        {
-                          "name": "example.com",
+                          "name": "github.com",
                           "type": 2,
                           "dnsType": "NS",
-                          "ttl": 21600,
-                          "rawText": "example.com.\t\t21600\tIN\tNS\telliott.ns.cloudflare.com.",
+                          "ttl": 2313,
+                          "rawText": "github.com.\t\t2313\tIN\tNS\tns-421.awsdns-52.com.",
                           "rRsetType": 2,
-                          "singleName": "elliott.ns.cloudflare.com."
+                          "singleName": "ns-421.awsdns-52.com."
                         },
                         {
-                          "name": "example.com",
+                          "name": "github.com",
                           "type": 2,
                           "dnsType": "NS",
-                          "ttl": 21600,
-                          "rawText": "example.com.\t\t21600\tIN\tNS\thera.ns.cloudflare.com.",
+                          "ttl": 2313,
+                          "rawText": "github.com.\t\t2313\tIN\tNS\tdns3.p08.nsone.net.",
                           "rRsetType": 2,
-                          "singleName": "hera.ns.cloudflare.com."
+                          "singleName": "dns3.p08.nsone.net."
                         },
                         {
-                          "name": "example.com",
+                          "name": "github.com",
+                          "type": 2,
+                          "dnsType": "NS",
+                          "ttl": 2313,
+                          "rawText": "github.com.\t\t2313\tIN\tNS\tns-520.awsdns-01.net.",
+                          "rRsetType": 2,
+                          "singleName": "ns-520.awsdns-01.net."
+                        },
+                        {
+                          "name": "github.com",
+                          "type": 2,
+                          "dnsType": "NS",
+                          "ttl": 2313,
+                          "rawText": "github.com.\t\t2313\tIN\tNS\tns-1283.awsdns-32.org.",
+                          "rRsetType": 2,
+                          "singleName": "ns-1283.awsdns-32.org."
+                        },
+                        {
+                          "name": "github.com",
+                          "type": 2,
+                          "dnsType": "NS",
+                          "ttl": 2313,
+                          "rawText": "github.com.\t\t2313\tIN\tNS\tdns4.p08.nsone.net.",
+                          "rRsetType": 2,
+                          "singleName": "dns4.p08.nsone.net."
+                        },
+                        {
+                          "name": "github.com",
+                          "type": 2,
+                          "dnsType": "NS",
+                          "ttl": 2313,
+                          "rawText": "github.com.\t\t2313\tIN\tNS\tdns2.p08.nsone.net.",
+                          "rRsetType": 2,
+                          "singleName": "dns2.p08.nsone.net."
+                        },
+                        {
+                          "name": "github.com",
+                          "type": 2,
+                          "dnsType": "NS",
+                          "ttl": 2313,
+                          "rawText": "github.com.\t\t2313\tIN\tNS\tns-1707.awsdns-21.co.uk.",
+                          "rRsetType": 2,
+                          "singleName": "ns-1707.awsdns-21.co.uk."
+                        },
+                        {
+                          "name": "github.com",
+                          "type": 2,
+                          "dnsType": "NS",
+                          "ttl": 2313,
+                          "rawText": "github.com.\t\t2313\tIN\tNS\tdns1.p08.nsone.net.",
+                          "rRsetType": 2,
+                          "singleName": "dns1.p08.nsone.net."
+                        },
+                        {
+                          "name": "github.com",
                           "type": 6,
                           "dnsType": "SOA",
-                          "ttl": 1800,
-                          "rawText": "example.com.\t\t1800\tIN\tSOA\telliott.ns.cloudflare.com. dns.cloudflare.com. 2405749864 10000 2400 604800 1800",
+                          "ttl": 3335,
+                          "rawText": "github.com.\t\t3335\tIN\tSOA\tdns1.p08.nsone.net. hostmaster.nsone.net. 1656468023 43200 7200 1209600 3600",
                           "rRsetType": 6,
-                          "admin": "dns.cloudflare.com.",
-                          "host": "elliott.ns.cloudflare.com.",
-                          "expire": 604800,
-                          "minimum": 1800,
-                          "refresh": 10000,
-                          "retry": 2400,
-                          "serial": 2405749864
+                          "admin": "hostmaster.nsone.net.",
+                          "host": "dns1.p08.nsone.net.",
+                          "expire": 1209600,
+                          "minimum": 3600,
+                          "refresh": 43200,
+                          "retry": 7200,
+                          "serial": 1656468023
                         },
                         {
-                          "name": "example.com",
+                          "name": "github.com",
                           "type": 15,
                           "dnsType": "MX",
-                          "ttl": 236,
-                          "rawText": "example.com.\t\t236\tIN\tMX\t0 .",
+                          "ttl": 269,
+                          "rawText": "github.com.\t\t269\tIN\tMX\t0 github-com.mail.protection.outlook.com.",
                           "rRsetType": 15,
-                          "target": ".",
+                          "target": "github-com.mail.protection.outlook.com.",
                           "priority": 0
                         },
                         {
-                          "name": "example.com",
+                          "name": "github.com",
                           "type": 16,
                           "dnsType": "TXT",
-                          "ttl": 300,
-                          "rawText": "example.com.\t\t300\tIN\tTXT\t\"_k2n1y4vw3qtb4skdx9e7dxt97qrmmq9\"",
+                          "ttl": 98,
+                          "rawText": "github.com.\t\t98\tIN\tTXT\t\"facebook-domain-verification=39xu4jzl7roi7x0n93ldkxjiaarx50\"",
                           "rRsetType": 16,
-                          "strings": ["_k2n1y4vw3qtb4skdx9e7dxt97qrmmq9"]
+                          "strings": [
+                            "facebook-domain-verification=39xu4jzl7roi7x0n93ldkxjiaarx50"
+                          ]
                         },
                         {
-                          "name": "example.com",
-                          "type": 28,
-                          "dnsType": "AAAA",
-                          "ttl": 300,
-                          "rawText": "example.com.\t\t300\tIN\tAAAA\t2606:4700:10:0:0:0:ac42:93f3",
-                          "rRsetType": 28,
-                          "address": "2606:4700:10:0:0:0:ac42:93f3"
+                          "name": "github.com",
+                          "type": 16,
+                          "dnsType": "TXT",
+                          "ttl": 98,
+                          "rawText": "github.com.\t\t98\tIN\tTXT\t\"cursor-domain-verification-gtfwmt=1rfLOtiTngX5QSxD5HvNKTvm3\"",
+                          "rRsetType": 16,
+                          "strings": [
+                            "cursor-domain-verification-gtfwmt=1rfLOtiTngX5QSxD5HvNKTvm3"
+                          ]
                         },
                         {
-                          "name": "example.com",
-                          "type": 28,
-                          "dnsType": "AAAA",
-                          "ttl": 300,
-                          "rawText": "example.com.\t\t300\tIN\tAAAA\t2606:4700:10:0:0:0:6814:179a",
-                          "rRsetType": 28,
-                          "address": "2606:4700:10:0:0:0:6814:179a"
+                          "name": "github.com",
+                          "type": 16,
+                          "dnsType": "TXT",
+                          "ttl": 98,
+                          "rawText": "github.com.\t\t98\tIN\tTXT\t\"calendly-site-verification=at0DQARi7IZvJtXQAWhMqpmIzpvoBNF7aam5VKKxP\"",
+                          "rRsetType": 16,
+                          "strings": [
+                            "calendly-site-verification=at0DQARi7IZvJtXQAWhMqpmIzpvoBNF7aam5VKKxP"
+                          ]
                         },
                         {
-                          "name": "example.com",
-                          "type": 99,
-                          "dnsType": "SPF",
-                          "ttl": 300,
-                          "rawText": "example.com.\t\t300\tIN\tSPF\t\"v=spf1 -all\"",
-                          "rRsetType": 99,
-                          "strings": ["v=spf1 -all"]
+                          "name": "github.com",
+                          "type": 16,
+                          "dnsType": "TXT",
+                          "ttl": 98,
+                          "rawText": "github.com.\t\t98\tIN\tTXT\t\"shopify-verification-code=t1YPwcmvnxZyBycaCpk1MPyWoFs72o\"",
+                          "rRsetType": 16,
+                          "strings": [
+                            "shopify-verification-code=t1YPwcmvnxZyBycaCpk1MPyWoFs72o"
+                          ]
+                        },
+                        {
+                          "name": "github.com",
+                          "type": 16,
+                          "dnsType": "TXT",
+                          "ttl": 98,
+                          "rawText": "github.com.\t\t98\tIN\tTXT\t\"serval-domain-verification-ydryhj=qbkiEakpwEpTvHh5fIiCqtaue\"",
+                          "rRsetType": 16,
+                          "strings": [
+                            "serval-domain-verification-ydryhj=qbkiEakpwEpTvHh5fIiCqtaue"
+                          ]
+                        },
+                        {
+                          "name": "github.com",
+                          "type": 16,
+                          "dnsType": "TXT",
+                          "ttl": 98,
+                          "rawText": "github.com.\t\t98\tIN\tTXT\t\"MS=ms58704441\"",
+                          "rRsetType": 16,
+                          "strings": ["MS=ms58704441"]
+                        },
+                        {
+                          "name": "github.com",
+                          "type": 16,
+                          "dnsType": "TXT",
+                          "ttl": 98,
+                          "rawText": "github.com.\t\t98\tIN\tTXT\t\"00Dd0000000hHE0=1TBKg000000TN2r\"",
+                          "rRsetType": 16,
+                          "strings": ["00Dd0000000hHE0=1TBKg000000TN2r"]
+                        },
+                        {
+                          "name": "github.com",
+                          "type": 16,
+                          "dnsType": "TXT",
+                          "ttl": 98,
+                          "rawText": "github.com.\t\t98\tIN\tTXT\t\"MS=6BF03E6AF5CB689E315FB6199603BABF2C88D805\"",
+                          "rRsetType": 16,
+                          "strings": [
+                            "MS=6BF03E6AF5CB689E315FB6199603BABF2C88D805"
+                          ]
+                        },
+                        {
+                          "name": "github.com",
+                          "type": 16,
+                          "dnsType": "TXT",
+                          "ttl": 98,
+                          "rawText": "github.com.\t\t98\tIN\tTXT\t\"docusign=087098e3-3d46-47b7-9b4e-8a23028154cd\"",
+                          "rRsetType": 16,
+                          "strings": [
+                            "docusign=087098e3-3d46-47b7-9b4e-8a23028154cd"
+                          ]
+                        },
+                        {
+                          "name": "github.com",
+                          "type": 16,
+                          "dnsType": "TXT",
+                          "ttl": 98,
+                          "rawText": "github.com.\t\t98\tIN\tTXT\t\"v=spf1 ip4:192.30.252.0/22 ip4:172.170.10.240/28 ip4:40.78.162.192/28 ip4:172.170.3.48/28 include:spf.protection.outlook.com include:_netblocks.google.com include:_netblocks2.google.com include:mail.zendesk.com include:_spf.salesforce.com include:servers.\" \"mcsv.net include:mktomail.com include:sendgrid.net ip4:62.253.227.114 ip4:166.78.69.169 ip4:166.78.69.170 ip4:166.78.71.131 ~all\"",
+                          "rRsetType": 16,
+                          "strings": [
+                            "v=spf1 ip4:192.30.252.0/22 ip4:172.170.10.240/28 ip4:40.78.162.192/28 ip4:172.170.3.48/28 include:spf.protection.outlook.com include:_netblocks.google.com include:_netblocks2.google.com include:mail.zendesk.com include:_spf.salesforce.com include:servers.",
+                            "mcsv.net include:mktomail.com include:sendgrid.net ip4:62.253.227.114 ip4:166.78.69.169 ip4:166.78.69.170 ip4:166.78.71.131 ~all"
+                          ]
+                        },
+                        {
+                          "name": "github.com",
+                          "type": 16,
+                          "dnsType": "TXT",
+                          "ttl": 98,
+                          "rawText": "github.com.\t\t98\tIN\tTXT\t\"loom-site-verification=f3787154f1154b7880e720a511ea664d\"",
+                          "rRsetType": 16,
+                          "strings": [
+                            "loom-site-verification=f3787154f1154b7880e720a511ea664d"
+                          ]
+                        },
+                        {
+                          "name": "github.com",
+                          "type": 16,
+                          "dnsType": "TXT",
+                          "ttl": 98,
+                          "rawText": "github.com.\t\t98\tIN\tTXT\t\"openai-domain-verification=dv-3nh33eQwdkotMIAzLrIDVZo1\"",
+                          "rRsetType": 16,
+                          "strings": [
+                            "openai-domain-verification=dv-3nh33eQwdkotMIAzLrIDVZo1"
+                          ]
+                        },
+                        {
+                          "name": "github.com",
+                          "type": 16,
+                          "dnsType": "TXT",
+                          "ttl": 98,
+                          "rawText": "github.com.\t\t98\tIN\tTXT\t\"google-site-verification=82Le34Flgtd15ojYhHlGF_6g72muSjamlMVThBOJpks\"",
+                          "rRsetType": 16,
+                          "strings": [
+                            "google-site-verification=82Le34Flgtd15ojYhHlGF_6g72muSjamlMVThBOJpks"
+                          ]
+                        },
+                        {
+                          "name": "github.com",
+                          "type": 16,
+                          "dnsType": "TXT",
+                          "ttl": 98,
+                          "rawText": "github.com.\t\t98\tIN\tTXT\t\"anthropic-domain-verification-4az7qn=if8YWuRRqwLycGJDooumzHtxm\"",
+                          "rRsetType": 16,
+                          "strings": [
+                            "anthropic-domain-verification-4az7qn=if8YWuRRqwLycGJDooumzHtxm"
+                          ]
+                        },
+                        {
+                          "name": "github.com",
+                          "type": 16,
+                          "dnsType": "TXT",
+                          "ttl": 98,
+                          "rawText": "github.com.\t\t98\tIN\tTXT\t\"jamf-site-verification=XtaPNIYghF_e_xRDI8CjgQ\"",
+                          "rRsetType": 16,
+                          "strings": [
+                            "jamf-site-verification=XtaPNIYghF_e_xRDI8CjgQ"
+                          ]
+                        },
+                        {
+                          "name": "github.com",
+                          "type": 16,
+                          "dnsType": "TXT",
+                          "ttl": 98,
+                          "rawText": "github.com.\t\t98\tIN\tTXT\t\"google-site-verification=UTM-3akMgubp6tQtgEuAkYNYLyYAvpTnnSrDMWoDR3o\"",
+                          "rRsetType": 16,
+                          "strings": [
+                            "google-site-verification=UTM-3akMgubp6tQtgEuAkYNYLyYAvpTnnSrDMWoDR3o"
+                          ]
+                        },
+                        {
+                          "name": "github.com",
+                          "type": 16,
+                          "dnsType": "TXT",
+                          "ttl": 98,
+                          "rawText": "github.com.\t\t98\tIN\tTXT\t\"MS=ms44452932\"",
+                          "rRsetType": 16,
+                          "strings": ["MS=ms44452932"]
+                        },
+                        {
+                          "name": "github.com",
+                          "type": 16,
+                          "dnsType": "TXT",
+                          "ttl": 98,
+                          "rawText": "github.com.\t\t98\tIN\tTXT\t\"krisp-domain-verification=ZlyiK7XLhnaoUQb2hpak1PLY7dFkl1WE\"",
+                          "rRsetType": 16,
+                          "strings": [
+                            "krisp-domain-verification=ZlyiK7XLhnaoUQb2hpak1PLY7dFkl1WE"
+                          ]
+                        },
+                        {
+                          "name": "github.com",
+                          "type": 16,
+                          "dnsType": "TXT",
+                          "ttl": 98,
+                          "rawText": "github.com.\t\t98\tIN\tTXT\t\"TAILSCALE-xOzoDvFUzZr5YYVCQFuD\"",
+                          "rRsetType": 16,
+                          "strings": ["TAILSCALE-xOzoDvFUzZr5YYVCQFuD"]
+                        },
+                        {
+                          "name": "github.com",
+                          "type": 16,
+                          "dnsType": "TXT",
+                          "ttl": 98,
+                          "rawText": "github.com.\t\t98\tIN\tTXT\t\"adobe-idp-site-verification=b92c9e999aef825edc36e0a3d847d2dbad5b2fc0e05c79ddd7a16139b48ecf4b\"",
+                          "rRsetType": 16,
+                          "strings": [
+                            "adobe-idp-site-verification=b92c9e999aef825edc36e0a3d847d2dbad5b2fc0e05c79ddd7a16139b48ecf4b"
+                          ]
+                        },
+                        {
+                          "name": "github.com",
+                          "type": 16,
+                          "dnsType": "TXT",
+                          "ttl": 98,
+                          "rawText": "github.com.\t\t98\tIN\tTXT\t\"apple-domain-verification=RyQhdzTl6Z6x8ZP4\"",
+                          "rRsetType": 16,
+                          "strings": [
+                            "apple-domain-verification=RyQhdzTl6Z6x8ZP4"
+                          ]
+                        },
+                        {
+                          "name": "github.com",
+                          "type": 16,
+                          "dnsType": "TXT",
+                          "ttl": 98,
+                          "rawText": "github.com.\t\t98\tIN\tTXT\t\"miro-verification=d2e174fdb00c71e0bcf58f8e58c3da2dd80dcfa9\"",
+                          "rRsetType": 16,
+                          "strings": [
+                            "miro-verification=d2e174fdb00c71e0bcf58f8e58c3da2dd80dcfa9"
+                          ]
+                        },
+                        {
+                          "name": "github.com",
+                          "type": 16,
+                          "dnsType": "TXT",
+                          "ttl": 98,
+                          "rawText": "github.com.\t\t98\tIN\tTXT\t\"atlassian-domain-verification=jjgw98AKv2aeoYFxiL/VFaoyPkn3undEssTRuMg6C/3Fp/iqhkV4HVV7WjYlVeF8\"",
+                          "rRsetType": 16,
+                          "strings": [
+                            "atlassian-domain-verification=jjgw98AKv2aeoYFxiL/VFaoyPkn3undEssTRuMg6C/3Fp/iqhkV4HVV7WjYlVeF8"
+                          ]
+                        },
+                        {
+                          "name": "github.com",
+                          "type": 16,
+                          "dnsType": "TXT",
+                          "ttl": 98,
+                          "rawText": "github.com.\t\t98\tIN\tTXT\t\"stripe-verification=f88ef17321660a01bab1660454192e014defa29ba7b8de9633c69d6b4912217f\"",
+                          "rRsetType": 16,
+                          "strings": [
+                            "stripe-verification=f88ef17321660a01bab1660454192e014defa29ba7b8de9633c69d6b4912217f"
+                          ]
                         }
                       ]
                     }
@@ -236,7 +501,7 @@
                     "summary": "PTR lookup via ipAddress",
                     "value": {
                       "status": true,
-                      "queryTime": "2026-07-23 09:51:24",
+                      "queryTime": "2026-12-04 12:01:29",
                       "ipAddress": "8.8.8.8",
                       "dnsTypes": {
                         "PTR": 12
@@ -246,8 +511,8 @@
                           "name": "8.8.8.8.in-addr.arpa",
                           "type": 12,
                           "dnsType": "PTR",
-                          "ttl": 16954,
-                          "rawText": "8.8.8.8.in-addr.arpa.\t16954\tIN\tPTR\tdns.google.",
+                          "ttl": 75739,
+                          "rawText": "8.8.8.8.in-addr.arpa.\t75739\tIN\tPTR\tdns.google.",
                           "rRsetType": 12,
                           "singleName": "dns.google."
                         }
@@ -255,14 +520,43 @@
                     }
                   },
                   "unregisteredDomain": {
-                    "summary": "Domain not registered, or no records found (200 with domainRegistered false; credits are still charged)",
+                    "summary": "Domain not registered (credits are still charged)",
                     "value": {
                       "status": true,
-                      "queryTime": "2026-11-20 10:10:24",
-                      "domainName": "thisdomaindoesnotexist-zzz123.com",
+                      "queryTime": "2026-12-04 12:01:30",
+                      "domainName": "thisdomaindoesnotexist-af29-test.com",
                       "domainRegistered": false,
                       "dnsRecords": []
                     }
+                  },
+                  "noRecords": {
+                    "summary": "Registered domain with no matching records",
+                    "value": {
+                      "status": true,
+                      "queryTime": "2026-12-04 12:01:31",
+                      "domainName": "github.com",
+                      "domainRegistered": true,
+                      "dnsRecords": []
+                    }
+                  }
+                }
+              },
+              "application/xml": {
+                "schema": {
+                  "$ref": "#/components/schemas/DNSLookupResponse"
+                },
+                "examples": {
+                  "default": {
+                    "summary": "All record types",
+                    "value": "<dnsInfo><status>true</status><queryTime>2026-12-04 12:01:32</queryTime><domainName>github.com</domainName><domainRegistered>true</domainRegistered><dnsTypes><A>1</A><NS>2</NS><SOA>6</SOA><MX>15</MX><TXT>16</TXT></dnsTypes><dnsRecords><dnsRecord><name>github.com</name><type>1</type><dnsType>A</dnsType><ttl>12</ttl><rawText>github.com.\t\t12\tIN\tA\t140.82.121.4</rawText><rRsetType>1</rRsetType><address>140.82.121.4</address></dnsRecord><dnsRecord><name>github.com</name><type>2</type><dnsType>NS</dnsType><ttl>2563</ttl><rawText>github.com.\t\t2563\tIN\tNS\tns-421.awsdns-52.com.</rawText><rRsetType>2</rRsetType><singleName>ns-421.awsdns-52.com.</singleName></dnsRecord><dnsRecord><name>github.com</name><type>2</type><dnsType>NS</dnsType><ttl>2563</ttl><rawText>github.com.\t\t2563\tIN\tNS\tdns3.p08.nsone.net.</rawText><rRsetType>2</rRsetType><singleName>dns3.p08.nsone.net.</singleName></dnsRecord><dnsRecord><name>github.com</name><type>2</type><dnsType>NS</dnsType><ttl>2563</ttl><rawText>github.com.\t\t2563\tIN\tNS\tns-520.awsdns-01.net.</rawText><rRsetType>2</rRsetType><singleName>ns-520.awsdns-01.net.</singleName></dnsRecord><dnsRecord><name>github.com</name><type>2</type><dnsType>NS</dnsType><ttl>2563</ttl><rawText>github.com.\t\t2563\tIN\tNS\tns-1283.awsdns-32.org.</rawText><rRsetType>2</rRsetType><singleName>ns-1283.awsdns-32.org.</singleName></dnsRecord><dnsRecord><name>github.com</name><type>2</type><dnsType>NS</dnsType><ttl>2563</ttl><rawText>github.com.\t\t2563\tIN\tNS\tdns4.p08.nsone.net.</rawText><rRsetType>2</rRsetType><singleName>dns4.p08.nsone.net.</singleName></dnsRecord><dnsRecord><name>github.com</name><type>2</type><dnsType>NS</dnsType><ttl>2563</ttl><rawText>github.com.\t\t2563\tIN\tNS\tdns2.p08.nsone.net.</rawText><rRsetType>2</rRsetType><singleName>dns2.p08.nsone.net.</singleName></dnsRecord><dnsRecord><name>github.com</name><type>2</type><dnsType>NS</dnsType><ttl>2563</ttl><rawText>github.com.\t\t2563\tIN\tNS\tns-1707.awsdns-21.co.uk.</rawText><rRsetType>2</rRsetType><singleName>ns-1707.awsdns-21.co.uk.</singleName></dnsRecord><dnsRecord><name>github.com</name><type>2</type><dnsType>NS</dnsType><ttl>2563</ttl><rawText>github.com.\t\t2563\tIN\tNS\tdns1.p08.nsone.net.</rawText><rRsetType>2</rRsetType><singleName>dns1.p08.nsone.net.</singleName></dnsRecord><dnsRecord><name>github.com</name><type>6</type><dnsType>SOA</dnsType><ttl>785</ttl><rawText>github.com.\t\t785\tIN\tSOA\tdns1.p08.nsone.net. hostmaster.nsone.net. 1656468023 43200 7200 1209600 3600</rawText><rRsetType>6</rRsetType><admin>hostmaster.nsone.net.</admin><host>dns1.p08.nsone.net.</host><expire>1209600</expire><minimum>3600</minimum><refresh>43200</refresh><retry>7200</retry><serial>1656468023</serial></dnsRecord><dnsRecord><name>github.com</name><type>15</type><dnsType>MX</dnsType><ttl>154</ttl><rawText>github.com.\t\t154\tIN\tMX\t0 github-com.mail.protection.outlook.com.</rawText><rRsetType>15</rRsetType><target>github-com.mail.protection.outlook.com.</target><priority>0</priority></dnsRecord><dnsRecord><name>github.com</name><type>16</type><dnsType>TXT</dnsType><ttl>95</ttl><rawText>github.com.\t\t95\tIN\tTXT\t\"facebook-domain-verification=39xu4jzl7roi7x0n93ldkxjiaarx50\"</rawText><rRsetType>16</rRsetType><strings><string>facebook-domain-verification=39xu4jzl7roi7x0n93ldkxjiaarx50</string></strings></dnsRecord><dnsRecord><name>github.com</name><type>16</type><dnsType>TXT</dnsType><ttl>95</ttl><rawText>github.com.\t\t95\tIN\tTXT\t\"cursor-domain-verification-gtfwmt=1rfLOtiTngX5QSxD5HvNKTvm3\"</rawText><rRsetType>16</rRsetType><strings><string>cursor-domain-verification-gtfwmt=1rfLOtiTngX5QSxD5HvNKTvm3</string></strings></dnsRecord><dnsRecord><name>github.com</name><type>16</type><dnsType>TXT</dnsType><ttl>95</ttl><rawText>github.com.\t\t95\tIN\tTXT\t\"calendly-site-verification=at0DQARi7IZvJtXQAWhMqpmIzpvoBNF7aam5VKKxP\"</rawText><rRsetType>16</rRsetType><strings><string>calendly-site-verification=at0DQARi7IZvJtXQAWhMqpmIzpvoBNF7aam5VKKxP</string></strings></dnsRecord><dnsRecord><name>github.com</name><type>16</type><dnsType>TXT</dnsType><ttl>95</ttl><rawText>github.com.\t\t95\tIN\tTXT\t\"shopify-verification-code=t1YPwcmvnxZyBycaCpk1MPyWoFs72o\"</rawText><rRsetType>16</rRsetType><strings><string>shopify-verification-code=t1YPwcmvnxZyBycaCpk1MPyWoFs72o</string></strings></dnsRecord><dnsRecord><name>github.com</name><type>16</type><dnsType>TXT</dnsType><ttl>95</ttl><rawText>github.com.\t\t95\tIN\tTXT\t\"serval-domain-verification-ydryhj=qbkiEakpwEpTvHh5fIiCqtaue\"</rawText><rRsetType>16</rRsetType><strings><string>serval-domain-verification-ydryhj=qbkiEakpwEpTvHh5fIiCqtaue</string></strings></dnsRecord><dnsRecord><name>github.com</name><type>16</type><dnsType>TXT</dnsType><ttl>95</ttl><rawText>github.com.\t\t95\tIN\tTXT\t\"MS=ms58704441\"</rawText><rRsetType>16</rRsetType><strings><string>MS=ms58704441</string></strings></dnsRecord><dnsRecord><name>github.com</name><type>16</type><dnsType>TXT</dnsType><ttl>95</ttl><rawText>github.com.\t\t95\tIN\tTXT\t\"00Dd0000000hHE0=1TBKg000000TN2r\"</rawText><rRsetType>16</rRsetType><strings><string>00Dd0000000hHE0=1TBKg000000TN2r</string></strings></dnsRecord><dnsRecord><name>github.com</name><type>16</type><dnsType>TXT</dnsType><ttl>95</ttl><rawText>github.com.\t\t95\tIN\tTXT\t\"MS=6BF03E6AF5CB689E315FB6199603BABF2C88D805\"</rawText><rRsetType>16</rRsetType><strings><string>MS=6BF03E6AF5CB689E315FB6199603BABF2C88D805</string></strings></dnsRecord><dnsRecord><name>github.com</name><type>16</type><dnsType>TXT</dnsType><ttl>95</ttl><rawText>github.com.\t\t95\tIN\tTXT\t\"docusign=087098e3-3d46-47b7-9b4e-8a23028154cd\"</rawText><rRsetType>16</rRsetType><strings><string>docusign=087098e3-3d46-47b7-9b4e-8a23028154cd</string></strings></dnsRecord><dnsRecord><name>github.com</name><type>16</type><dnsType>TXT</dnsType><ttl>95</ttl><rawText>github.com.\t\t95\tIN\tTXT\t\"v=spf1 ip4:192.30.252.0/22 ip4:172.170.10.240/28 ip4:40.78.162.192/28 ip4:172.170.3.48/28 include:spf.protection.outlook.com include:_netblocks.google.com include:_netblocks2.google.com include:mail.zendesk.com include:_spf.salesforce.com include:servers.\" \"mcsv.net include:mktomail.com include:sendgrid.net ip4:62.253.227.114 ip4:166.78.69.169 ip4:166.78.69.170 ip4:166.78.71.131 ~all\"</rawText><rRsetType>16</rRsetType><strings><string>v=spf1 ip4:192.30.252.0/22 ip4:172.170.10.240/28 ip4:40.78.162.192/28 ip4:172.170.3.48/28 include:spf.protection.outlook.com include:_netblocks.google.com include:_netblocks2.google.com include:mail.zendesk.com include:_spf.salesforce.com include:servers.</string><string>mcsv.net include:mktomail.com include:sendgrid.net ip4:62.253.227.114 ip4:166.78.69.169 ip4:166.78.69.170 ip4:166.78.71.131 ~all</string></strings></dnsRecord><dnsRecord><name>github.com</name><type>16</type><dnsType>TXT</dnsType><ttl>95</ttl><rawText>github.com.\t\t95\tIN\tTXT\t\"loom-site-verification=f3787154f1154b7880e720a511ea664d\"</rawText><rRsetType>16</rRsetType><strings><string>loom-site-verification=f3787154f1154b7880e720a511ea664d</string></strings></dnsRecord><dnsRecord><name>github.com</name><type>16</type><dnsType>TXT</dnsType><ttl>95</ttl><rawText>github.com.\t\t95\tIN\tTXT\t\"openai-domain-verification=dv-3nh33eQwdkotMIAzLrIDVZo1\"</rawText><rRsetType>16</rRsetType><strings><string>openai-domain-verification=dv-3nh33eQwdkotMIAzLrIDVZo1</string></strings></dnsRecord><dnsRecord><name>github.com</name><type>16</type><dnsType>TXT</dnsType><ttl>95</ttl><rawText>github.com.\t\t95\tIN\tTXT\t\"google-site-verification=82Le34Flgtd15ojYhHlGF_6g72muSjamlMVThBOJpks\"</rawText><rRsetType>16</rRsetType><strings><string>google-site-verification=82Le34Flgtd15ojYhHlGF_6g72muSjamlMVThBOJpks</string></strings></dnsRecord><dnsRecord><name>github.com</name><type>16</type><dnsType>TXT</dnsType><ttl>95</ttl><rawText>github.com.\t\t95\tIN\tTXT\t\"anthropic-domain-verification-4az7qn=if8YWuRRqwLycGJDooumzHtxm\"</rawText><rRsetType>16</rRsetType><strings><string>anthropic-domain-verification-4az7qn=if8YWuRRqwLycGJDooumzHtxm</string></strings></dnsRecord><dnsRecord><name>github.com</name><type>16</type><dnsType>TXT</dnsType><ttl>95</ttl><rawText>github.com.\t\t95\tIN\tTXT\t\"jamf-site-verification=XtaPNIYghF_e_xRDI8CjgQ\"</rawText><rRsetType>16</rRsetType><strings><string>jamf-site-verification=XtaPNIYghF_e_xRDI8CjgQ</string></strings></dnsRecord><dnsRecord><name>github.com</name><type>16</type><dnsType>TXT</dnsType><ttl>95</ttl><rawText>github.com.\t\t95\tIN\tTXT\t\"google-site-verification=UTM-3akMgubp6tQtgEuAkYNYLyYAvpTnnSrDMWoDR3o\"</rawText><rRsetType>16</rRsetType><strings><string>google-site-verification=UTM-3akMgubp6tQtgEuAkYNYLyYAvpTnnSrDMWoDR3o</string></strings></dnsRecord><dnsRecord><name>github.com</name><type>16</type><dnsType>TXT</dnsType><ttl>95</ttl><rawText>github.com.\t\t95\tIN\tTXT\t\"MS=ms44452932\"</rawText><rRsetType>16</rRsetType><strings><string>MS=ms44452932</string></strings></dnsRecord><dnsRecord><name>github.com</name><type>16</type><dnsType>TXT</dnsType><ttl>95</ttl><rawText>github.com.\t\t95\tIN\tTXT\t\"krisp-domain-verification=ZlyiK7XLhnaoUQb2hpak1PLY7dFkl1WE\"</rawText><rRsetType>16</rRsetType><strings><string>krisp-domain-verification=ZlyiK7XLhnaoUQb2hpak1PLY7dFkl1WE</string></strings></dnsRecord><dnsRecord><name>github.com</name><type>16</type><dnsType>TXT</dnsType><ttl>95</ttl><rawText>github.com.\t\t95\tIN\tTXT\t\"TAILSCALE-xOzoDvFUzZr5YYVCQFuD\"</rawText><rRsetType>16</rRsetType><strings><string>TAILSCALE-xOzoDvFUzZr5YYVCQFuD</string></strings></dnsRecord><dnsRecord><name>github.com</name><type>16</type><dnsType>TXT</dnsType><ttl>95</ttl><rawText>github.com.\t\t95\tIN\tTXT\t\"adobe-idp-site-verification=b92c9e999aef825edc36e0a3d847d2dbad5b2fc0e05c79ddd7a16139b48ecf4b\"</rawText><rRsetType>16</rRsetType><strings><string>adobe-idp-site-verification=b92c9e999aef825edc36e0a3d847d2dbad5b2fc0e05c79ddd7a16139b48ecf4b</string></strings></dnsRecord><dnsRecord><name>github.com</name><type>16</type><dnsType>TXT</dnsType><ttl>95</ttl><rawText>github.com.\t\t95\tIN\tTXT\t\"apple-domain-verification=RyQhdzTl6Z6x8ZP4\"</rawText><rRsetType>16</rRsetType><strings><string>apple-domain-verification=RyQhdzTl6Z6x8ZP4</string></strings></dnsRecord><dnsRecord><name>github.com</name><type>16</type><dnsType>TXT</dnsType><ttl>95</ttl><rawText>github.com.\t\t95\tIN\tTXT\t\"miro-verification=d2e174fdb00c71e0bcf58f8e58c3da2dd80dcfa9\"</rawText><rRsetType>16</rRsetType><strings><string>miro-verification=d2e174fdb00c71e0bcf58f8e58c3da2dd80dcfa9</string></strings></dnsRecord><dnsRecord><name>github.com</name><type>16</type><dnsType>TXT</dnsType><ttl>95</ttl><rawText>github.com.\t\t95\tIN\tTXT\t\"atlassian-domain-verification=jjgw98AKv2aeoYFxiL/VFaoyPkn3undEssTRuMg6C/3Fp/iqhkV4HVV7WjYlVeF8\"</rawText><rRsetType>16</rRsetType><strings><string>atlassian-domain-verification=jjgw98AKv2aeoYFxiL/VFaoyPkn3undEssTRuMg6C/3Fp/iqhkV4HVV7WjYlVeF8</string></strings></dnsRecord><dnsRecord><name>github.com</name><type>16</type><dnsType>TXT</dnsType><ttl>95</ttl><rawText>github.com.\t\t95\tIN\tTXT\t\"stripe-verification=f88ef17321660a01bab1660454192e014defa29ba7b8de9633c69d6b4912217f\"</rawText><rRsetType>16</rRsetType><strings><string>stripe-verification=f88ef17321660a01bab1660454192e014defa29ba7b8de9633c69d6b4912217f</string></strings></dnsRecord></dnsRecords></dnsInfo>"
+                  },
+                  "ptrLookup": {
+                    "summary": "PTR lookup via ipAddress",
+                    "value": "<dnsInfo><status>true</status><queryTime>2026-12-04 12:01:32</queryTime><ipAddress>8.8.8.8</ipAddress><dnsTypes><PTR>12</PTR></dnsTypes><dnsRecords><dnsRecord><name>8.8.8.8.in-addr.arpa</name><type>12</type><dnsType>PTR</dnsType><ttl>82798</ttl><rawText>8.8.8.8.in-addr.arpa.\t82798\tIN\tPTR\tdns.google.</rawText><rRsetType>12</rRsetType><singleName>dns.google.</singleName></dnsRecord></dnsRecords></dnsInfo>"
+                  },
+                  "unregisteredDomain": {
+                    "summary": "Domain not registered",
+                    "value": "<dnsInfo><status>true</status><queryTime>2026-12-04 12:01:33</queryTime><domainName>thisdomaindoesnotexist-af29-test.com</domainName><domainRegistered>false</domainRegistered><dnsRecords/></dnsInfo>"
                   }
                 }
               }
@@ -288,13 +582,13 @@
                       "message": "please pass correct parameters",
                       "path": "/v1.0/domain/dns/live",
                       "status": 400,
-                      "timestamp": "2026-07-23T09:50:58.722Z"
+                      "timestamp": "2026-12-04T12:01:33.354Z"
                     }
                   },
                   "invalidType": {
                     "summary": "Unsupported DNS record type",
                     "value": {
-                      "timestamp": "2026-07-23T09:51:08.447Z",
+                      "timestamp": "2026-12-04T12:01:34.347427874Z",
                       "status": 400,
                       "error": "Invalid Param Exception",
                       "message": "Please provide correct dns records type(s) [For Technical Support: support@whoisfreaks.com]",
@@ -304,7 +598,7 @@
                   "malformedHostname": {
                     "summary": "Hostname missing a valid TLD",
                     "value": {
-                      "timestamp": "2026-07-23T09:54:13.140Z",
+                      "timestamp": "2026-12-04T12:01:34.567743299Z",
                       "status": 400,
                       "error": "Invalid Param Exception",
                       "message": "Please pass domain param correct value[For Technical Support: support@whoisfreaks.com]",
@@ -314,7 +608,7 @@
                   "ptrWithoutIpAddress": {
                     "summary": "PTR requested without ipAddress",
                     "value": {
-                      "timestamp": "2026-11-25T10:07:00.000Z",
+                      "timestamp": "2026-12-04T12:01:34.759277498Z",
                       "status": 400,
                       "error": "Invalid Param Exception",
                       "message": "IP Address is required!",
@@ -324,7 +618,7 @@
                   "recordTypeWithoutHostName": {
                     "summary": "Non-PTR type requested with only ipAddress",
                     "value": {
-                      "timestamp": "2026-11-25T10:07:00.000Z",
+                      "timestamp": "2026-12-04T12:01:34.969137256Z",
                       "status": 400,
                       "error": "Invalid Param Exception",
                       "message": "Domain name is required!",
@@ -334,7 +628,7 @@
                   "invalidIpAddress": {
                     "summary": "Malformed ipAddress",
                     "value": {
-                      "timestamp": "2026-11-25T10:07:00.000Z",
+                      "timestamp": "2026-12-04T12:01:35.184190037Z",
                       "status": 400,
                       "error": "Invalid Param Exception",
                       "message": "Pass a valid value for 'ipAddress' param.",
@@ -348,8 +642,48 @@
                       "message": "Please provide apiKey",
                       "path": "/v1.0/domain/dns/live",
                       "status": 400,
-                      "timestamp": "2026-11-25T10:07:00.000Z"
+                      "timestamp": "2026-12-04T12:01:36.999Z"
                     }
+                  },
+                  "inactiveTld": {
+                    "summary": "No active TLD",
+                    "value": {
+                      "timestamp": "2026-12-04T12:01:51.325882293Z",
+                      "status": 400,
+                      "error": "Invalid Param Exception",
+                      "message": "Please pass domain param with active tld[For Technical Support: support@whoisfreaks.com]",
+                      "path": "/v2.0/dns/live"
+                    }
+                  },
+                  "labelTooLong": {
+                    "summary": "Label too long",
+                    "value": {
+                      "timestamp": "2026-12-04T12:01:50.465916702Z",
+                      "status": 400,
+                      "error": "Bad Request",
+                      "message": "Unable to process Request. [For Technical Support: support@whoisfreaks.com] : The label in the input is too long",
+                      "path": "/v2.0/dns/live"
+                    }
+                  },
+                  "cnameDepthOutOfRange": {
+                    "summary": "cnameDepth out of range",
+                    "value": {
+                      "timestamp": "2026-12-04T12:01:35.409236700Z",
+                      "status": 400,
+                      "error": "Invalid Param Exception",
+                      "message": "Please provide a cnameDepth between 0 and 4[For Technical Support: support@whoisfreaks.com]",
+                      "path": "/v2.0/dns/live"
+                    }
+                  }
+                }
+              },
+              "application/xml": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "invalidType": {
+                    "value": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><error><timestamp>2026-12-04T12:01:36.713536699Z</timestamp><status>400</status><error>Invalid Param Exception</error><message>Please provide correct dns records type(s) [For Technical Support: support@whoisfreaks.com]</message><path>/v2.0/dns/live</path></error>"
                   }
                 }
               }
@@ -375,7 +709,38 @@
                       "message": "Provided API key is invalid. [For Technical Support: support@apifreaks.com]",
                       "path": "/v1.0/domain/dns/live",
                       "status": 401,
-                      "timestamp": "2026-11-25T10:07:00.000Z"
+                      "timestamp": "2026-12-04T12:01:37.194Z"
+                    }
+                  }
+                }
+              },
+              "application/xml": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "invalidApiKey": {
+                    "value": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><errorResponse><timestamp>2026-12-04T12:01:37.363Z</timestamp><path>/v1.0/domain/dns/live</path><status>401</status><error>API Access Exception</error><message>Provided API key is invalid. [For Technical Support: support@apifreaks.com]</message></errorResponse>"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found: wrong path, version or HTTP method",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "notFound": {
+                    "value": {
+                      "error": "Resource Not Found",
+                      "message": "The requested resource could not be found. Please verify the URL and try again.",
+                      "path": "/v1.0/domain/dns/live",
+                      "status": 404,
+                      "timestamp": "2026-12-04T12:01:52.844Z"
                     }
                   }
                 }
@@ -397,15 +762,73 @@
                       "message": "The media type specified in the request is not supported. For more details, please refer to the API documentation.",
                       "path": "/v1.0/domain/dns/live",
                       "status": 406,
-                      "timestamp": "2026-11-25T10:07:00.000Z"
+                      "timestamp": "2026-12-04T12:01:36.471Z"
                     }
                   }
                 }
               }
-            },
-            "headers": {
-              "X-AF-Credits-Cost": {
-                "$ref": "#/components/headers/X-AF-Credits-Cost"
+            }
+          },
+          "408": {
+            "description": "Request Timeout: the records could not be fetched in time",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "timeout": {
+                    "value": {
+                      "timestamp": "2026-12-04T12:00:00.000Z",
+                      "status": 408,
+                      "error": "Request Timeout",
+                      "message": "Unable to fetch dns records. Please try after some time. [For Technical Support email at: support@apifreaks.com]",
+                      "path": "/v1.0/domain/dns/live"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "serviceUnavailable": {
+                    "value": {
+                      "timestamp": "2026-12-04T12:00:00.000Z",
+                      "status": 503,
+                      "error": "Service Unavailable",
+                      "message": "Service is unavailable.",
+                      "path": "/v1.0/domain/dns/live"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Gateway Timeout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "gatewayTimeout": {
+                    "value": {
+                      "timestamp": "2026-12-04T12:00:00.000Z",
+                      "status": 504,
+                      "error": "Gateway Timeout",
+                      "message": "Request is timed-out.",
+                      "path": "/v1.0/domain/dns/live"
+                    }
+                  }
+                }
               }
             }
           }
@@ -443,11 +866,11 @@
           },
           "domainName": {
             "type": "string",
-            "description": "Queried domain name."
+            "description": "The host-name value as sent (a URL is echoed unchanged). Absent when only ipAddress is sent."
           },
           "domainRegistered": {
             "type": "boolean",
-            "description": "Indicates whether the domain is registered."
+            "description": "Whether the domain is registered. Absent when only ipAddress is sent."
           },
           "ipAddress": {
             "type": "string",
@@ -462,8 +885,14 @@
             "description": "List of DNS records. Field presence varies by dnsType — see DnsRecord for which fields apply to which type.",
             "items": {
               "$ref": "#/components/schemas/DnsRecord"
+            },
+            "xml": {
+              "wrapped": true
             }
           }
+        },
+        "xml": {
+          "name": "dnsInfo"
         }
       },
       "DnsTypes": {
@@ -482,7 +911,7 @@
         "properties": {
           "name": {
             "type": "string",
-            "description": "Name of the queried domain, or the reverse DNS name (e.g. '8.8.8.8.in-addr.arpa') for PTR records."
+            "description": "Owner name of the record. It differs from the queried name when a CNAME is followed, and is the reverse name (for example '8.8.8.8.in-addr.arpa') for PTR records."
           },
           "type": {
             "type": "integer",
@@ -529,7 +958,7 @@
           },
           "singleName": {
             "type": "string",
-            "description": "Authoritative name server (NS) or reverse-resolved hostname (PTR). Present only when dnsType is NS or PTR."
+            "description": "Name server (NS) or hostname the address points to (PTR). Present only when dnsType is NS or PTR."
           },
           "admin": {
             "type": "string",
@@ -566,11 +995,14 @@
               "type": "string"
             }
           }
+        },
+        "xml": {
+          "name": "dnsRecord"
         }
       },
       "ErrorResponse": {
         "type": "object",
-        "required": ["message"],
+        "required": ["timestamp", "status", "error", "message", "path"],
         "properties": {
           "error": {
             "type": "string",
