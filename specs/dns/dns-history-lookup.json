@@ -19,7 +19,9 @@
   "paths": {
     "/domain/dns/history": {
       "get": {
-        "tags": ["DNS APIs"],
+        "tags": [
+          "DNS APIs"
+        ],
         "summary": "Get all historical A, AAAA, MX, NS, SOA, SPF, TXT, and CNAME DNS records of a hostname",
         "description": "Retrieve historical DNS records for any hostname. Access unique historical data for A, AAAA, MX, NS, SOA, SPF, TXT, and CNAME records,\nincluding subdomains. Results are paginated with up to 100 unique records per page.\n",
         "operationId": "dnsHistoryLookup",
@@ -30,7 +32,10 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["json", "xml"],
+              "enum": [
+                "json",
+                "xml"
+              ],
               "default": "json"
             },
             "description": "Format of the response."
@@ -42,7 +47,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Hostname or URL whose historical DNS records are required"
+            "description": "Hostname whose historical DNS records are required, for example github.com. A full URL returns 404."
           },
           {
             "name": "type",
@@ -73,7 +78,7 @@
               "minimum": 1,
               "default": 1
             },
-            "description": "Page number for paginated results."
+            "description": "Page number for paginated results. Each page holds up to 100 snapshots and is billed as one request. A value below 1 or one that is not a number returns page 1."
           }
         ],
         "responses": {
@@ -86,232 +91,151 @@
                 },
                 "examples": {
                   "default": {
-                    "summary": "DNS history lookup for example.com",
+                    "summary": "DNS history of the MX records of github.com",
                     "value": {
-                      "totalRecords": 46,
+                      "totalRecords": 9,
                       "totalPages": 1,
                       "currentPage": 1,
                       "historicalDnsRecords": [
                         {
-                          "queryTime": "2025-12-16",
-                          "domainName": "example.com.",
+                          "queryTime": "2023-08-31",
+                          "domainName": "github.com.",
                           "dnsTypes": {
-                            "SOA": 6,
-                            "AAAA": 28,
-                            "A": 1,
-                            "NS": 2
+                            "MX": 15
                           },
                           "dnsRecords": [
                             {
-                              "name": "example.com",
-                              "type": 1,
-                              "dnsType": "A",
-                              "ttl": 4,
-                              "rawText": "example.com.\t\t4\tIN\tA\t23.192.228.84",
-                              "rRsetType": 1,
-                              "address": "23.192.228.84"
-                            },
-                            {
-                              "name": "example.com",
-                              "type": 1,
-                              "dnsType": "A",
-                              "ttl": 4,
-                              "rawText": "example.com.\t\t4\tIN\tA\t23.215.0.136",
-                              "rRsetType": 1,
-                              "address": "23.215.0.136"
-                            },
-                            {
-                              "name": "example.com",
-                              "type": 1,
-                              "dnsType": "A",
-                              "ttl": 278,
-                              "rawText": "example.com.\t\t278\tIN\tA\t23.220.75.245",
-                              "rRsetType": 1,
-                              "address": "23.220.75.245"
-                            },
-                            {
-                              "name": "example.com",
-                              "type": 1,
-                              "dnsType": "A",
-                              "ttl": 278,
-                              "rawText": "example.com.\t\t278\tIN\tA\t23.220.75.232",
-                              "rRsetType": 1,
-                              "address": "23.220.75.232"
-                            },
-                            {
-                              "name": "example.com",
-                              "type": 1,
-                              "dnsType": "A",
-                              "ttl": 4,
-                              "rawText": "example.com.\t\t4\tIN\tA\t23.215.0.138",
-                              "rRsetType": 1,
-                              "address": "23.215.0.138"
-                            },
-                            {
-                              "name": "example.com",
-                              "type": 1,
-                              "dnsType": "A",
-                              "ttl": 4,
-                              "rawText": "example.com.\t\t4\tIN\tA\t23.192.228.80",
-                              "rRsetType": 1,
-                              "address": "23.192.228.80"
-                            },
-                            {
-                              "name": "example.com",
-                              "type": 28,
-                              "dnsType": "AAAA",
-                              "ttl": 89,
-                              "rawText": "example.com.\t\t89\tIN\tAAAA\t2600:1406:5e00:6:0:0:17ce:bc12",
-                              "rRsetType": 28,
-                              "address": "2600:1406:5e00:6:0:0:17ce:bc12"
-                            },
-                            {
-                              "name": "example.com",
-                              "type": 28,
-                              "dnsType": "AAAA",
-                              "ttl": 202,
-                              "rawText": "example.com.\t\t202\tIN\tAAAA\t2600:1406:bc00:53:0:0:b81e:94ce",
-                              "rRsetType": 28,
-                              "address": "2600:1406:bc00:53:0:0:b81e:94ce"
-                            },
-                            {
-                              "name": "example.com",
-                              "type": 28,
-                              "dnsType": "AAAA",
-                              "ttl": 89,
-                              "rawText": "example.com.\t\t89\tIN\tAAAA\t2600:1406:5e00:6:0:0:17ce:bc1b",
-                              "rRsetType": 28,
-                              "address": "2600:1406:5e00:6:0:0:17ce:bc1b"
-                            },
-                            {
-                              "name": "example.com",
-                              "type": 28,
-                              "dnsType": "AAAA",
-                              "ttl": 202,
-                              "rawText": "example.com.\t\t202\tIN\tAAAA\t2600:1408:ec00:36:0:0:1736:7f31",
-                              "rRsetType": 28,
-                              "address": "2600:1408:ec00:36:0:0:1736:7f31"
-                            },
-                            {
-                              "name": "example.com",
-                              "type": 28,
-                              "dnsType": "AAAA",
-                              "ttl": 202,
-                              "rawText": "example.com.\t\t202\tIN\tAAAA\t2600:1408:ec00:36:0:0:1736:7f24",
-                              "rRsetType": 28,
-                              "address": "2600:1408:ec00:36:0:0:1736:7f24"
-                            },
-                            {
-                              "name": "example.com",
-                              "type": 28,
-                              "dnsType": "AAAA",
-                              "ttl": 202,
-                              "rawText": "example.com.\t\t202\tIN\tAAAA\t2600:1406:bc00:53:0:0:b81e:94c8",
-                              "rRsetType": 28,
-                              "address": "2600:1406:bc00:53:0:0:b81e:94c8"
-                            },
-                            {
-                              "name": "example.com",
-                              "type": 6,
-                              "dnsType": "SOA",
+                              "name": "github.com",
+                              "type": 15,
+                              "dnsType": "MX",
                               "ttl": 3600,
-                              "rawText": "example.com.\t\t3600\tIN\tSOA\tns.icann.org. noc.dns.icann.org. 2022091323 7200 3600 1209600 3600",
-                              "rRsetType": 6,
-                              "admin": "noc.dns.icann.org.",
-                              "host": "ns.icann.org.",
-                              "expire": 1209600,
-                              "minimum": 3600,
-                              "refresh": 7200,
-                              "retry": 3600,
-                              "serial": 2022091323
+                              "rawText": "github.com.\t\t3600\tIN\tMX\t5 alt2.aspmx.l.google.com.",
+                              "rRsetType": 15,
+                              "target": "alt2.aspmx.l.google.com.",
+                              "priority": 5
                             },
                             {
-                              "name": "example.com",
-                              "type": 2,
-                              "dnsType": "NS",
-                              "ttl": 21600,
-                              "rawText": "example.com.\t\t21600\tIN\tNS\ta.iana-servers.net.",
-                              "rRsetType": 2,
-                              "singleName": "a.iana-servers.net."
-                            },
-                            {
-                              "name": "example.com",
-                              "type": 2,
-                              "dnsType": "NS",
-                              "ttl": 21600,
-                              "rawText": "example.com.\t\t21600\tIN\tNS\tb.iana-servers.net.",
-                              "rRsetType": 2,
-                              "singleName": "b.iana-servers.net."
+                              "name": "github.com",
+                              "type": 15,
+                              "dnsType": "MX",
+                              "ttl": 3600,
+                              "rawText": "github.com.\t\t3600\tIN\tMX\t10 alt4.aspmx.l.google.com.",
+                              "rRsetType": 15,
+                              "target": "alt4.aspmx.l.google.com.",
+                              "priority": 10
                             }
                           ]
                         },
                         {
-                          "queryTime": "2025-12-17",
-                          "domainName": "example.com.",
+                          "queryTime": "2026-07-11",
+                          "domainName": "github.com.",
                           "dnsTypes": {
-                            "AAAA": 28,
-                            "A": 1,
-                            "NS": 2
+                            "MX": 15
                           },
                           "dnsRecords": [
                             {
-                              "name": "example.com",
-                              "type": 1,
-                              "dnsType": "A",
+                              "name": "github.com",
+                              "type": 15,
+                              "dnsType": "MX",
                               "ttl": 300,
-                              "rawText": "example.com.\t\t300\tIN\tA\t104.20.34.220",
-                              "rRsetType": 1,
-                              "address": "104.20.34.220"
+                              "rawText": "github.com.\t\t300\tIN\tMX\t0 github-com.mail.protection.outlook.com.",
+                              "rRsetType": 15,
+                              "target": "github-com.mail.protection.outlook.com.",
+                              "priority": 0
+                            }
+                          ]
+                        },
+                        {
+                          "queryTime": "2026-03-19",
+                          "domainName": "github.com.",
+                          "dnsTypes": {
+                            "MX": 15
+                          },
+                          "dnsRecords": [
+                            {
+                              "name": "github.com",
+                              "type": 15,
+                              "dnsType": "MX",
+                              "ttl": 3600,
+                              "rawText": "github.com.\t\t3600\tIN\tMX\t10 alt4.aspmx.l.google.com.",
+                              "rRsetType": 15,
+                              "target": "alt4.aspmx.l.google.com.",
+                              "priority": 10
                             },
                             {
-                              "name": "example.com",
-                              "type": 1,
-                              "dnsType": "A",
-                              "ttl": 300,
-                              "rawText": "example.com.\t\t300\tIN\tA\t172.66.144.113",
-                              "rRsetType": 1,
-                              "address": "172.66.144.113"
+                              "name": "github.com",
+                              "type": 15,
+                              "dnsType": "MX",
+                              "ttl": 2896,
+                              "rawText": "github.com.\t\t2896\tIN\tMX\t5 alt1.aspmx.l.google.com.",
+                              "rRsetType": 15,
+                              "target": "alt1.aspmx.l.google.com.",
+                              "priority": 5
                             },
                             {
-                              "name": "example.com",
-                              "type": 28,
-                              "dnsType": "AAAA",
-                              "ttl": 300,
-                              "rawText": "example.com.\t\t300\tIN\tAAAA\t2606:4700:10:0:0:0:ac42:9071",
-                              "rRsetType": 28,
-                              "address": "2606:4700:10:0:0:0:ac42:9071"
+                              "name": "github.com",
+                              "type": 15,
+                              "dnsType": "MX",
+                              "ttl": 3600,
+                              "rawText": "github.com.\t\t3600\tIN\tMX\t5 alt2.aspmx.l.google.com.",
+                              "rRsetType": 15,
+                              "target": "alt2.aspmx.l.google.com.",
+                              "priority": 5
                             },
                             {
-                              "name": "example.com",
-                              "type": 28,
-                              "dnsType": "AAAA",
-                              "ttl": 300,
-                              "rawText": "example.com.\t\t300\tIN\tAAAA\t2606:4700:10:0:0:0:6814:22dc",
-                              "rRsetType": 28,
-                              "address": "2606:4700:10:0:0:0:6814:22dc"
+                              "name": "github.com",
+                              "type": 15,
+                              "dnsType": "MX",
+                              "ttl": 2896,
+                              "rawText": "github.com.\t\t2896\tIN\tMX\t1 aspmx.l.google.com.",
+                              "rRsetType": 15,
+                              "target": "aspmx.l.google.com.",
+                              "priority": 1
                             },
                             {
-                              "name": "example.com",
-                              "type": 2,
-                              "dnsType": "NS",
-                              "ttl": 128,
-                              "rawText": "example.com.\t\t128\tIN\tNS\ta.iana-servers.net.",
-                              "rRsetType": 2,
-                              "singleName": "a.iana-servers.net."
-                            },
+                              "name": "github.com",
+                              "type": 15,
+                              "dnsType": "MX",
+                              "ttl": 2896,
+                              "rawText": "github.com.\t\t2896\tIN\tMX\t10 alt3.aspmx.l.google.com.",
+                              "rRsetType": 15,
+                              "target": "alt3.aspmx.l.google.com.",
+                              "priority": 10
+                            }
+                          ]
+                        },
+                        {
+                          "queryTime": "2026-12-07",
+                          "domainName": "github.com.",
+                          "dnsTypes": {
+                            "MX": 15
+                          },
+                          "dnsRecords": [
                             {
-                              "name": "example.com",
-                              "type": 2,
-                              "dnsType": "NS",
-                              "ttl": 128,
-                              "rawText": "example.com.\t\t128\tIN\tNS\tb.iana-servers.net.",
-                              "rRsetType": 2,
-                              "singleName": "b.iana-servers.net."
+                              "name": "github.com",
+                              "type": 15,
+                              "dnsType": "MX",
+                              "ttl": 54,
+                              "rawText": "github.com.\t\t54\tIN\tMX\t0 github-com.mail.protection.outlook.com.",
+                              "rRsetType": 15,
+                              "target": "github-com.mail.protection.outlook.com.",
+                              "priority": 0
                             }
                           ]
                         }
                       ]
                     }
+                  }
+                }
+              },
+              "application/xml": {
+                "schema": {
+                  "$ref": "#/components/schemas/DNSHistoryLookupResponse"
+                },
+                "examples": {
+                  "xml": {
+                    "summary": "Same request with format=xml",
+                    "value": "<HistoricalDnsInfo>\n  <totalRecords>9</totalRecords>\n  <totalPages>1</totalPages>\n  <currentPage>1</currentPage>\n  <historicalDnsRecords>\n    <historicalDnsRecord>\n      <queryTime>2023-08-31</queryTime>\n      <domainName>github.com.</domainName>\n      <dnsTypes>\n        <MX>15</MX>\n      </dnsTypes>\n      <dnsRecords>\n        <dnsRecord>\n          <name>github.com</name>\n          <type>15</type>\n          <dnsType>MX</dnsType>\n          <ttl>3600</ttl>\n          <rawText>github.com.\t\t3600\tIN\tMX\t5 alt2.aspmx.l.google.com.</rawText>\n          <rRsetType>15</rRsetType>\n          <target>alt2.aspmx.l.google.com.</target>\n          <priority>5</priority>\n        </dnsRecord>\n        <dnsRecord>\n          <name>github.com</name>\n          <type>15</type>\n          <dnsType>MX</dnsType>\n          <ttl>3600</ttl>\n          <rawText>github.com.\t\t3600\tIN\tMX\t10 alt4.aspmx.l.google.com.</rawText>\n          <rRsetType>15</rRsetType>\n          <target>alt4.aspmx.l.google.com.</target>\n          <priority>10</priority>\n        </dnsRecord>\n      </dnsRecords>\n    </historicalDnsRecord>\n    <historicalDnsRecord>\n      <queryTime>2026-07-11</queryTime>\n      <domainName>github.com.</domainName>\n      <dnsTypes>\n        <MX>15</MX>\n      </dnsTypes>\n      <dnsRecords>\n        <dnsRecord>\n          <name>github.com</name>\n          <type>15</type>\n          <dnsType>MX</dnsType>\n          <ttl>300</ttl>\n          <rawText>github.com.\t\t300\tIN\tMX\t0 github-com.mail.protection.outlook.com.</rawText>\n          <rRsetType>15</rRsetType>\n          <target>github-com.mail.protection.outlook.com.</target>\n          <priority>0</priority>\n        </dnsRecord>\n      </dnsRecords>\n    </historicalDnsRecord>\n    <historicalDnsRecord>\n      <queryTime>2026-03-19</queryTime>\n      <domainName>github.com.</domainName>\n      <dnsTypes>\n        <MX>15</MX>\n      </dnsTypes>\n      <dnsRecords>\n        <dnsRecord>\n          <name>github.com</name>\n          <type>15</type>\n          <dnsType>MX</dnsType>\n          <ttl>3600</ttl>\n          <rawText>github.com.\t\t3600\tIN\tMX\t10 alt4.aspmx.l.google.com.</rawText>\n          <rRsetType>15</rRsetType>\n          <target>alt4.aspmx.l.google.com.</target>\n          <priority>10</priority>\n        </dnsRecord>\n        <dnsRecord>\n          <name>github.com</name>\n          <type>15</type>\n          <dnsType>MX</dnsType>\n          <ttl>2896</ttl>\n          <rawText>github.com.\t\t2896\tIN\tMX\t5 alt1.aspmx.l.google.com.</rawText>\n          <rRsetType>15</rRsetType>\n          <target>alt1.aspmx.l.google.com.</target>\n          <priority>5</priority>\n        </dnsRecord>\n        <dnsRecord>\n          <name>github.com</name>\n          <type>15</type>\n          <dnsType>MX</dnsType>\n          <ttl>3600</ttl>\n          <rawText>github.com.\t\t3600\tIN\tMX\t5 alt2.aspmx.l.google.com.</rawText>\n          <rRsetType>15</rRsetType>\n          <target>alt2.aspmx.l.google.com.</target>\n          <priority>5</priority>\n        </dnsRecord>\n        <dnsRecord>\n          <name>github.com</name>\n          <type>15</type>\n          <dnsType>MX</dnsType>\n          <ttl>2896</ttl>\n          <rawText>github.com.\t\t2896\tIN\tMX\t1 aspmx.l.google.com.</rawText>\n          <rRsetType>15</rRsetType>\n          <target>aspmx.l.google.com.</target>\n          <priority>1</priority>\n        </dnsRecord>\n        <dnsRecord>\n          <name>github.com</name>\n          <type>15</type>\n          <dnsType>MX</dnsType>\n          <ttl>2896</ttl>\n          <rawText>github.com.\t\t2896\tIN\tMX\t10 alt3.aspmx.l.google.com.</rawText>\n          <rRsetType>15</rRsetType>\n          <target>alt3.aspmx.l.google.com.</target>\n          <priority>10</priority>\n        </dnsRecord>\n      </dnsRecords>\n    </historicalDnsRecord>\n    <historicalDnsRecord>\n      <queryTime>2026-12-07</queryTime>\n      <domainName>github.com.</domainName>\n      <dnsTypes>\n        <MX>15</MX>\n      </dnsTypes>\n      <dnsRecords>\n        <dnsRecord>\n          <name>github.com</name>\n          <type>15</type>\n          <dnsType>MX</dnsType>\n          <ttl>54</ttl>\n          <rawText>github.com.\t\t54\tIN\tMX\t0 github-com.mail.protection.outlook.com.</rawText>\n          <rRsetType>15</rRsetType>\n          <target>github-com.mail.protection.outlook.com.</target>\n          <priority>0</priority>\n        </dnsRecord>\n      </dnsRecords>\n    </historicalDnsRecord>\n  </historicalDnsRecords>\n</HistoricalDnsInfo>"
                   }
                 }
               }
@@ -333,7 +257,7 @@
                   "invalidType": {
                     "summary": "Unsupported DNS record type",
                     "value": {
-                      "timestamp": "2026-07-23T09:52:28.093Z",
+                      "timestamp": "2026-12-07T13:41:08.474008813Z",
                       "status": 400,
                       "error": "Invalid Param Exception",
                       "message": "Please provide correct dns records type(s) [For Technical Support: support@whoisfreaks.com]",
@@ -343,7 +267,7 @@
                   "malformedHostname": {
                     "summary": "Hostname missing a valid TLD",
                     "value": {
-                      "timestamp": "2026-07-23T09:54:17.353Z",
+                      "timestamp": "2026-12-07T13:42:41.424419633Z",
                       "status": 400,
                       "error": "Invalid Param Exception",
                       "message": "Please pass domain param correct value[For Technical Support: support@whoisfreaks.com]",
@@ -357,13 +281,13 @@
                       "message": "please pass correct parameters",
                       "path": "/v1.0/domain/dns/history",
                       "status": 400,
-                      "timestamp": "2026-11-25T10:07:00.000Z"
+                      "timestamp": "2026-12-07T13:41:09.067Z"
                     }
                   },
                   "ptrNotSupported": {
                     "summary": "PTR requested (not available in history)",
                     "value": {
-                      "timestamp": "2026-11-25T10:07:00.000Z",
+                      "timestamp": "2026-12-07T13:41:07.859804689Z",
                       "status": 400,
                       "error": "Invalid Param Exception",
                       "message": "Historical data does not have PTR record support. kindly try other Record Types.",
@@ -373,7 +297,7 @@
                   "pageOutOfRange": {
                     "summary": "page past the last page of results",
                     "value": {
-                      "timestamp": "2026-11-25T10:07:00.000Z",
+                      "timestamp": "2026-12-07T13:41:06.119192304Z",
                       "status": 400,
                       "error": "Bad Request",
                       "message": "Unable to process Request. [For Technical Support: support@whoisfreaks.com] : argument \"content\" is null",
@@ -432,7 +356,7 @@
                   "noRecords": {
                     "summary": "No historical DNS records found",
                     "value": {
-                      "timestamp": "2026-07-23T09:52:28.643Z",
+                      "timestamp": "2026-12-07T13:41:07.086572559Z",
                       "status": 404,
                       "error": "Record not Found",
                       "message": "No Record Found across: zzsuperrandomnonexistent998877.com",
@@ -446,7 +370,17 @@
                       "message": "The requested resource could not be found. Please verify the URL and try again.",
                       "path": "/v1.0/domain/dns/history",
                       "status": 404,
-                      "timestamp": "2026-11-25T10:07:00.000Z"
+                      "timestamp": "2026-12-07T13:42:46.426Z"
+                    }
+                  },
+                  "urlAsHostname": {
+                    "summary": "A URL passed as host-name",
+                    "value": {
+                      "timestamp": "2026-12-07T13:41:10.264369500Z",
+                      "status": 404,
+                      "error": "Record not Found",
+                      "message": "No Record Found across: https://github.com",
+                      "path": "/v2.0/dns/historical"
                     }
                   }
                 }
@@ -473,7 +407,7 @@
                       "message": "The media type specified in the request is not supported. For more details, please refer to the API documentation.",
                       "path": "/v1.0/domain/dns/history",
                       "status": 406,
-                      "timestamp": "2026-11-25T10:07:00.000Z"
+                      "timestamp": "2026-12-07T13:41:10.894Z"
                     }
                   }
                 }
@@ -507,7 +441,9 @@
     "schemas": {
       "ErrorResponse": {
         "type": "object",
-        "required": ["message"],
+        "required": [
+          "message"
+        ],
         "properties": {
           "error": {
             "type": "string",
@@ -566,7 +502,12 @@
       "DnsHistoryRecord": {
         "type": "object",
         "description": "A single dated DNS snapshot for the queried hostname.",
-        "required": ["queryTime", "domainName", "dnsTypes", "dnsRecords"],
+        "required": [
+          "queryTime",
+          "domainName",
+          "dnsTypes",
+          "dnsRecords"
+        ],
         "properties": {
           "queryTime": {
             "type": "string",
@@ -600,7 +541,14 @@
       "DnsRecord": {
         "type": "object",
         "description": "A single DNS resource record. name, type, dnsType, ttl, rawText, and rRsetType are always present; every other field is populated only for the dnsType(s) noted in its description.",
-        "required": ["name", "type", "dnsType", "ttl", "rawText", "rRsetType"],
+        "required": [
+          "name",
+          "type",
+          "dnsType",
+          "ttl",
+          "rawText",
+          "rRsetType"
+        ],
         "properties": {
           "name": {
             "type": "string",
@@ -612,7 +560,16 @@
           },
           "dnsType": {
             "type": "string",
-            "enum": ["A", "AAAA", "CNAME", "MX", "NS", "SOA", "TXT", "SPF"],
+            "enum": [
+              "A",
+              "AAAA",
+              "CNAME",
+              "MX",
+              "NS",
+              "SOA",
+              "TXT",
+              "SPF"
+            ],
             "description": "DNS record type as a string."
           },
           "ttl": {

@@ -3,6 +3,14 @@
 All notable changes to the `@apifreaks/openapi-specs` package are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.4.29] - 2026-12-08
+
+### Changed: DNS History examples and descriptions
+
+- **DNS History**: the 200 example is now the live MX history of github.com (9 records in 4 snapshots), with an XML example of the same request.
+- **DNS History**: `host-name` says a hostname such as github.com is expected and a full URL returns 404, with a 404 example for a URL passed as `host-name`.
+- **DNS History**: `page` says each page holds up to 100 snapshots and is billed as one request, and that a value below 1 or not a number returns page 1.
+
 ## [0.4.28] - 2026-12-04
 
 ### Changed: DNS Lookup examples
