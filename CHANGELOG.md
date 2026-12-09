@@ -3,6 +3,13 @@
 All notable changes to the `@apifreaks/openapi-specs` package are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.4.30] - 2026-12-09
+
+### Changed: Bulk DNS Lookup checked against the live API
+
+- **Bulk DNS Lookup**: `cname_depth` accepts 0 to 15, not 0 to 4. A value outside that range returns a 400, with a new example.
+- **Bulk DNS Lookup**: XML examples added for the 200 and 206 responses and for the 400, 401 and 413 errors. With `format=xml` the errors are returned as XML as well.
+
 ## [0.4.29] - 2026-12-08
 
 ### Changed: DNS History examples and descriptions

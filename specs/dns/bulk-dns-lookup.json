@@ -75,11 +75,11 @@
             "name": "cname_depth",
             "in": "query",
             "required": false,
-            "description": "How many CNAME links to follow before returning the records they point at, from 0 to 4. The default, 0, returns only what each queried name itself holds. A value below 0 or above 4 is rejected with a 400. Note the spelling: the single DNS lookup names this cnameDepth.",
+            "description": "How many CNAME links to follow before returning the records they point at, from 0 to 15. The default, 0, returns only what each queried name itself holds. A value below 0 or above 15 is rejected with a 400. Note the spelling: the single DNS lookup names this cnameDepth.",
             "schema": {
               "type": "integer",
               "minimum": 0,
-              "maximum": 4,
+              "maximum": 15,
               "default": 0
             }
           }
@@ -522,6 +522,17 @@
                     }
                   }
                 }
+              },
+              "application/xml": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulkDNSLookupResponse"
+                },
+                "examples": {
+                  "default": {
+                    "summary": "type=A as XML, one domain and one IP address",
+                    "value": "<BulkDnsInfo><bulkDnsResponse><dnsInfo><status>true</status><queryTime>2026-12-09 09:35:47</queryTime><ipAddress>8.8.8.8</ipAddress><dnsRecords/></dnsInfo><dnsInfo><status>true</status><queryTime>2026-12-09 09:35:47</queryTime><domainName>example.com</domainName><domainRegistered>true</domainRegistered><dnsTypes><A>1</A></dnsTypes><dnsRecords><dnsRecord><name>example.com</name><type>1</type><dnsType>A</dnsType><ttl>252</ttl><rawText>example.com.\t\t252\tIN\tA\t104.20.23.154</rawText><rRsetType>1</rRsetType><address>104.20.23.154</address></dnsRecord><dnsRecord><name>example.com</name><type>1</type><dnsType>A</dnsType><ttl>252</ttl><rawText>example.com.\t\t252\tIN\tA\t172.66.147.243</rawText><rRsetType>1</rRsetType><address>172.66.147.243</address></dnsRecord></dnsRecords></dnsInfo><dnsInfo><status>true</status><queryTime>2026-12-09 09:35:47</queryTime><domainName>google.com</domainName><domainRegistered>true</domainRegistered><dnsTypes><A>1</A></dnsTypes><dnsRecords><dnsRecord><name>google.com</name><type>1</type><dnsType>A</dnsType><ttl>99</ttl><rawText>google.com.\t\t99\tIN\tA\t192.178.24.110</rawText><rRsetType>1</rRsetType><address>192.178.24.110</address></dnsRecord></dnsRecords></dnsInfo></bulkDnsResponse></BulkDnsInfo>"
+                  }
+                }
               }
             },
             "headers": {
@@ -577,6 +588,31 @@
                       "status": 400,
                       "timestamp": "2026-11-25T10:07:00.000Z"
                     }
+                  },
+                  "cnameDepthOutOfRange": {
+                    "summary": "cname_depth out of range",
+                    "value": {
+                      "timestamp": "2026-12-09T09:36:37.276504561Z",
+                      "status": 400,
+                      "error": "Invalid Param Exception",
+                      "message": "Please provide a cnameDepth between 0 and 15[For Technical Support: support@whoisfreaks.com]",
+                      "path": "/v2.0/dns/bulk/live"
+                    }
+                  }
+                }
+              },
+              "application/xml": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "invalidDnsType": {
+                    "summary": "Unsupported type, as XML",
+                    "value": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><error><timestamp>2026-12-09T09:36:38.447122172Z</timestamp><status>400</status><error>Invalid Param Exception</error><message>Please provide correct dns records type(s) [For Technical Support: support@whoisfreaks.com]</message><path>/v2.0/dns/bulk/live</path></error>"
+                  },
+                  "malformedBody": {
+                    "summary": "Missing or malformed body, as XML",
+                    "value": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><errorResponse><timestamp>2026-12-09T09:36:23.415Z</timestamp><path>/v1.0/domain/dns/live</path><status>400</status><error>Invalid request body Exception</error><message>Please provide data in required format in request body</message></errorResponse>"
                   }
                 }
               }
@@ -651,6 +687,17 @@
                     }
                   }
                 }
+              },
+              "application/xml": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulkDNSLookupResponse"
+                },
+                "examples": {
+                  "unresolvedHostname": {
+                    "summary": "A hostname that could not be processed, as XML",
+                    "value": "<BulkDnsInfo><bulkDnsResponse><dnsInfo><status>false</status><queryTime>2026-12-09 09:36:40</queryTime><domainName>localhost</domainName><dnsRecords/></dnsInfo></bulkDnsResponse></BulkDnsInfo>"
+                  }
+                }
               }
             },
             "headers": {
@@ -676,6 +723,17 @@
                       "status": 401,
                       "timestamp": "2026-11-25T10:07:00.000Z"
                     }
+                  }
+                }
+              },
+              "application/xml": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "invalidApiKey": {
+                    "summary": "Invalid API key, as XML",
+                    "value": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><errorResponse><timestamp>2026-12-09T09:36:37.847Z</timestamp><path>/v1.0/domain/dns/live</path><status>401</status><error>API Access Exception</error><message>Provided API key is invalid. [For Technical Support: support@apifreaks.com]</message></errorResponse>"
                   }
                 }
               }
@@ -725,6 +783,17 @@
                       "status": 413,
                       "timestamp": "2026-07-23T09:52:49.621Z"
                     }
+                  }
+                }
+              },
+              "application/xml": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "payloadTooLarge": {
+                    "summary": "More than 100 hostnames, as XML",
+                    "value": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><errorResponse><timestamp>2026-12-09T09:36:39.127Z</timestamp><path>/v1.0/domain/dns/live</path><status>413</status><error>Payload too large Exception</error><message>Maximum request body size limit exceeded</message></errorResponse>"
                   }
                 }
               }
