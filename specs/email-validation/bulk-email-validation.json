@@ -2,8 +2,8 @@
   "openapi": "3.1.1",
   "info": {
     "title": "Bulk Email Validation API - Validate and Verify Emails in Bulk",
-    "version": "1.0.0",
-    "description": "Validate up to 100 email addresses in a single POST request. Each email is processed independently. Returns an array of validation results with deliverability assessment per email (valid/accept_all/invalid/unknown/risky/app_server_blocked), plus per-item error objects for failed validations. Maximum 100 email addresses per request.",
+    "version": "2.0.0",
+    "description": "Validate up to 100 email addresses in a single POST request. Each email is processed independently. Returns an array of validation results with a status per email (valid, accept_all, invalid, risky or unknown) with a fixed reason code and a message, plus per-item error objects for failed validations. Maximum 100 email addresses per request.",
     "contact": {
       "name": "APIFreaks Support",
       "url": "https://apifreaks.com/contact",
@@ -12,7 +12,7 @@
   },
   "servers": [
     {
-      "url": "https://api.apifreaks.com/v1.0",
+      "url": "https://api.apifreaks.com/v2.0",
       "description": "Bulk Email Validation API Server"
     }
   ],
@@ -47,7 +47,7 @@
         },
         "responses": {
           "200": {
-            "description": "Successful response. Each item corresponds to one requested email, in the same order as the request; invalid emails are reflected via validEmail/validSyntax on that item, not as a separate error object — every item has success=true regardless of validation outcome.",
+            "description": "Successful response. Each item corresponds to one requested email, in the same order as the request; invalid emails are reflected via status, reason and validSyntax on that item, not as a separate error object — every item has success=true regardless of validation outcome.",
             "content": {
               "application/json": {
                 "schema": {
@@ -61,19 +61,19 @@
                         {
                           "success": true,
                           "email": "abc.def@gmail.com",
-                          "validEmail": "valid",
+                          "status": "valid",
                           "validSyntax": true,
+                          "reason": "accepted_email",
                           "domain": {
                             "name": "gmail.com",
+                            "validDomain": true,
                             "disposable": false,
                             "spam": false,
-                            "free": true,
-                            "validDomain": true,
-                            "catchAll": false
+                            "free": true
                           },
                           "account": {
-                            "role": false,
-                            "fullMailBox": false
+                            "fullMailBox": false,
+                            "role": false
                           },
                           "dns": {
                             "mxRecord": [
@@ -88,8 +88,10 @@
                         {
                           "success": true,
                           "email": "not-an-email",
-                          "validEmail": "INVALID_EMAIL",
+                          "status": "invalid",
                           "validSyntax": false,
+                          "reason": "invalid_domain",
+                          "message": "email is invalid.",
                           "domain": {
                             "name": "not-an-email",
                             "validDomain": false
@@ -98,20 +100,20 @@
                         {
                           "success": true,
                           "email": "someone@mailinator.com",
-                          "validEmail": "accept_all",
+                          "status": "accept_all",
                           "validSyntax": true,
-                          "reason": "domain accepts all addresses.",
+                          "reason": "accepted_email",
+                          "message": "domain accepts all addresses.",
                           "domain": {
                             "name": "mailinator.com",
+                            "validDomain": true,
                             "disposable": true,
                             "spam": false,
-                            "free": false,
-                            "validDomain": true,
-                            "catchAll": true
+                            "free": false
                           },
                           "account": {
-                            "role": false,
-                            "fullMailBox": false
+                            "fullMailBox": false,
+                            "role": false
                           },
                           "dns": {
                             "mxRecord": [
@@ -123,18 +125,19 @@
                         {
                           "success": true,
                           "email": "test@example.com",
-                          "validEmail": "invalid",
+                          "status": "invalid",
                           "validSyntax": true,
-                          "reason": "domain does not accept mail.",
+                          "reason": "invalid_domain",
+                          "message": "domain does not accept mail.",
                           "domain": {
                             "name": "example.com",
+                            "validDomain": true,
                             "disposable": true,
                             "spam": false,
-                            "free": false,
-                            "validDomain": true
+                            "free": false
                           },
                           "account": {
-                            "role": false
+                            "role": true
                           },
                           "dns": {
                             "mxRecord": ["."]
@@ -143,18 +146,19 @@
                         {
                           "success": true,
                           "email": "test@neverssl.com",
-                          "validEmail": "unknown",
+                          "status": "unknown",
                           "validSyntax": true,
-                          "reason": "We are unable to determine if email is valid or invalid.",
+                          "reason": "unknown",
+                          "message": "We are unable to determine if email is valid or invalid.",
                           "domain": {
                             "name": "neverssl.com",
+                            "validDomain": true,
                             "disposable": false,
                             "spam": false,
-                            "free": false,
-                            "validDomain": true
+                            "free": false
                           },
                           "account": {
-                            "role": false
+                            "role": true
                           },
                           "dns": {
                             "aRecord": ["34.223.124.45"]
@@ -189,11 +193,47 @@
                   "invalidBody": {
                     "summary": "emailData field missing or malformed",
                     "value": {
-                      "timestamp": "2026-07-27T12:53:14.628Z",
-                      "path": "/v1.0/email-validation/bulk",
-                      "status": 400,
                       "error": "Invalid request body Exception",
-                      "message": "Please provide data in required format in request body"
+                      "message": "Please provide data in required format in request body",
+                      "path": "/v2.0/email-validation/bulk",
+                      "status": 400,
+                      "timestamp": "2026-12-09T13:26:44.210Z"
+                    }
+                  },
+                  "missingApiKey": {
+                    "summary": "apiKey missing from the request",
+                    "value": {
+                      "error": "Invalid Param Exception",
+                      "message": "Please provide apiKey",
+                      "path": "/v2.0/email-validation/bulk",
+                      "status": 400,
+                      "timestamp": "2026-12-09T13:26:36.236Z"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-AF-Credits-Cost": {
+                "$ref": "#/components/headers/X-AF-Credits-Cost"
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Invalid API Key": {
+                    "value": {
+                      "error": "API Access Exception",
+                      "message": "Provided API key is invalid. [For Technical Support: support@apifreaks.com]",
+                      "path": "/v2.0/email-validation/bulk",
+                      "status": 401,
+                      "timestamp": "2026-12-09T13:26:36.758Z"
                     }
                   }
                 }
@@ -216,36 +256,10 @@
                   "Resource Not Found": {
                     "value": {
                       "timestamp": "2026-09-02T11:57:55.592Z",
-                      "path": "/v1.0/email-validation/bulkx",
+                      "path": "/v2.0/email-validation/bulkx",
                       "status": 404,
                       "error": "Resource Not Found",
                       "message": "The requested resource could not be found. Please verify the URL and try again."
-                    }
-                  }
-                }
-              }
-            },
-            "headers": {
-              "X-AF-Credits-Cost": {
-                "$ref": "#/components/headers/X-AF-Credits-Cost"
-              }
-            }
-          },
-          "413": {
-            "description": "Payload Too Large – emailData exceeds the maximum of 100 entries per request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "examples": {
-                  "Payload Too Large": {
-                    "value": {
-                      "timestamp": "2026-09-02T11:57:34.223Z",
-                      "path": "/v2/email-validation/bulk",
-                      "status": 413,
-                      "error": "Payload too large Exception",
-                      "message": "Maximum request body size limit exceeded"
                     }
                   }
                 }
@@ -268,10 +282,36 @@
                   "Request Timeout": {
                     "value": {
                       "timestamp": "2026-06-06T13:00:00.000Z",
-                      "path": "/v1.0/email-validation/bulk",
+                      "path": "/v2.0/email-validation/bulk",
                       "status": 408,
                       "error": "Request Timeout",
                       "message": "Timed out while connecting to the remote URL."
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-AF-Credits-Cost": {
+                "$ref": "#/components/headers/X-AF-Credits-Cost"
+              }
+            }
+          },
+          "413": {
+            "description": "Payload Too Large – emailData exceeds the maximum of 100 entries per request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Payload Too Large": {
+                    "value": {
+                      "error": "Payload too large Exception",
+                      "message": "Maximum request body size limit exceeded",
+                      "path": "/v2.0/email-validation/bulk",
+                      "status": 413,
+                      "timestamp": "2026-12-09T13:26:44.776Z"
                     }
                   }
                 }
@@ -294,7 +334,7 @@
                   "Rate Limit Exceeded": {
                     "value": {
                       "timestamp": "2026-06-06T13:00:00.000Z",
-                      "path": "/v1.0/email-validation/bulk",
+                      "path": "/v2.0/email-validation/bulk",
                       "status": 429,
                       "error": "Too Many Requests",
                       "message": "API rate limit exceeded."
@@ -337,7 +377,7 @@
         "properties": {
           "emailResponse": {
             "type": "array",
-            "description": "Array of per-email results, one entry per requested email, in the same order as the request. Invalid emails are reflected via validEmail/validSyntax, not a separate error shape.",
+            "description": "Array of per-email results, one entry per requested email, in the same order as the request. Invalid emails are reflected via status, reason and validSyntax, not a separate error shape.",
             "items": {
               "$ref": "#/components/schemas/SingleEmailValidationResponse"
             }
@@ -346,7 +386,14 @@
       },
       "SingleEmailValidationResponse": {
         "type": "object",
-        "required": ["success", "email", "validEmail", "validSyntax", "domain"],
+        "required": [
+          "success",
+          "email",
+          "status",
+          "validSyntax",
+          "reason",
+          "domain"
+        ],
         "properties": {
           "success": {
             "type": "boolean",
@@ -361,26 +408,32 @@
             "type": "string",
             "description": "Optional identifier or label provided in the request for record tracking."
           },
-          "reason": {
+          "status": {
             "type": "string",
-            "description": "Detailed explanation returned when validEmail is not valid. Omitted entirely when validEmail is valid."
-          },
-          "validEmail": {
-            "type": "string",
-            "enum": [
-              "valid",
-              "accept_all",
-              "invalid",
-              "INVALID_EMAIL",
-              "unknown",
-              "risky",
-              "app_server_blocked"
-            ],
-            "description": "Comprehensive deliverability assessment. valid: recipient confirmed deliverable, reason omitted. accept_all: the domain is catch-all and accepted the recipient, so this specific mailbox is unconfirmed — see domain.catchAll, reason 'domain accepts all addresses.'. invalid: rejected mailbox, syntax failure, or the domain accepts no mail at all (a null MX). unknown: no conclusive answer, most common for domains with no MX record that only get a probe against their address record. risky: mailbox exists but over quota, or the server deferred with a greylist response. app_server_blocked: our verifier IP was blocked by the receiving server. Casing is inconsistent in the live API: syntactically invalid addresses can return the raw enum name INVALID_EMAIL instead of lowercase invalid — this is a known API bug, handle it defensively as equivalent to invalid."
+            "enum": ["valid", "accept_all", "invalid", "risky", "unknown"],
+            "description": "Deliverability assessment, always one of five values. valid: the mail server accepted the mailbox. accept_all: the server accepted it, but the domain accepts every address, so the mailbox itself is unconfirmed. invalid: the address cannot receive mail. risky: the mailbox exists but delivery is likely to fail. unknown: no definite answer could be obtained, for example a greylisted address or a mail server that would not talk to the verifier."
           },
           "validSyntax": {
             "type": "boolean",
-            "description": "Validates email address format compliance with RFC 5322 standards."
+            "description": "Whether the address is syntactically valid (RFC 5322). When false, status is always invalid and reason is invalid_email or invalid_domain."
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "accepted_email",
+              "rejected_email",
+              "invalid_email",
+              "invalid_domain",
+              "mailbox_full",
+              "greylisted",
+              "unavailable_smtp",
+              "unknown"
+            ],
+            "description": "A fixed code for the outcome, always present. Branch on it rather than displaying it. accepted_email: the mailbox was accepted (status valid, or accept_all for a catch-all domain). rejected_email: the server rejected the mailbox. invalid_email: the address is malformed, for example a doubled @ sign, a space or a trailing dot. invalid_domain: the domain is invalid or not a real domain name, has no MX record or accepts no mail. mailbox_full: the mailbox is full (status risky). greylisted: the server asked to try again later (status unknown). unavailable_smtp: the mail server would not talk to the verifier (status unknown). unknown: the outcome could not be determined (status unknown)."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable sentence for the outcome, for display. Omitted when status is valid. The wording may change, so base logic on status and reason, not on this text."
           },
           "domain": {
             "$ref": "#/components/schemas/DomainObject"
@@ -425,10 +478,6 @@
           "free": {
             "type": "boolean",
             "description": "Classification indicating free or consumer-grade email service providers."
-          },
-          "catchAll": {
-            "type": "boolean",
-            "description": "Whether the domain is catch-all, meaning its mail server accepts email for any address. true: the domain accepts all addresses, and validEmail is accept_all. false: the check ran and the domain is not catch-all. This field is omitted when the check could not complete."
           }
         },
         "description": "Domain validation details for the email address."

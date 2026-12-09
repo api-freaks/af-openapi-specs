@@ -3,6 +3,27 @@
 All notable changes to the `@apifreaks/openapi-specs` package are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.4.32] - 2026-12-09
+
+### Changed: Email Checker and Bulk Email Validation moved to v2.0
+
+Checked against the live `https://api.apifreaks.com/v2.0/email-validation` endpoints. The request body, the `apiKey` or `X-apiKey` authentication and the 100 email limit on the bulk endpoint are unchanged.
+
+- **Both specs**: the server is now `https://api.apifreaks.com/v2.0` and `info.version` is `2.0.0`.
+- **Both specs**: the response has `status` instead of `validEmail`. It is always one of `valid`, `accept_all`, `invalid`, `risky` or `unknown`. `app_server_blocked` and the stray `INVALID_EMAIL` value are gone.
+- **Both specs**: `reason` is now a fixed code, always present: `accepted_email`, `rejected_email`, `invalid_email`, `invalid_domain`, `mailbox_full`, `greylisted`, `unavailable_smtp` or `unknown`. The sentence that used to be in `reason` is now in the new `message` field, which is left out when `status` is `valid`.
+- **Both specs**: `domain.catchAll` is removed. A catch-all domain is reported as `status: accept_all`.
+- **Both specs**: a greylisted address is `unknown` with reason `greylisted` (it was `risky`), and a server that blocks the verifier is `unknown` with reason `unavailable_smtp` (it was `app_server_blocked`).
+- **Both specs**: `validSyntax` says a failed syntax check returns `invalid` with reason `invalid_email` or `invalid_domain`.
+- **Examples**: the 200 examples are live captures: valid, malformed address, rejected mailbox, no domain, null MX, catch-all, no MX record, unavailable SMTP and IP enrichment. A greylisted example is added from the service handover, because it did not appear in live testing.
+- **Errors**: a 401 invalid API key response is added to both specs, and a missing `apiKey` 400 example is added to both. The error paths now match what the service returns.
+
+### Other repo updates
+
+- `specs/README.md`: email validation and bulk email validation are listed with the `v2.0` servers.
+- `.github/workflows/publish.yml`: the GitHub release title is cut from the changelog heading for both `### Changed — summary` and `### Changed: summary`. Headings written with a colon used to leave `### ` in the title.
+- `src/manifest.ts` regenerated with `npm run generate`.
+
 ## [0.4.31] - 2026-12-09
 
 ### Fixed: DNS Lookup `cnameDepth` range

@@ -2,8 +2,8 @@
   "openapi": "3.1.1",
   "info": {
     "title": "Email Checker API - Real-Time Validation, Deliverability & Risk Signals",
-    "version": "1.0.0",
-    "description": "Validate a single email address and receive comprehensive results including syntax validation, domain verification, account detection, DNS records (MX and A records), and optional IP-based geolocation and security enrichment. Returns deliverability assessment with valid/accept_all/invalid/unknown/risky/app_server_blocked status.",
+    "version": "2.0.0",
+    "description": "Validate a single email address and receive comprehensive results including syntax validation, domain verification, account detection, DNS records (MX and A records), and optional IP-based geolocation and security enrichment. Returns deliverability assessment with a status of valid, accept_all, invalid, risky or unknown, a fixed reason code and a message.",
     "contact": {
       "name": "APIFreaks Support",
       "url": "https://apifreaks.com/contact",
@@ -12,7 +12,7 @@
   },
   "servers": [
     {
-      "url": "https://api.apifreaks.com/v1.0",
+      "url": "https://api.apifreaks.com/v2.0",
       "description": "Email Checker API Server"
     }
   ],
@@ -53,24 +53,24 @@
                   "$ref": "#/components/schemas/SingleEmailValidationResponse"
                 },
                 "examples": {
-                  "validEmail": {
+                  "validAddress": {
                     "summary": "Valid, deliverable email",
                     "value": {
                       "success": true,
                       "email": "abc.def@gmail.com",
-                      "validEmail": "valid",
+                      "status": "valid",
                       "validSyntax": true,
+                      "reason": "accepted_email",
                       "domain": {
                         "name": "gmail.com",
+                        "validDomain": true,
                         "disposable": false,
                         "spam": false,
-                        "free": true,
-                        "validDomain": true,
-                        "catchAll": false
+                        "free": true
                       },
                       "account": {
-                        "role": false,
-                        "fullMailBox": false
+                        "fullMailBox": false,
+                        "role": false
                       },
                       "dns": {
                         "mxRecord": [
@@ -84,12 +84,14 @@
                     }
                   },
                   "invalidSyntax": {
-                    "summary": "Syntactically invalid email — domain/account/dns are minimal or absent",
+                    "summary": "Not a valid address (no domain), invalid_domain",
                     "value": {
                       "success": true,
                       "email": "not-an-email",
-                      "validEmail": "INVALID_EMAIL",
+                      "status": "invalid",
                       "validSyntax": false,
+                      "reason": "invalid_domain",
+                      "message": "email is invalid.",
                       "domain": {
                         "name": "not-an-email",
                         "validDomain": false
@@ -101,18 +103,19 @@
                     "value": {
                       "success": true,
                       "email": "test@nonexistentdomainxyz123abc.com",
-                      "validEmail": "invalid",
+                      "status": "invalid",
                       "validSyntax": true,
-                      "reason": "mx record does not exist.",
+                      "reason": "invalid_domain",
+                      "message": "mx record does not exist.",
                       "domain": {
                         "name": "nonexistentdomainxyz123abc.com",
+                        "validDomain": false,
                         "disposable": false,
                         "spam": false,
-                        "free": false,
-                        "validDomain": false
+                        "free": false
                       },
                       "account": {
-                        "role": false
+                        "role": true
                       }
                     }
                   },
@@ -121,20 +124,20 @@
                     "value": {
                       "success": true,
                       "email": "someone@mailinator.com",
-                      "validEmail": "accept_all",
+                      "status": "accept_all",
                       "validSyntax": true,
-                      "reason": "domain accepts all addresses.",
+                      "reason": "accepted_email",
+                      "message": "domain accepts all addresses.",
                       "domain": {
                         "name": "mailinator.com",
+                        "validDomain": true,
                         "disposable": true,
                         "spam": false,
-                        "free": false,
-                        "validDomain": true,
-                        "catchAll": true
+                        "free": false
                       },
                       "account": {
-                        "role": false,
-                        "fullMailBox": false
+                        "fullMailBox": false,
+                        "role": false
                       },
                       "dns": {
                         "mxRecord": [
@@ -149,18 +152,19 @@
                     "value": {
                       "success": true,
                       "email": "test@example.com",
-                      "validEmail": "invalid",
+                      "status": "invalid",
                       "validSyntax": true,
-                      "reason": "domain does not accept mail.",
+                      "reason": "invalid_domain",
+                      "message": "domain does not accept mail.",
                       "domain": {
                         "name": "example.com",
+                        "validDomain": true,
                         "disposable": true,
                         "spam": false,
-                        "free": false,
-                        "validDomain": true
+                        "free": false
                       },
                       "account": {
-                        "role": false
+                        "role": true
                       },
                       "dns": {
                         "mxRecord": ["."]
@@ -172,18 +176,19 @@
                     "value": {
                       "success": true,
                       "email": "test@neverssl.com",
-                      "validEmail": "unknown",
+                      "status": "unknown",
                       "validSyntax": true,
-                      "reason": "We are unable to determine if email is valid or invalid.",
+                      "reason": "unknown",
+                      "message": "We are unable to determine if email is valid or invalid.",
                       "domain": {
                         "name": "neverssl.com",
+                        "validDomain": true,
                         "disposable": false,
                         "spam": false,
-                        "free": false,
-                        "validDomain": true
+                        "free": false
                       },
                       "account": {
-                        "role": false
+                        "role": true
                       },
                       "dns": {
                         "aRecord": ["34.223.124.45"]
@@ -195,19 +200,20 @@
                     "value": {
                       "success": true,
                       "email": "abc.def@gmail.com",
-                      "validEmail": "valid",
+                      "name": "Abc",
+                      "status": "valid",
                       "validSyntax": true,
+                      "reason": "accepted_email",
                       "domain": {
                         "name": "gmail.com",
+                        "validDomain": true,
                         "disposable": false,
                         "spam": false,
-                        "free": true,
-                        "validDomain": true,
-                        "catchAll": false
+                        "free": true
                       },
                       "account": {
-                        "role": false,
-                        "fullMailBox": false
+                        "fullMailBox": false,
+                        "role": false
                       },
                       "dns": {
                         "mxRecord": [
@@ -220,54 +226,119 @@
                       },
                       "ip": "8.8.8.8",
                       "address": {
-                        "validIpAddress": true,
                         "location": {
                           "city": "Mountain View",
-                          "district": "Santa Clara",
-                          "zipcode": "94043-1351",
-                          "state_prov": "California",
-                          "country_name": "United States",
-                          "continent_name": "North America",
                           "continent_code": "NA",
+                          "continent_name": "North America",
                           "country_code2": "US",
                           "country_code3": "USA",
+                          "country_name": "United States",
                           "country_name_official": "United States of America",
-                          "is_eu": false
+                          "district": "Santa Clara",
+                          "is_eu": false,
+                          "state_prov": "California",
+                          "zipcode": "94043-1351"
                         },
                         "security": {
-                          "threat_score": 5,
-                          "is_tor": false,
-                          "is_proxy": false,
+                          "cloud_provider": "Google LLC",
                           "is_anonymous": false,
-                          "is_known_attacker": false,
-                          "is_spam": false,
                           "is_bot": false,
                           "is_cloud_provider": true,
-                          "cloud_provider": "Google LLC"
-                        }
+                          "is_known_attacker": false,
+                          "is_proxy": false,
+                          "is_spam": false,
+                          "is_tor": false,
+                          "threat_score": 5
+                        },
+                        "validIpAddress": true
                       }
                     }
                   },
-                  "appServerBlocked": {
-                    "summary": "Valid syntax, but the recipient mail server blocked the verification attempt",
+                  "unavailableSmtp": {
+                    "summary": "The recipient mail server would not talk to the verifier (unknown, unavailable_smtp)",
                     "value": {
                       "success": true,
-                      "email": "randomuser98765zzz@gmx.com",
-                      "validEmail": "app_server_blocked",
+                      "email": "zzqx9nouser@yandex.com",
+                      "status": "unknown",
                       "validSyntax": true,
-                      "reason": "We are unable to determine the validity of email at the moment. Please try later.",
+                      "reason": "unavailable_smtp",
+                      "message": "We are unable to determine the validity of email at the moment. Please try later.",
                       "domain": {
-                        "name": "gmx.com",
+                        "name": "yandex.com",
+                        "validDomain": true,
                         "disposable": false,
                         "spam": false,
-                        "free": true,
-                        "validDomain": true
+                        "free": true
                       },
                       "account": {
                         "role": false
                       },
                       "dns": {
-                        "mxRecord": ["mx00.gmx.net."]
+                        "mxRecord": ["mx.yandex.ru."]
+                      }
+                    }
+                  },
+                  "greylisted": {
+                    "summary": "The server asked the verifier to try again later (unknown, greylisted)",
+                    "value": {
+                      "success": true,
+                      "email": "someone@example.com",
+                      "status": "unknown",
+                      "validSyntax": true,
+                      "reason": "greylisted",
+                      "message": "email is grey listed. Kindly try again.",
+                      "domain": {
+                        "name": "example.com",
+                        "validDomain": true,
+                        "disposable": false,
+                        "spam": false,
+                        "free": false
+                      }
+                    }
+                  },
+                  "rejectedEmail": {
+                    "summary": "The mail server rejected the mailbox (invalid, rejected_email)",
+                    "value": {
+                      "success": true,
+                      "email": "zzqx9nonexistentuser123@gmail.com",
+                      "status": "invalid",
+                      "validSyntax": true,
+                      "reason": "rejected_email",
+                      "message": "email is invalid.",
+                      "domain": {
+                        "name": "gmail.com",
+                        "validDomain": true,
+                        "disposable": false,
+                        "spam": false,
+                        "free": true
+                      },
+                      "account": {
+                        "fullMailBox": false,
+                        "role": false
+                      },
+                      "dns": {
+                        "mxRecord": [
+                          "gmail-smtp-in.l.google.com.",
+                          "alt1.gmail-smtp-in.l.google.com.",
+                          "alt2.gmail-smtp-in.l.google.com.",
+                          "alt3.gmail-smtp-in.l.google.com.",
+                          "alt4.gmail-smtp-in.l.google.com."
+                        ]
+                      }
+                    }
+                  },
+                  "malformedAddress": {
+                    "summary": "Malformed address with a syntax error (invalid, invalid_email)",
+                    "value": {
+                      "success": true,
+                      "email": "user@@x.com",
+                      "status": "invalid",
+                      "validSyntax": false,
+                      "reason": "invalid_email",
+                      "message": "email is invalid.",
+                      "domain": {
+                        "name": "user@@x.com",
+                        "validDomain": false
                       }
                     }
                   }
@@ -297,11 +368,85 @@
                   "missingEmail": {
                     "summary": "email field missing from request body",
                     "value": {
-                      "timestamp": "2026-09-02T11:56:23.462Z",
-                      "path": "/v2/email-validation/single",
+                      "timestamp": "2026-12-09T13:26:34.194Z",
+                      "path": "/v3/email-validation/single",
                       "status": 400,
                       "error": "Missing or Invalid Parameters",
                       "message": "Please pass valid value for 'email' in body."
+                    }
+                  },
+                  "missingApiKey": {
+                    "summary": "apiKey missing from the request",
+                    "value": {
+                      "error": "Invalid Param Exception",
+                      "message": "Please provide apiKey",
+                      "path": "/v2.0/email-validation/single",
+                      "status": 400,
+                      "timestamp": "2026-12-09T13:26:36.236Z"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-AF-Credits-Cost": {
+                "$ref": "#/components/headers/X-AF-Credits-Cost"
+              },
+              "X-Concurrent-Threads": {
+                "$ref": "#/components/headers/X-Concurrent-Threads"
+              },
+              "X-Concurrent-Threads-Active": {
+                "$ref": "#/components/headers/X-Concurrent-Threads-Active"
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Invalid API Key": {
+                    "value": {
+                      "error": "API Access Exception",
+                      "message": "Provided API key is invalid. [For Technical Support: support@apifreaks.com]",
+                      "path": "/v2.0/email-validation/single",
+                      "status": 401,
+                      "timestamp": "2026-12-09T13:26:36.758Z"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-AF-Credits-Cost": {
+                "$ref": "#/components/headers/X-AF-Credits-Cost"
+              },
+              "X-Concurrent-Threads": {
+                "$ref": "#/components/headers/X-Concurrent-Threads"
+              },
+              "X-Concurrent-Threads-Active": {
+                "$ref": "#/components/headers/X-Concurrent-Threads-Active"
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found – The requested resource could not be found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "Resource Not Found": {
+                    "value": {
+                      "error": "Resource Not Found",
+                      "message": "The requested resource could not be found. Please verify the URL and try again.",
+                      "path": "/v2.0/email-validation/single",
+                      "status": 404,
+                      "timestamp": "2026-12-09T13:26:45.345Z"
                     }
                   }
                 }
@@ -330,42 +475,10 @@
                   "Request Timeout": {
                     "value": {
                       "timestamp": "2026-06-06T13:00:00.000Z",
-                      "path": "/v1.0/email-validation/single",
+                      "path": "/v2.0/email-validation/single",
                       "status": 408,
                       "error": "Request Timeout",
                       "message": "Timed out while connecting to the remote URL."
-                    }
-                  }
-                }
-              }
-            },
-            "headers": {
-              "X-AF-Credits-Cost": {
-                "$ref": "#/components/headers/X-AF-Credits-Cost"
-              },
-              "X-Concurrent-Threads": {
-                "$ref": "#/components/headers/X-Concurrent-Threads"
-              },
-              "X-Concurrent-Threads-Active": {
-                "$ref": "#/components/headers/X-Concurrent-Threads-Active"
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found – The requested resource could not be found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "examples": {
-                  "Resource Not Found": {
-                    "value": {
-                      "timestamp": "2026-09-02T11:56:23.937Z",
-                      "path": "/v1.0/email-validation/singlex",
-                      "status": 404,
-                      "error": "Resource Not Found",
-                      "message": "The requested resource could not be found. Please verify the URL and try again."
                     }
                   }
                 }
@@ -394,7 +507,7 @@
                   "Rate Limit Exceeded": {
                     "value": {
                       "timestamp": "2026-06-06T13:00:00.000Z",
-                      "path": "/v1.0/email-validation/single",
+                      "path": "/v2.0/email-validation/single",
                       "status": 429,
                       "error": "Too Many Requests",
                       "message": "API rate limit exceeded."
@@ -438,7 +551,14 @@
     "schemas": {
       "SingleEmailValidationResponse": {
         "type": "object",
-        "required": ["success", "email", "validEmail", "validSyntax", "domain"],
+        "required": [
+          "success",
+          "email",
+          "status",
+          "validSyntax",
+          "reason",
+          "domain"
+        ],
         "properties": {
           "success": {
             "type": "boolean",
@@ -453,18 +573,32 @@
             "type": "string",
             "description": "Optional identifier or label provided in the request for record tracking."
           },
-          "reason": {
+          "status": {
             "type": "string",
-            "description": "Detailed explanation returned when validEmail is not valid. Omitted entirely when validEmail is valid."
-          },
-          "validEmail": {
-            "type": "string",
-            "enum": ["valid", "accept_all", "invalid", "INVALID_EMAIL", "unknown", "risky", "app_server_blocked"],
-            "description": "Comprehensive deliverability assessment. valid: recipient confirmed deliverable, reason omitted. accept_all: the domain is catch-all and accepted the recipient, so this specific mailbox is unconfirmed — see domain.catchAll, reason 'domain accepts all addresses.'. invalid: rejected mailbox, syntax failure, or the domain accepts no mail at all (a null MX). unknown: no conclusive answer, most common for domains with no MX record that only get a probe against their address record. risky: mailbox exists but over quota, or the server deferred with a greylist response. app_server_blocked: our verifier IP was blocked by the receiving server. Casing is inconsistent in the live API: syntactically invalid addresses can return the raw enum name INVALID_EMAIL instead of lowercase invalid — this is a known API bug, handle it defensively as equivalent to invalid."
+            "enum": ["valid", "accept_all", "invalid", "risky", "unknown"],
+            "description": "Deliverability assessment, always one of five values. valid: the mail server accepted the mailbox. accept_all: the server accepted it, but the domain accepts every address, so the mailbox itself is unconfirmed. invalid: the address cannot receive mail. risky: the mailbox exists but delivery is likely to fail. unknown: no definite answer could be obtained, for example a greylisted address or a mail server that would not talk to the verifier."
           },
           "validSyntax": {
             "type": "boolean",
-            "description": "Validates email address format compliance with RFC 5322 standards."
+            "description": "Whether the address is syntactically valid (RFC 5322). When false, status is always invalid and reason is invalid_email or invalid_domain."
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "accepted_email",
+              "rejected_email",
+              "invalid_email",
+              "invalid_domain",
+              "mailbox_full",
+              "greylisted",
+              "unavailable_smtp",
+              "unknown"
+            ],
+            "description": "A fixed code for the outcome, always present. Branch on it rather than displaying it. accepted_email: the mailbox was accepted (status valid, or accept_all for a catch-all domain). rejected_email: the server rejected the mailbox. invalid_email: the address is malformed, for example a doubled @ sign, a space or a trailing dot. invalid_domain: the domain is invalid or not a real domain name, has no MX record or accepts no mail. mailbox_full: the mailbox is full (status risky). greylisted: the server asked to try again later (status unknown). unavailable_smtp: the mail server would not talk to the verifier (status unknown). unknown: the outcome could not be determined (status unknown)."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable sentence for the outcome, for display. Omitted when status is valid. The wording may change, so base logic on status and reason, not on this text."
           },
           "domain": {
             "$ref": "#/components/schemas/DomainObject"
@@ -509,10 +643,6 @@
           "free": {
             "type": "boolean",
             "description": "Classification indicating free or consumer-grade email service providers."
-          },
-          "catchAll": {
-            "type": "boolean",
-            "description": "Whether the domain is catch-all, meaning its mail server accepts email for any address. true: the domain accepts all addresses, and validEmail is accept_all. false: the check ran and the domain is not catch-all. This field is omitted when the check could not complete."
           }
         },
         "description": "Domain validation details for the email address."

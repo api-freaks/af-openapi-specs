@@ -35,7 +35,7 @@ jobs:
           if [ -z "$SECTION" ]; then
             gh release create "$GITHUB_REF_NAME" --generate-notes
           else
-            SUMMARY=$(printf '%s\n' "$SECTION" | grep -m1 '^### ' | sed -E 's/^### [A-Za-z]+ — //')
+            SUMMARY=$(printf '%s\n' "$SECTION" | grep -m1 '^### ' | sed -E 's/^### [A-Za-z]+(: | — )//')
             printf '%s\n' "$SECTION" > /tmp/release-notes.md
             gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME — $SUMMARY" --notes-file /tmp/release-notes.md
           fi
