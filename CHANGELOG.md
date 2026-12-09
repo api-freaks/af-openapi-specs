@@ -3,6 +3,12 @@
 All notable changes to the `@apifreaks/openapi-specs` package are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.4.31] - 2026-12-09
+
+### Fixed: DNS Lookup `cnameDepth` range
+
+- **DNS Lookup**: `cnameDepth` accepts 0 to 15, not 0 to 4, the same as `cname_depth` on the Bulk DNS Lookup. The out-of-range 400 example now says 0 and 15.
+
 ## [0.4.30] - 2026-12-09
 
 ### Changed: Bulk DNS Lookup checked against the live API

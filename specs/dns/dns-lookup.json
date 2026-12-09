@@ -91,10 +91,10 @@
             "schema": {
               "type": "integer",
               "minimum": 0,
-              "maximum": 4,
+              "maximum": 15,
               "default": 0
             },
-            "description": "How many CNAME links to follow before returning the records they point at. 0 returns only what the queried name itself holds. A value below 0 or above 4 is rejected with a 400."
+            "description": "How many CNAME links to follow before returning the records they point at. 0 returns only what the queried name itself holds. The range is 0 to 15. A value below 0 or above 15 is rejected with a 400."
           },
           {
             "name": "relativeRecords",
@@ -671,7 +671,7 @@
                       "timestamp": "2026-12-04T12:01:35.409236700Z",
                       "status": 400,
                       "error": "Invalid Param Exception",
-                      "message": "Please provide a cnameDepth between 0 and 4[For Technical Support: support@whoisfreaks.com]",
+                      "message": "Please provide a cnameDepth between 0 and 15[For Technical Support: support@whoisfreaks.com]",
                       "path": "/v2.0/dns/live"
                     }
                   }
