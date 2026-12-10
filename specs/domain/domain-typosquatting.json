@@ -19,7 +19,9 @@
   "paths": {
     "/domain/typosquatting": {
       "get": {
-        "tags": ["Domain APIs"],
+        "tags": [
+          "Domain APIs"
+        ],
         "summary": "Find registered typo-variant or wildcard-pattern domains for a brand keyword.",
         "description": "The Domain Typosquatting API searches registered domains for names that look like a brand. Send a keyword for typo and homoglyph variants, or a wildcard pattern to also catch brand-plus-word and IDN names; each request takes one of the two, never both. Results cover 7,851 TLDs and SLDs and include each match's registration, expiry and last-seen dates where available and its drop flag, 100 matches to a page.",
         "parameters": [
@@ -29,7 +31,10 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["json", "xml"],
+              "enum": [
+                "json",
+                "xml"
+              ],
               "default": "json"
             },
             "description": "Format of the response."
@@ -54,7 +59,7 @@
               "minLength": 5,
               "maxLength": 63
             },
-            "description": "Wildcard search that combines fuzzy matching with * wildcards, to also catch names that add words around the brand and IDN names (start the pattern with xn--). * is the only wildcard and each one matches zero or more characters, anywhere in the pattern, up to 3 per request. The pattern needs at least 5 characters besides the asterisks and at most 63 in total; more than 3 asterisks or any other regex character returns 400. Use either keyword or pattern, never both."
+            "description": "Wildcard search that combines fuzzy matching with * wildcards, to also catch names that add words around the brand and IDN names (start the pattern with xn--). * is the only wildcard and each one matches zero or more characters, anywhere in the pattern, up to 3 per request. The pattern needs at least 5 characters besides the asterisks and at most 63 in total; more than 3 asterisks, or a dot or a space, returns 400. Use either keyword or pattern, never both."
           },
           {
             "name": "pageToken",
@@ -167,16 +172,49 @@
                       ]
                     }
                   },
-                  "emptyResult": {
-                    "summary": "No matches found",
+                  "lastPage": {
+                    "summary": "Last page of results (no nextPageToken)",
                     "value": {
                       "status": true,
-                      "totalRecords": 0,
-                      "currentPage": 1,
+                      "totalRecords": 103,
+                      "currentPage": 2,
+                      "totalPages": 2,
                       "hasNextPage": false,
-                      "totalPages": 0,
-                      "domains": []
+                      "domains": [
+                        {
+                          "domainName": "ntflix1billing.com",
+                          "createDate": "2021-10-06",
+                          "expiryDate": "2022-10-06",
+                          "lastSeen": "2022-07-27",
+                          "isDropped": false
+                        },
+                        {
+                          "domainName": "ntflixbiling.com",
+                          "createDate": "2020-12-03",
+                          "expiryDate": "2021-12-03",
+                          "lastSeen": "2021-12-06",
+                          "isDropped": false
+                        },
+                        {
+                          "domainName": "ntflixbilling.com",
+                          "createDate": "2020-12-03",
+                          "expiryDate": "2021-12-03",
+                          "lastSeen": "2021-12-06",
+                          "isDropped": false
+                        }
+                      ]
                     }
+                  }
+                }
+              },
+              "application/xml": {
+                "schema": {
+                  "$ref": "#/components/schemas/DomainTyposquattingResponse"
+                },
+                "examples": {
+                  "keyword": {
+                    "summary": "Keyword search, XML format",
+                    "value": "<TyposApiResponse><status>true</status><totalRecords>1305</totalRecords><currentPage>1</currentPage><totalPages>14</totalPages><hasNextPage>true</hasNextPage><nextPageToken>&lt;opaque_token&gt;</nextPageToken><domains><domains><domainName>p-aypal.casino</domainName><createDate>2024-04-22</createDate><expiryDate>2025-04-22</expiryDate><lastSeen>2025-07-06</lastSeen><isDropped>false</isDropped></domains><domains><domainName>p-aypal.club</domainName><createDate>2016-03-04</createDate><expiryDate>2017-03-03</expiryDate><isDropped>false</isDropped></domains></domains></TyposApiResponse>"
                   }
                 }
               }
@@ -188,41 +226,141 @@
             }
           },
           "400": {
-            "description": "Bad Request – Invalid parameters",
+            "description": "Bad Request – a missing or invalid parameter. No credits are charged.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 },
                 "examples": {
-                  "shortPattern": {
-                    "summary": "Pattern has too few non-wildcard characters",
+                  "missingParam": {
+                    "summary": "Neither keyword nor pattern supplied",
                     "value": {
-                      "error": "Invalid Pattern Exception",
-                      "message": "The pattern must contain at least 5 non-wildcard characters and no more than 3 wildcards.",
+                      "error": "Invalid Param Exception",
+                      "message": "please pass correct parameters",
                       "path": "/v1.0/domain/typosquatting",
                       "status": 400,
-                      "timestamp": "2026-09-08T12:00:00.000Z"
+                      "timestamp": "2026-12-10T07:16:57.496Z"
                     }
                   },
                   "bothParams": {
                     "summary": "Both keyword and pattern supplied",
                     "value": {
-                      "error": "Invalid Param Exception",
-                      "message": "Use either the \"keyword\" or the \"pattern\" parameter, never both.",
-                      "path": "/v1.0/domain/typosquatting",
+                      "timestamp": "2026-12-10T07:16:58.038718503Z",
                       "status": 400,
-                      "timestamp": "2026-09-08T12:00:00.000Z"
+                      "error": "Invalid Param Exception",
+                      "message": "Please provide one of the keyword or pattern, both are not acceptable",
+                      "path": "/v3.0/domain/typos"
                     }
                   },
-                  "missingParam": {
-                    "summary": "Neither keyword nor pattern supplied",
+                  "shortKeyword": {
+                    "summary": "Keyword shorter than 3 characters",
+                    "value": {
+                      "timestamp": "2026-12-10T07:16:58.586147094Z",
+                      "status": 400,
+                      "error": "Invalid Param Exception",
+                      "message": "Please provide valid domain keyword, we expect at least 3 characters and no more then 63 characters",
+                      "path": "/v3.0/domain/typos"
+                    }
+                  },
+                  "longKeyword": {
+                    "summary": "Keyword longer than 63 characters",
+                    "value": {
+                      "timestamp": "2026-12-10T07:16:59.136795018Z",
+                      "status": 400,
+                      "error": "Invalid Param Exception",
+                      "message": "Please provide valid domain keyword, we expect at least 3 characters and no more then 63 characters",
+                      "path": "/v3.0/domain/typos"
+                    }
+                  },
+                  "dottedKeyword": {
+                    "summary": "Keyword contains a dot",
+                    "value": {
+                      "timestamp": "2026-12-10T07:16:59.750625132Z",
+                      "status": 400,
+                      "error": "Invalid Param Exception",
+                      "message": "Please provide valid domain keyword without spaces and dots",
+                      "path": "/v3.0/domain/typos"
+                    }
+                  },
+                  "spaceInKeyword": {
+                    "summary": "Keyword contains a space",
+                    "value": {
+                      "timestamp": "2026-12-10T07:17:00.289935159Z",
+                      "status": 400,
+                      "error": "Invalid Param Exception",
+                      "message": "Please provide valid domain keyword without spaces and dots",
+                      "path": "/v3.0/domain/typos"
+                    }
+                  },
+                  "shortPattern": {
+                    "summary": "Pattern has too few characters besides the wildcards",
+                    "value": {
+                      "timestamp": "2026-12-10T07:17:12.008018142Z",
+                      "status": 400,
+                      "error": "Invalid Param Exception",
+                      "message": "Please provide valid pattern, we expect at least 5 characters other than wildcard and no more than 63 characters.",
+                      "path": "/v3.0/domain/typos"
+                    }
+                  },
+                  "longPattern": {
+                    "summary": "Pattern longer than 63 characters",
+                    "value": {
+                      "timestamp": "2026-12-10T07:17:28.466445743Z",
+                      "status": 400,
+                      "error": "Invalid Param Exception",
+                      "message": "Please provide valid pattern, we expect at least 5 characters other than wildcard and no more than 63 characters.",
+                      "path": "/v3.0/domain/typos"
+                    }
+                  },
+                  "tooManyWildcards": {
+                    "summary": "More than 3 wildcards",
+                    "value": {
+                      "timestamp": "2026-12-10T07:17:12.573069834Z",
+                      "status": 400,
+                      "error": "Invalid Param Exception",
+                      "message": "Please provide valid pattern, we expect no more then 3 wildcard characters.",
+                      "path": "/v3.0/domain/typos"
+                    }
+                  },
+                  "dotInPattern": {
+                    "summary": "Pattern contains a dot",
+                    "value": {
+                      "timestamp": "2026-12-10T07:17:48.302726082Z",
+                      "status": 400,
+                      "error": "Invalid Param Exception",
+                      "message": "Please provide valid domain keyword without spaces and dots, you can only use * as a wildcard character",
+                      "path": "/v3.0/domain/typos"
+                    }
+                  },
+                  "badPageToken": {
+                    "summary": "pageToken is not valid",
+                    "value": {
+                      "timestamp": "2026-12-10T07:17:29.612814454Z",
+                      "status": 400,
+                      "error": "Invalid Param Exception",
+                      "message": "Invalid pageToken",
+                      "path": "/v3.0/domain/typos"
+                    }
+                  },
+                  "tokenOnly": {
+                    "summary": "pageToken sent without keyword or pattern",
                     "value": {
                       "error": "Invalid Param Exception",
-                      "message": "Please provide either a \"keyword\" or a \"pattern\" parameter.",
+                      "message": "please pass correct parameters",
                       "path": "/v1.0/domain/typosquatting",
                       "status": 400,
-                      "timestamp": "2026-09-08T12:00:00.000Z"
+                      "timestamp": "2026-12-10T07:17:30.118Z"
+                    }
+                  },
+                  "missingApiKey": {
+                    "summary": "No API key supplied",
+                    "value": {
+                      "error": "Invalid Param Exception",
+                      "message": "Please provide apiKey",
+                      "path": "/v1.0/domain/typosquatting",
+                      "status": 400,
+                      "timestamp": "2026-12-10T07:17:31.081Z"
                     }
                   }
                 }
@@ -231,6 +369,477 @@
             "headers": {
               "X-AF-Credits-Cost": {
                 "$ref": "#/components/headers/X-AF-Credits-Cost"
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized – the API key is missing, invalid, inactive or blocked, or there is no active subscription or credits",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "invalidApiKey": {
+                    "summary": "Invalid API key",
+                    "value": {
+                      "error": "API Access Exception",
+                      "message": "Provided API key is invalid. [For Technical Support: support@apifreaks.com]",
+                      "path": "/v1.0/domain/typosquatting",
+                      "status": 401,
+                      "timestamp": "2026-11-20T11:12:57.844Z"
+                    }
+                  },
+                  "inactiveApiKey": {
+                    "summary": "Inactive API key",
+                    "value": {
+                      "error": "API Access Exception",
+                      "message": "Provided API key is inactive.",
+                      "path": "/v1.0/domain/typosquatting",
+                      "status": 401,
+                      "timestamp": "2026-11-20T11:12:57.844Z"
+                    }
+                  },
+                  "noSubscription": {
+                    "summary": "No subscription plan or API credits",
+                    "value": {
+                      "error": "API Access Exception",
+                      "message": "Please buy a subscription plan or add api credits, then use this api key.",
+                      "path": "/v1.0/domain/typosquatting",
+                      "status": 401,
+                      "timestamp": "2026-11-20T11:12:57.844Z"
+                    }
+                  },
+                  "subscriptionDeactivated": {
+                    "summary": "Subscription deactivated",
+                    "value": {
+                      "error": "API Access Exception",
+                      "message": "Your subscription is deactivated. Please buy new plan or add api credits for using apifreaks APIs.",
+                      "path": "/v1.0/domain/typosquatting",
+                      "status": 401,
+                      "timestamp": "2026-11-20T11:12:57.844Z"
+                    }
+                  },
+                  "subscriptionDeactivatedPaymentFailure": {
+                    "summary": "Subscription deactivated after repeated payment failure",
+                    "value": {
+                      "error": "API Access Exception",
+                      "message": "Your subscription is deactivated due to much time payment failure. Please buy a new plan or add api credits for using apifreaks APIs.",
+                      "path": "/v1.0/domain/typosquatting",
+                      "status": 401,
+                      "timestamp": "2026-11-20T11:12:57.844Z"
+                    }
+                  },
+                  "accountDeactivated": {
+                    "summary": "Account deactivated",
+                    "value": {
+                      "error": "API Access Exception",
+                      "message": "Your account is deactivated.",
+                      "path": "/v1.0/domain/typosquatting",
+                      "status": 401,
+                      "timestamp": "2026-11-20T11:12:57.844Z"
+                    }
+                  },
+                  "blockedSuspiciousActivity": {
+                    "summary": "Blocked for suspicious activity",
+                    "value": {
+                      "error": "API Access Exception",
+                      "message": "You are blocked due to suspicious activity.",
+                      "path": "/v1.0/domain/typosquatting",
+                      "status": 401,
+                      "timestamp": "2026-11-20T11:12:57.844Z"
+                    }
+                  },
+                  "apiRecordNotFound": {
+                    "summary": "API record not found",
+                    "value": {
+                      "error": "API Access Exception",
+                      "message": "Api record not found.",
+                      "path": "/v1.0/domain/typosquatting",
+                      "status": 401,
+                      "timestamp": "2026-11-20T11:12:57.844Z"
+                    }
+                  },
+                  "suspiciousActivity": {
+                    "summary": "Suspicious activity",
+                    "value": {
+                      "error": "API Access Exception",
+                      "message": "Suspicious Activity.",
+                      "path": "/v1.0/domain/typosquatting",
+                      "status": 401,
+                      "timestamp": "2026-11-20T11:12:57.844Z"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-AF-Credits-Cost": {
+                "$ref": "#/components/headers/X-AF-Credits-Cost"
+              },
+              "X-Concurrent-Threads": {
+                "$ref": "#/components/headers/X-Concurrent-Threads"
+              },
+              "X-Concurrent-Threads-Active": {
+                "$ref": "#/components/headers/X-Concurrent-Threads-Active"
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found – no domain matches the search. Costs no credits.",
+            "headers": {
+              "X-AF-Credits-Cost": {
+                "$ref": "#/components/headers/X-AF-Credits-Cost"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "noMatch": {
+                    "summary": "No domain matches the keyword",
+                    "value": {
+                      "timestamp": "2026-12-10T07:17:32.482041599Z",
+                      "status": 404,
+                      "error": "Record Not Found",
+                      "message": "Record not found",
+                      "path": "/v3.0/domain/typos"
+                    }
+                  }
+                }
+              },
+              "application/xml": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "noMatch": {
+                    "summary": "No match, XML format",
+                    "value": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><error><timestamp>2026-12-10T07:17:32.482Z</timestamp><status>404</status><error>Record Not Found</error><message>Record not found</message><path>/v3.0/domain/typos</path></error>"
+                  }
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "Not Acceptable – Unsupported format",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "unsupportedFormat": {
+                    "summary": "format is not json or xml",
+                    "value": {
+                      "error": "Unsupported Media Type",
+                      "message": "The media type specified in the request is not supported. For more details, please refer to the API documentation.",
+                      "path": "/v1.0/domain/typosquatting",
+                      "status": 406,
+                      "timestamp": "2026-12-10T07:17:30.602Z"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-AF-Credits-Cost": {
+                "$ref": "#/components/headers/X-AF-Credits-Cost"
+              },
+              "X-Concurrent-Threads": {
+                "$ref": "#/components/headers/X-Concurrent-Threads"
+              },
+              "X-Concurrent-Threads-Active": {
+                "$ref": "#/components/headers/X-Concurrent-Threads-Active"
+              }
+            }
+          },
+          "408": {
+            "description": "Request Timeout – the search ran too long, usually a wide pattern. Narrow the pattern and retry. Costs no credits.",
+            "headers": {
+              "X-AF-Credits-Cost": {
+                "$ref": "#/components/headers/X-AF-Credits-Cost"
+              },
+              "X-Concurrent-Threads": {
+                "$ref": "#/components/headers/X-Concurrent-Threads"
+              },
+              "X-Concurrent-Threads-Active": {
+                "$ref": "#/components/headers/X-Concurrent-Threads-Active"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "e408": {
+                    "summary": "Request Timeout",
+                    "value": {
+                      "error": "Request Timeout",
+                      "message": "The request took too long to process. Narrow the search and try again.",
+                      "path": "/v1.0/domain/typosquatting",
+                      "status": 408,
+                      "timestamp": "2026-12-10T07:02:59.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Precondition Failed -- API plan request limit exceeded and subscription canceled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "e412": {
+                    "summary": "Precondition Failed",
+                    "value": {
+                      "error": "Precondition Failed",
+                      "message": "Your API plan request limit is exceeded and the subscription is canceled. Please upgrade your plan.",
+                      "path": "/v1.0/domain/typosquatting",
+                      "status": 412,
+                      "timestamp": "2026-12-10T07:02:59.000Z"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-AF-Credits-Cost": {
+                "$ref": "#/components/headers/X-AF-Credits-Cost"
+              },
+              "X-Concurrent-Threads": {
+                "$ref": "#/components/headers/X-Concurrent-Threads"
+              },
+              "X-Concurrent-Threads-Active": {
+                "$ref": "#/components/headers/X-Concurrent-Threads-Active"
+              }
+            }
+          },
+          "413": {
+            "description": "Payload Too Large -- API credits or surcharge request limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "creditsLimitExceeded": {
+                    "summary": "API credits request limit exceeded",
+                    "value": {
+                      "message": "You have exceeded the limit of api credits requests [allowed_request_no]. Please upgrade your plan."
+                    }
+                  },
+                  "upgradePlan": {
+                    "summary": "Upgrade required",
+                    "value": {
+                      "message": "Please upgrade your plans."
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-AF-Credits-Cost": {
+                "$ref": "#/components/headers/X-AF-Credits-Cost"
+              },
+              "X-Concurrent-Threads": {
+                "$ref": "#/components/headers/X-Concurrent-Threads"
+              },
+              "X-Concurrent-Threads-Active": {
+                "$ref": "#/components/headers/X-Concurrent-Threads-Active"
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests – more requests than your plan allows at once; this API is limited by concurrency (see X-Concurrent-Threads). Wait for a request to finish, then retry. Costs no credits.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "concurrencyLimit": {
+                    "summary": "Concurrency limit reached (message as documented for the platform)",
+                    "value": {
+                      "message": "Please slow down. Allowed Maximum concurrent request limit has been reached."
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-AF-Credits-Cost": {
+                "$ref": "#/components/headers/X-AF-Credits-Cost"
+              },
+              "X-Concurrent-Threads": {
+                "$ref": "#/components/headers/X-Concurrent-Threads"
+              },
+              "X-Concurrent-Threads-Active": {
+                "$ref": "#/components/headers/X-Concurrent-Threads-Active"
+              }
+            }
+          },
+          "499": {
+            "description": "Client Closed Request -- The client timeout is too short and the connection was closed before the response completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "clientTimeout": {
+                    "summary": "Client timeout too short",
+                    "value": {
+                      "message": "The request or connection timeout you’ve set is too short, which is causing the server to close the connection before completing the response. Please increase the timeout duration to ensure successful communication with the server."
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-AF-Credits-Cost": {
+                "$ref": "#/components/headers/X-AF-Credits-Cost"
+              },
+              "X-Concurrent-Threads": {
+                "$ref": "#/components/headers/X-Concurrent-Threads"
+              },
+              "X-Concurrent-Threads-Active": {
+                "$ref": "#/components/headers/X-Concurrent-Threads-Active"
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "e500": {
+                    "summary": "internal_server_error",
+                    "value": {
+                      "error": "internal_server_error",
+                      "message": "An internal server error occured while processing the request. Please try again or contact support if the issue persists.",
+                      "path": "/v1.0/domain/typosquatting",
+                      "status": 500,
+                      "timestamp": "2026-12-10T07:02:59.000Z"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-AF-Credits-Cost": {
+                "$ref": "#/components/headers/X-AF-Credits-Cost"
+              },
+              "X-Concurrent-Threads": {
+                "$ref": "#/components/headers/X-Concurrent-Threads"
+              },
+              "X-Concurrent-Threads-Active": {
+                "$ref": "#/components/headers/X-Concurrent-Threads-Active"
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "e503": {
+                    "summary": "Service Unavailable",
+                    "value": {
+                      "error": "Service Unavailable",
+                      "message": "The service is temporarily unavailable. Please retry the request.",
+                      "path": "/v1.0/domain/typosquatting",
+                      "status": 503,
+                      "timestamp": "2026-12-10T07:02:59.000Z"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-AF-Credits-Cost": {
+                "$ref": "#/components/headers/X-AF-Credits-Cost"
+              },
+              "X-Concurrent-Threads": {
+                "$ref": "#/components/headers/X-Concurrent-Threads"
+              },
+              "X-Concurrent-Threads-Active": {
+                "$ref": "#/components/headers/X-Concurrent-Threads-Active"
+              }
+            }
+          },
+          "504": {
+            "description": "Gateway Timeout -- Request timed out",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "e504": {
+                    "summary": "Gateway Timeout",
+                    "value": {
+                      "error": "Gateway Timeout",
+                      "message": "The request timed out. Please retry the request.",
+                      "path": "/v1.0/domain/typosquatting",
+                      "status": 504,
+                      "timestamp": "2026-12-10T07:02:59.000Z"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-AF-Credits-Cost": {
+                "$ref": "#/components/headers/X-AF-Credits-Cost"
+              },
+              "X-Concurrent-Threads": {
+                "$ref": "#/components/headers/X-Concurrent-Threads"
+              },
+              "X-Concurrent-Threads-Active": {
+                "$ref": "#/components/headers/X-Concurrent-Threads-Active"
+              }
+            }
+          },
+          "505": {
+            "description": "HTTP Version Not Supported",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "httpVersion": {
+                    "summary": "Outdated HTTP version",
+                    "value": {
+                      "message": "You might be using an outdated HTTP version."
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-AF-Credits-Cost": {
+                "$ref": "#/components/headers/X-AF-Credits-Cost"
+              },
+              "X-Concurrent-Threads": {
+                "$ref": "#/components/headers/X-Concurrent-Threads"
+              },
+              "X-Concurrent-Threads-Active": {
+                "$ref": "#/components/headers/X-Concurrent-Threads-Active"
               }
             }
           }
@@ -302,7 +911,10 @@
       },
       "DomainItem": {
         "type": "object",
-        "required": ["domainName", "isDropped"],
+        "required": [
+          "domainName",
+          "isDropped"
+        ],
         "properties": {
           "domainName": {
             "type": "string",
@@ -330,7 +942,9 @@
       "ErrorResponse": {
         "type": "object",
         "description": "Standard error envelope returned by the API on failed requests.",
-        "required": ["message"],
+        "required": [
+          "message"
+        ],
         "properties": {
           "error": {
             "type": "string",
@@ -359,6 +973,18 @@
     "headers": {
       "X-AF-Credits-Cost": {
         "description": "Specifies the number of credits consumed by the current request.",
+        "schema": {
+          "type": "integer"
+        }
+      },
+      "X-Concurrent-Threads": {
+        "description": "Specifies the maximum number of concurrent requests allowed.",
+        "schema": {
+          "type": "integer"
+        }
+      },
+      "X-Concurrent-Threads-Active": {
+        "description": "Indicates the number of active concurrent requests being processed.",
         "schema": {
           "type": "integer"
         }

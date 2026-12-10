@@ -1,0 +1,1033 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "Subdomain Typosquatting API - Find Subdomains That Impersonate a Brand",
+    "version": "1.0.0",
+    "description": "Find the subdomains that carry a typo variant of a brand keyword, or a label matching a wildcard pattern, as one of their labels. Phishing pages often put a brand in the subdomain of an unrelated domain, such as login.paypa1.example.com, so these hosts never appear in a domain typosquatting search. Each match returns the subdomain, its registrable domain, whether it is active, and its first-seen, last-seen and inactive-from dates, 100 matches to a page.",
+    "contact": {
+      "name": "APIFreaks Support",
+      "url": "https://apifreaks.com/contact",
+      "email": "support@apifreaks.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://api.apifreaks.com/v1.0",
+      "description": "Subdomain Typosquatting API Server"
+    }
+  ],
+  "paths": {
+    "/subdomains/typosquatting": {
+      "get": {
+        "tags": [
+          "Domain APIs"
+        ],
+        "summary": "Find subdomains that carry a typo variant or wildcard pattern match of a brand.",
+        "description": "The Subdomain Typosquatting API searches observed subdomains for labels that look like a brand. A subdomain matches when one of the labels to the left of its registrable domain is a typo variant of the keyword, or matches the pattern; the whole label must match, not part of it. Send a keyword for typo variants, or a wildcard pattern to also catch labels that add words around the brand; each request takes one of the two, never both. Each match includes the registrable domain, an active or inactive status and the dates it was first and last seen, 100 matches to a page.",
+        "operationId": "getSubdomainTyposquatting",
+        "parameters": [
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "json",
+                "xml"
+              ],
+              "default": "json"
+            },
+            "description": "Format of the response. Errors come back in the same format. Any other value returns 406."
+          },
+          {
+            "name": "keyword",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 63
+            },
+            "description": "Brand or label to find typo variants for. 3 to 63 characters, letters, digits or hyphens, a single label with no dots, and it cannot start or end with a hyphen. Case-insensitive. Use either keyword or pattern, never both."
+          },
+          {
+            "name": "pattern",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 63
+            },
+            "description": "Wildcard search. * matches zero or more characters and ? matches exactly one character, up to 2 wildcards per request. The pattern needs at least 5 characters besides the wildcards, including 3 consecutive non-wildcard characters, at most 63 characters in total, and it cannot start with a hyphen. A pattern also returns typo variants of its text with the wildcards removed. Use either keyword or pattern, never both."
+          },
+          {
+            "name": "pageToken",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Token from nextPageToken in the previous response. Required to retrieve page 2 and onward. Pass the original keyword or pattern alongside the token on every page request; a request with only pageToken returns 400. Each page is billed as a separate request."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubdomainTyposquattingResponse"
+                },
+                "examples": {
+                  "keyword": {
+                    "summary": "Keyword search for paypal, first page",
+                    "value": {
+                      "status": true,
+                      "totalRecords": 99836,
+                      "currentPage": 1,
+                      "totalPages": 999,
+                      "hasNextPage": true,
+                      "nextPageToken": "eyJsYXN0SWQiOjUzNTY1MTQ2OSwiY3VycmVudFBhZ2UiOjEsInRvdGFsUmVjb3JkcyI6OTk4MzZ9",
+                      "subdomains": [
+                        {
+                          "subdomain": "paypay.joyso.cloud",
+                          "domain": "joyso.cloud",
+                          "status": "active",
+                          "firstSeen": "2023-05-19",
+                          "lastSeen": "2026-11-03"
+                        },
+                        {
+                          "subdomain": "paypal.siriusfuture.com",
+                          "domain": "siriusfuture.com",
+                          "status": "inactive",
+                          "firstSeen": "2022-05-22",
+                          "lastSeen": "2026-03-20",
+                          "inactiveFrom": "2026-03-20"
+                        },
+                        {
+                          "subdomain": "paypal.outdoorgears.co.za",
+                          "domain": "outdoorgears.co.za",
+                          "status": "inactive",
+                          "firstSeen": "2023-03-09",
+                          "lastSeen": "2025-09-29",
+                          "inactiveFrom": "2025-09-29"
+                        }
+                      ]
+                    }
+                  },
+                  "pattern": {
+                    "summary": "Wildcard pattern paypa*, first page",
+                    "value": {
+                      "status": true,
+                      "totalRecords": 114119,
+                      "currentPage": 1,
+                      "totalPages": 1142,
+                      "hasNextPage": true,
+                      "nextPageToken": "eyJsYXN0SWQiOjUwODk0NjAwNSwiY3VycmVudFBhZ2UiOjEsInRvdGFsUmVjb3JkcyI6MTE0MTE5fQ==",
+                      "subdomains": [
+                        {
+                          "subdomain": "b07244f7-03ae-4619-b825-ede68a9475ba-10-244-5-170-80.papa.r.killercoda.com",
+                          "domain": "killercoda.com",
+                          "status": "active",
+                          "lastSeen": "2025-10-31"
+                        },
+                        {
+                          "subdomain": "pappa.fun.cname490.yjs-cdn.com",
+                          "domain": "yjs-cdn.com",
+                          "status": "active",
+                          "lastSeen": "2025-10-09"
+                        },
+                        {
+                          "subdomain": "paypage.sandbox.orabanktg.ngenius-payments.com",
+                          "domain": "ngenius-payments.com",
+                          "status": "active",
+                          "firstSeen": "2021-10-07",
+                          "lastSeen": "2026-09-18"
+                        }
+                      ]
+                    }
+                  },
+                  "nextPage": {
+                    "summary": "Second page, with the same keyword and the pageToken",
+                    "value": {
+                      "status": true,
+                      "totalRecords": 99836,
+                      "currentPage": 2,
+                      "totalPages": 999,
+                      "hasNextPage": true,
+                      "nextPageToken": "eyJsYXN0SWQiOjYwNDMxNDMxMiwiY3VycmVudFBhZ2UiOjIsInRvdGFsUmVjb3JkcyI6OTk4MzZ9",
+                      "subdomains": [
+                        {
+                          "subdomain": "v1.paypal.talkhome.co.uk",
+                          "domain": "talkhome.co.uk",
+                          "status": "active",
+                          "firstSeen": "2019-04-11",
+                          "lastSeen": "2026-09-28"
+                        },
+                        {
+                          "subdomain": "ftp.pyapal.altervista.org",
+                          "domain": "altervista.org",
+                          "status": "inactive",
+                          "firstSeen": "2022-01-17",
+                          "lastSeen": "2026-07-21",
+                          "inactiveFrom": "2026-07-21"
+                        },
+                        {
+                          "subdomain": "paypal.be.piczn.com",
+                          "domain": "piczn.com",
+                          "status": "active",
+                          "firstSeen": "2019-03-22",
+                          "lastSeen": "2026-06-29"
+                        }
+                      ]
+                    }
+                  }
+                }
+              },
+              "application/xml": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubdomainTyposquattingResponse"
+                },
+                "examples": {
+                  "keyword": {
+                    "summary": "Keyword search for paypal, first page, with format=xml",
+                    "value": "<SubdomainTyposResponse><status>true</status><totalRecords>99836</totalRecords><currentPage>1</currentPage><totalPages>999</totalPages><hasNextPage>true</hasNextPage><nextPageToken>eyJsYXN0SWQiOjUzNTY1MTQ2OSwiY3VycmVudFBhZ2UiOjEsInRvdGFsUmVjb3JkcyI6OTk4MzZ9</nextPageToken><subdomains><subdomains><subdomain>paypay.joyso.cloud</subdomain><domain>joyso.cloud</domain><status>active</status><firstSeen>2023-05-19</firstSeen><lastSeen>2026-11-03</lastSeen></subdomains><subdomains><subdomain>paypal.siriusfuture.com</subdomain><domain>siriusfuture.com</domain><status>inactive</status><firstSeen>2022-05-22</firstSeen><lastSeen>2026-03-20</lastSeen><inactiveFrom>2026-03-20</inactiveFrom></subdomains><subdomains><subdomain>paypal.outdoorgears.co.za</subdomain><domain>outdoorgears.co.za</domain><status>inactive</status><firstSeen>2023-03-09</firstSeen><lastSeen>2025-09-29</lastSeen><inactiveFrom>2025-09-29</inactiveFrom></subdomains></subdomains></SubdomainTyposResponse>"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-AF-Credits-Cost": {
+                "$ref": "#/components/headers/X-AF-Credits-Cost"
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request – a missing or invalid parameter. No credits are charged.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "missingParam": {
+                    "summary": "Neither keyword nor pattern supplied",
+                    "value": {
+                      "error": "Invalid Param Exception",
+                      "message": "please pass correct parameters",
+                      "path": "/v1.0/subdomains/typosquatting",
+                      "status": 400,
+                      "timestamp": "2026-12-10T06:57:40.300Z"
+                    }
+                  },
+                  "bothParams": {
+                    "summary": "Both keyword and pattern supplied",
+                    "value": {
+                      "timestamp": "2026-12-10T06:57:40.895373735Z",
+                      "status": 400,
+                      "error": "Invalid Param Exception",
+                      "message": "Please provide one of the keyword or pattern, both are not acceptable",
+                      "path": "/v3.0/subdomains/typos"
+                    }
+                  },
+                  "shortKeyword": {
+                    "summary": "Keyword is shorter than 3 characters",
+                    "value": {
+                      "timestamp": "2026-12-10T06:57:41.475460352Z",
+                      "status": 400,
+                      "error": "Invalid Param Exception",
+                      "message": "Please provide valid domain keyword, we expect at least 3 characters and no more than 63 characters",
+                      "path": "/v3.0/subdomains/typos"
+                    }
+                  },
+                  "dottedKeyword": {
+                    "summary": "Keyword contains a dot",
+                    "value": {
+                      "timestamp": "2026-12-10T06:57:42.069024595Z",
+                      "status": 400,
+                      "error": "Invalid Param Exception",
+                      "message": "Please provide valid domain keyword without spaces and dots",
+                      "path": "/v3.0/subdomains/typos"
+                    }
+                  },
+                  "hyphenKeyword": {
+                    "summary": "Keyword starts with a hyphen",
+                    "value": {
+                      "timestamp": "2026-12-10T06:57:42.655043870Z",
+                      "status": 400,
+                      "error": "Invalid Param Exception",
+                      "message": "Please provide valid domain keyword, it cannot start or end with a hyphen",
+                      "path": "/v3.0/subdomains/typos"
+                    }
+                  },
+                  "shortPattern": {
+                    "summary": "Pattern has too few non-wildcard characters",
+                    "value": {
+                      "timestamp": "2026-12-10T06:57:56.394946035Z",
+                      "status": 400,
+                      "error": "Invalid Param Exception",
+                      "message": "Please provide valid pattern, we expect at least 5 characters other than wildcard and no more than 63 characters.",
+                      "path": "/v3.0/subdomains/typos"
+                    }
+                  },
+                  "noConsecutive": {
+                    "summary": "Pattern has no 3 consecutive non-wildcard characters",
+                    "value": {
+                      "timestamp": "2026-12-10T06:57:56.968846067Z",
+                      "status": 400,
+                      "error": "Invalid Param Exception",
+                      "message": "Please provide valid pattern, we expect at least 3 consecutive characters other than wildcard.",
+                      "path": "/v3.0/subdomains/typos"
+                    }
+                  },
+                  "tooManyWildcards": {
+                    "summary": "Pattern has more than 2 wildcards",
+                    "value": {
+                      "timestamp": "2026-12-10T06:58:09.774299877Z",
+                      "status": 400,
+                      "error": "Invalid Param Exception",
+                      "message": "Please provide valid pattern, we expect no more than 2 wildcard characters.",
+                      "path": "/v3.0/subdomains/typos"
+                    }
+                  },
+                  "hyphenPattern": {
+                    "summary": "Pattern starts with a hyphen",
+                    "value": {
+                      "timestamp": "2026-12-10T06:57:57.549128524Z",
+                      "status": 400,
+                      "error": "Invalid Param Exception",
+                      "message": "Please provide valid pattern, it cannot start with a hyphen",
+                      "path": "/v3.0/subdomains/typos"
+                    }
+                  },
+                  "badPageToken": {
+                    "summary": "pageToken is not a valid token",
+                    "value": {
+                      "timestamp": "2026-12-10T06:57:53.856908722Z",
+                      "status": 400,
+                      "error": "Invalid Param Exception",
+                      "message": "Please provide a valid pageToken",
+                      "path": "/v3.0/subdomains/typos"
+                    }
+                  },
+                  "tokenOnly": {
+                    "summary": "pageToken sent without a keyword or pattern",
+                    "value": {
+                      "error": "Invalid Param Exception",
+                      "message": "please pass correct parameters",
+                      "path": "/v1.0/subdomains/typosquatting",
+                      "status": 400,
+                      "timestamp": "2026-12-10T06:57:53.276Z"
+                    }
+                  },
+                  "missingApiKey": {
+                    "summary": "No API key supplied",
+                    "value": {
+                      "error": "Invalid Param Exception",
+                      "message": "Please provide apiKey",
+                      "path": "/v1.0/subdomains/typosquatting",
+                      "status": 400,
+                      "timestamp": "2026-12-10T06:57:46.168Z"
+                    }
+                  },
+                  "emptyKeyword": {
+                    "summary": "keyword sent with no value",
+                    "value": {
+                      "error": "Invalid Param Exception",
+                      "message": "please pass correct parameters",
+                      "path": "/v1.0/subdomains/typosquatting",
+                      "status": 400,
+                      "timestamp": "2026-12-10T07:02:59.000Z"
+                    }
+                  },
+                  "spaceInKeyword": {
+                    "summary": "keyword contains a space",
+                    "value": {
+                      "timestamp": "2026-12-10T07:02:59.419422075Z",
+                      "status": 400,
+                      "error": "Invalid Param Exception",
+                      "message": "Please provide valid domain keyword without spaces and dots",
+                      "path": "/v3.0/subdomains/typos"
+                    }
+                  },
+                  "specialCharKeyword": {
+                    "summary": "keyword contains a character other than a letter, digit or hyphen",
+                    "value": {
+                      "timestamp": "2026-12-10T07:02:59.419422075Z",
+                      "status": 400,
+                      "error": "Invalid Param Exception",
+                      "message": "Please provide valid domain keyword, only letters, digits and hyphens are allowed (use punycode for internationalized names)",
+                      "path": "/v3.0/subdomains/typos"
+                    }
+                  },
+                  "longKeyword": {
+                    "summary": "keyword longer than 63 characters",
+                    "value": {
+                      "timestamp": "2026-12-10T07:02:59.419422075Z",
+                      "status": 400,
+                      "error": "Invalid Param Exception",
+                      "message": "Please provide valid domain keyword, we expect at least 3 characters and no more than 63 characters",
+                      "path": "/v3.0/subdomains/typos"
+                    }
+                  },
+                  "badPatternCharacter": {
+                    "summary": "pattern contains a character other than a letter, digit, hyphen, * or ?",
+                    "value": {
+                      "timestamp": "2026-12-10T07:02:59.419422075Z",
+                      "status": 400,
+                      "error": "Invalid Param Exception",
+                      "message": "Please provide valid pattern, only letters, digits, hyphens and the wildcards * and ? are allowed",
+                      "path": "/v3.0/subdomains/typos"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-AF-Credits-Cost": {
+                "$ref": "#/components/headers/X-AF-Credits-Cost"
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized – the API key is missing, invalid, inactive or blocked, or there is no active subscription or credits",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "invalidApiKey": {
+                    "summary": "Invalid API key",
+                    "value": {
+                      "error": "API Access Exception",
+                      "message": "Provided API key is invalid. [For Technical Support: support@apifreaks.com]",
+                      "path": "/v1.0/subdomains/typosquatting",
+                      "status": 401,
+                      "timestamp": "2026-11-20T11:12:57.844Z"
+                    }
+                  },
+                  "inactiveApiKey": {
+                    "summary": "Inactive API key",
+                    "value": {
+                      "error": "API Access Exception",
+                      "message": "Provided API key is inactive.",
+                      "path": "/v1.0/subdomains/typosquatting",
+                      "status": 401,
+                      "timestamp": "2026-11-20T11:12:57.844Z"
+                    }
+                  },
+                  "noSubscription": {
+                    "summary": "No subscription plan or API credits",
+                    "value": {
+                      "error": "API Access Exception",
+                      "message": "Please buy a subscription plan or add api credits, then use this api key.",
+                      "path": "/v1.0/subdomains/typosquatting",
+                      "status": 401,
+                      "timestamp": "2026-11-20T11:12:57.844Z"
+                    }
+                  },
+                  "subscriptionDeactivated": {
+                    "summary": "Subscription deactivated",
+                    "value": {
+                      "error": "API Access Exception",
+                      "message": "Your subscription is deactivated. Please buy new plan or add api credits for using apifreaks APIs.",
+                      "path": "/v1.0/subdomains/typosquatting",
+                      "status": 401,
+                      "timestamp": "2026-11-20T11:12:57.844Z"
+                    }
+                  },
+                  "subscriptionDeactivatedPaymentFailure": {
+                    "summary": "Subscription deactivated after repeated payment failure",
+                    "value": {
+                      "error": "API Access Exception",
+                      "message": "Your subscription is deactivated due to much time payment failure. Please buy a new plan or add api credits for using apifreaks APIs.",
+                      "path": "/v1.0/subdomains/typosquatting",
+                      "status": 401,
+                      "timestamp": "2026-11-20T11:12:57.844Z"
+                    }
+                  },
+                  "accountDeactivated": {
+                    "summary": "Account deactivated",
+                    "value": {
+                      "error": "API Access Exception",
+                      "message": "Your account is deactivated.",
+                      "path": "/v1.0/subdomains/typosquatting",
+                      "status": 401,
+                      "timestamp": "2026-11-20T11:12:57.844Z"
+                    }
+                  },
+                  "blockedSuspiciousActivity": {
+                    "summary": "Blocked for suspicious activity",
+                    "value": {
+                      "error": "API Access Exception",
+                      "message": "You are blocked due to suspicious activity.",
+                      "path": "/v1.0/subdomains/typosquatting",
+                      "status": 401,
+                      "timestamp": "2026-11-20T11:12:57.844Z"
+                    }
+                  },
+                  "apiRecordNotFound": {
+                    "summary": "API record not found",
+                    "value": {
+                      "error": "API Access Exception",
+                      "message": "Api record not found.",
+                      "path": "/v1.0/subdomains/typosquatting",
+                      "status": 401,
+                      "timestamp": "2026-11-20T11:12:57.844Z"
+                    }
+                  },
+                  "suspiciousActivity": {
+                    "summary": "Suspicious activity",
+                    "value": {
+                      "error": "API Access Exception",
+                      "message": "Suspicious Activity.",
+                      "path": "/v1.0/subdomains/typosquatting",
+                      "status": 401,
+                      "timestamp": "2026-11-20T11:12:57.844Z"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-AF-Credits-Cost": {
+                "$ref": "#/components/headers/X-AF-Credits-Cost"
+              },
+              "X-Concurrent-Threads": {
+                "$ref": "#/components/headers/X-Concurrent-Threads"
+              },
+              "X-Concurrent-Threads-Active": {
+                "$ref": "#/components/headers/X-Concurrent-Threads-Active"
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found – no subdomain matches the search. Costs no credits.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "noMatch": {
+                    "summary": "No subdomain matches the keyword",
+                    "value": {
+                      "timestamp": "2026-12-10T06:57:45.631817856Z",
+                      "status": 404,
+                      "error": "Record not Found",
+                      "message": "No record found.",
+                      "path": "/v3.0/subdomains/typos"
+                    }
+                  }
+                }
+              },
+              "application/xml": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "noMatch": {
+                    "summary": "No match, with format=xml",
+                    "value": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><error><timestamp>2026-12-10T06:58:11.751788803Z</timestamp><status>404</status><error>Record not Found</error><message>No record found.</message><path>/v3.0/subdomains/typos</path></error>"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-AF-Credits-Cost": {
+                "$ref": "#/components/headers/X-AF-Credits-Cost"
+              }
+            }
+          },
+          "406": {
+            "description": "Not Acceptable – Unsupported format",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "unsupportedFormat": {
+                    "summary": "format is not json or xml",
+                    "value": {
+                      "error": "Unsupported Media Type",
+                      "message": "The media type specified in the request is not supported. For more details, please refer to the API documentation.",
+                      "path": "/v1.0/subdomains/typosquatting",
+                      "status": 406,
+                      "timestamp": "2026-12-10T06:57:59.620Z"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-AF-Credits-Cost": {
+                "$ref": "#/components/headers/X-AF-Credits-Cost"
+              },
+              "X-Concurrent-Threads": {
+                "$ref": "#/components/headers/X-Concurrent-Threads"
+              },
+              "X-Concurrent-Threads-Active": {
+                "$ref": "#/components/headers/X-Concurrent-Threads-Active"
+              }
+            }
+          },
+          "408": {
+            "description": "Request Timeout – the search ran too long, usually a wide pattern. Narrow the pattern and retry. Costs no credits.",
+            "headers": {
+              "X-AF-Credits-Cost": {
+                "$ref": "#/components/headers/X-AF-Credits-Cost"
+              },
+              "X-Concurrent-Threads": {
+                "$ref": "#/components/headers/X-Concurrent-Threads"
+              },
+              "X-Concurrent-Threads-Active": {
+                "$ref": "#/components/headers/X-Concurrent-Threads-Active"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "e408": {
+                    "summary": "Request Timeout",
+                    "value": {
+                      "error": "Request Timeout",
+                      "message": "The request took too long to process. Narrow the search and try again.",
+                      "path": "/v1.0/subdomains/typosquatting",
+                      "status": 408,
+                      "timestamp": "2026-12-10T07:02:59.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Precondition Failed -- API plan request limit exceeded and subscription canceled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "e412": {
+                    "summary": "Precondition Failed",
+                    "value": {
+                      "error": "Precondition Failed",
+                      "message": "Your API plan request limit is exceeded and the subscription is canceled. Please upgrade your plan.",
+                      "path": "/v1.0/subdomains/typosquatting",
+                      "status": 412,
+                      "timestamp": "2026-12-10T07:02:59.000Z"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-AF-Credits-Cost": {
+                "$ref": "#/components/headers/X-AF-Credits-Cost"
+              },
+              "X-Concurrent-Threads": {
+                "$ref": "#/components/headers/X-Concurrent-Threads"
+              },
+              "X-Concurrent-Threads-Active": {
+                "$ref": "#/components/headers/X-Concurrent-Threads-Active"
+              }
+            }
+          },
+          "413": {
+            "description": "Payload Too Large -- API credits or surcharge request limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "creditsLimitExceeded": {
+                    "summary": "API credits request limit exceeded",
+                    "value": {
+                      "message": "You have exceeded the limit of api credits requests [allowed_request_no]. Please upgrade your plan."
+                    }
+                  },
+                  "upgradePlan": {
+                    "summary": "Upgrade required",
+                    "value": {
+                      "message": "Please upgrade your plans."
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-AF-Credits-Cost": {
+                "$ref": "#/components/headers/X-AF-Credits-Cost"
+              },
+              "X-Concurrent-Threads": {
+                "$ref": "#/components/headers/X-Concurrent-Threads"
+              },
+              "X-Concurrent-Threads-Active": {
+                "$ref": "#/components/headers/X-Concurrent-Threads-Active"
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests – more requests than your plan allows at once; this API is limited by concurrency (see X-Concurrent-Threads). Wait for a request to finish, then retry. Costs no credits.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "concurrencyLimit": {
+                    "summary": "Concurrency limit reached (message as documented for the platform)",
+                    "value": {
+                      "message": "Please slow down. Allowed Maximum concurrent request limit has been reached."
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-AF-Credits-Cost": {
+                "$ref": "#/components/headers/X-AF-Credits-Cost"
+              },
+              "X-Concurrent-Threads": {
+                "$ref": "#/components/headers/X-Concurrent-Threads"
+              },
+              "X-Concurrent-Threads-Active": {
+                "$ref": "#/components/headers/X-Concurrent-Threads-Active"
+              }
+            }
+          },
+          "499": {
+            "description": "Client Closed Request -- The client timeout is too short and the connection was closed before the response completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "clientTimeout": {
+                    "summary": "Client timeout too short",
+                    "value": {
+                      "message": "The request or connection timeout you’ve set is too short, which is causing the server to close the connection before completing the response. Please increase the timeout duration to ensure successful communication with the server."
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-AF-Credits-Cost": {
+                "$ref": "#/components/headers/X-AF-Credits-Cost"
+              },
+              "X-Concurrent-Threads": {
+                "$ref": "#/components/headers/X-Concurrent-Threads"
+              },
+              "X-Concurrent-Threads-Active": {
+                "$ref": "#/components/headers/X-Concurrent-Threads-Active"
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "e500": {
+                    "summary": "internal_server_error",
+                    "value": {
+                      "error": "internal_server_error",
+                      "message": "An internal server error occured while processing the request. Please try again or contact support if the issue persists.",
+                      "path": "/v1.0/subdomains/typosquatting",
+                      "status": 500,
+                      "timestamp": "2026-12-10T07:02:59.000Z"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-AF-Credits-Cost": {
+                "$ref": "#/components/headers/X-AF-Credits-Cost"
+              },
+              "X-Concurrent-Threads": {
+                "$ref": "#/components/headers/X-Concurrent-Threads"
+              },
+              "X-Concurrent-Threads-Active": {
+                "$ref": "#/components/headers/X-Concurrent-Threads-Active"
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "e503": {
+                    "summary": "Service Unavailable",
+                    "value": {
+                      "error": "Service Unavailable",
+                      "message": "The service is temporarily unavailable. Please retry the request.",
+                      "path": "/v1.0/subdomains/typosquatting",
+                      "status": 503,
+                      "timestamp": "2026-12-10T07:02:59.000Z"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-AF-Credits-Cost": {
+                "$ref": "#/components/headers/X-AF-Credits-Cost"
+              },
+              "X-Concurrent-Threads": {
+                "$ref": "#/components/headers/X-Concurrent-Threads"
+              },
+              "X-Concurrent-Threads-Active": {
+                "$ref": "#/components/headers/X-Concurrent-Threads-Active"
+              }
+            }
+          },
+          "504": {
+            "description": "Gateway Timeout -- Request timed out",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "e504": {
+                    "summary": "Gateway Timeout",
+                    "value": {
+                      "error": "Gateway Timeout",
+                      "message": "The request timed out. Please retry the request.",
+                      "path": "/v1.0/subdomains/typosquatting",
+                      "status": 504,
+                      "timestamp": "2026-12-10T07:02:59.000Z"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-AF-Credits-Cost": {
+                "$ref": "#/components/headers/X-AF-Credits-Cost"
+              },
+              "X-Concurrent-Threads": {
+                "$ref": "#/components/headers/X-Concurrent-Threads"
+              },
+              "X-Concurrent-Threads-Active": {
+                "$ref": "#/components/headers/X-Concurrent-Threads-Active"
+              }
+            }
+          },
+          "505": {
+            "description": "HTTP Version Not Supported",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "httpVersion": {
+                    "summary": "Outdated HTTP version",
+                    "value": {
+                      "message": "You might be using an outdated HTTP version."
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-AF-Credits-Cost": {
+                "$ref": "#/components/headers/X-AF-Credits-Cost"
+              },
+              "X-Concurrent-Threads": {
+                "$ref": "#/components/headers/X-Concurrent-Threads"
+              },
+              "X-Concurrent-Threads-Active": {
+                "$ref": "#/components/headers/X-Concurrent-Threads-Active"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "ApiKeyAuthHeader": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-apiKey",
+        "description": "Pass your API key via the X-apiKey request header."
+      },
+      "ApiKeyAuthQuery": {
+        "type": "apiKey",
+        "in": "query",
+        "name": "apiKey",
+        "description": "Pass your API key via the apiKey query parameter."
+      }
+    },
+    "headers": {
+      "X-AF-Credits-Cost": {
+        "description": "Specifies the number of credits consumed by the current request.",
+        "schema": {
+          "type": "integer"
+        }
+      },
+      "X-Concurrent-Threads": {
+        "description": "Specifies the maximum number of concurrent requests allowed.",
+        "schema": {
+          "type": "integer"
+        }
+      },
+      "X-Concurrent-Threads-Active": {
+        "description": "Indicates the number of active concurrent requests being processed.",
+        "schema": {
+          "type": "integer"
+        }
+      }
+    },
+    "schemas": {
+      "SubdomainTyposquattingResponse": {
+        "type": "object",
+        "description": "Paginated response containing the subdomains that match the keyword or pattern.",
+        "required": [
+          "status",
+          "totalRecords",
+          "currentPage",
+          "hasNextPage",
+          "totalPages",
+          "subdomains"
+        ],
+        "properties": {
+          "status": {
+            "type": "boolean",
+            "description": "Indicates if the request was successful."
+          },
+          "totalRecords": {
+            "type": "integer",
+            "description": "Total number of subdomains found."
+          },
+          "currentPage": {
+            "type": "integer",
+            "description": "Page number of the current response. Starts at 1."
+          },
+          "hasNextPage": {
+            "type": "boolean",
+            "description": "true if at least one additional page is available."
+          },
+          "totalPages": {
+            "type": "integer",
+            "description": "Total number of pages available."
+          },
+          "nextPageToken": {
+            "type": "string",
+            "description": "Opaque token to pass as pageToken on the next request. Present only when hasNextPage is true."
+          },
+          "subdomains": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SubdomainItem"
+            },
+            "description": "The matching subdomains on the current page, up to 100."
+          }
+        }
+      },
+      "SubdomainItem": {
+        "type": "object",
+        "description": "One matching subdomain.",
+        "required": [
+          "subdomain",
+          "domain",
+          "status",
+          "lastSeen"
+        ],
+        "properties": {
+          "subdomain": {
+            "type": "string",
+            "description": "The full subdomain host name that matched, such as login.paypa1.example.com."
+          },
+          "domain": {
+            "type": "string",
+            "description": "The registrable domain the subdomain belongs to, such as example.com."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "inactive"
+            ],
+            "description": "active if the subdomain was still being observed at the last check, inactive if it has stopped appearing."
+          },
+          "firstSeen": {
+            "type": "string",
+            "format": "date",
+            "description": "Date the subdomain was first observed. Left out when the first observation date is not known."
+          },
+          "lastSeen": {
+            "type": "string",
+            "format": "date",
+            "description": "Date the subdomain was last observed."
+          },
+          "inactiveFrom": {
+            "type": "string",
+            "format": "date",
+            "description": "Date the subdomain stopped being observed. Present only when status is inactive."
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "description": "Standard error envelope returned by the API on failed requests.",
+        "required": [
+          "message"
+        ],
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "Short error category or exception type."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message describing the failure."
+          },
+          "path": {
+            "type": "string",
+            "description": "API endpoint path that produced the error."
+          },
+          "status": {
+            "type": "integer",
+            "description": "HTTP status code returned with the error."
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Timestamp when the error occurred (ISO 8601)."
+          }
+        }
+      }
+    }
+  },
+  "security": [
+    {
+      "ApiKeyAuthHeader": []
+    },
+    {
+      "ApiKeyAuthQuery": []
+    }
+  ]
+}

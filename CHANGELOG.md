@@ -3,6 +3,27 @@
 All notable changes to the `@apifreaks/openapi-specs` package are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.4.33] - 2026-12-10
+
+### Added: Subdomain Typosquatting API
+
+Checked against the live `https://api.apifreaks.com/v1.0/subdomains/typosquatting` endpoint.
+
+- **New spec** `domain/subdomain-typosquatting.json`: `GET /subdomains/typosquatting` finds subdomains whose label is a typo variant of a brand keyword, or matches a wildcard pattern. A request takes either `keyword` or `pattern`, never both, and an optional `format` (`json` or `xml`) and `pageToken`.
+- **Keyword**: 3 to 63 characters, letters, digits and hyphens, a single label, no leading or trailing hyphen.
+- **Pattern**: `*` matches zero or more characters and `?` exactly one, at most 2 wildcards, at least 5 characters besides the wildcards with 3 consecutive, at most 63 characters, no leading hyphen.
+- **Response**: `status`, `totalRecords`, `currentPage`, `totalPages`, `hasNextPage`, `nextPageToken` and up to 100 `subdomains` a page, each with `subdomain`, `domain`, `status` (`active` or `inactive`), `lastSeen`, and `firstSeen` and `inactiveFrom` when known. Every page costs 90 credits.
+- **Examples**: live captures for a keyword search, a pattern search, a second page and the XML response, plus the 400 cases (missing parameter, both parameters, short, dotted and hyphenated keywords, short and hyphenated patterns, no three consecutive characters, three wildcards, an invalid and a lone `pageToken`, a missing `apiKey`), the 401, the 404 for no match (JSON and XML) and the 406 for an unsupported `format`.
+- `specs/README.md` lists the new spec and `src/manifest.ts` is regenerated.
+
+### Changed: Domain Typosquatting API
+
+Checked against the live `https://api.apifreaks.com/v1.0/domain/typosquatting` endpoint.
+
+- **Pattern**: the description now says a dot or a space returns 400, in place of "any other regex character".
+- **Examples**: a last-page response with no `nextPageToken` replaces the empty-result example, and an XML keyword response is added.
+- **Errors documented**: the 400 cases (missing parameter, short, long, dotted and spaced keywords, short and long patterns, more than 3 wildcards, a dotted pattern, an invalid and a lone `pageToken`), the 401 cases, the 404 for no match (JSON and XML, no credits charged), the 406 for an unsupported `format`, and the 408, 412, 413, 429, 499, 500, 503, 504 and 505 platform responses, with the concurrency headers.
+
 ## [0.4.32] - 2026-12-09
 
 ### Changed: Email Checker and Bulk Email Validation moved to v2.0

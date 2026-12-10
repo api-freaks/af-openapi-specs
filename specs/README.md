@@ -121,6 +121,7 @@ Grouped by folder. Slug is the stable id; the name links to the file.
 | `domain-reputation`              | [Domain Reputation](domain/domain-reputation.json)                           |
 | `domain-typosquatting`           | [Domain Typosquatting](domain/domain-typosquatting.json)                     |
 | `subdomain-lookup`               | [Subdomain Finder](domain/subdomain-lookup.json)                             |
+| `subdomain-typosquatting`        | [Subdomain Typosquatting](domain/subdomain-typosquatting.json)               |
 | `bulk-domain-checker`            | [Bulk Domain Checker](domain/bulk-domain-checker.json)                       |
 
 ### Screenshot
