@@ -3,7 +3,7 @@
   "info": {
     "title": "Reverse DNS Lookup API - Find Every Hostname Behind an IP, MX, NS, or CNAME",
     "version": "1.0.0",
-    "description": "The Reverse DNS Lookup API finds every hostname associated with a given IP address, CIDR block, nameserver, mail host, or other DNS selector. The type parameter switches between A, AAAA, MX, NS, SOA, SPF, TXT, and CNAME lookups to control how the value parameter is interpreted. Wildcard regex matching on the value parameter is supported for flexible pattern searches such as m*.google.com. An exact-match filter is available when you need only exact hits rather than all partial matches. Results are paginated with 100 records per page and include dated DNS snapshots for each matched domain.",
+    "description": "The Reverse DNS Lookup API lists the domains whose DNS records point at one value: an IP address, a CIDR block, a nameserver, a mail host or a CNAME target. It is not a PTR lookup, and a PTR type is refused. The type parameter picks one record type per request (A, AAAA, MX, NS, SOA, SPF, TXT or CNAME) and sets how the value parameter is read. IPv4 blocks run from /16 to /32 and IPv6 blocks from /64 to /128. Wildcards written with * work for every type except A and AAAA, and the exact option matches the value as written. Results are paginated with 100 records per page, can be sorted by last-seen date, and each record carries the date it was last seen, so a result shows what was seen, not a fresh lookup.",
     "contact": {
       "name": "APIFreaks Support",
       "url": "https://apifreaks.com/contact",
@@ -39,7 +39,7 @@
             "name": "type",
             "in": "query",
             "required": true,
-            "description": "The type of reverse DNS lookup to perform. Determines how the value parameter is interpreted:\n- A: IPv4 CIDR block\n- AAAA: IPv6 CIDR block\n- MX: Mail provider domain\n- NS: Name server provider hostname\n- SOA: SOA record admin domain\n- SPF/TXT: Target verification strings\n- CNAME: Target hostname",
+            "description": "The record type to search, one per request (PTR is not accepted). It sets how the value parameter is read:\n- A: IPv4 address or CIDR block, /16 to /32\n- AAAA: IPv6 address or CIDR block, /64 to /128\n- MX: mail host\n- NS: nameserver hostname\n- SOA: SOA admin domain\n- SPF and TXT: the record text\n- CNAME: target hostname",
             "schema": {
               "type": "string",
               "enum": ["A", "AAAA", "MX", "NS", "SOA", "SPF", "TXT", "CNAME"]
@@ -49,7 +49,7 @@
             "name": "value",
             "in": "query",
             "required": true,
-            "description": "Provide an IP or CIDR for A/AAAA lookups, or a hostname/selector for MX, NS, SOA, SPF, TXT, and CNAME queries. Wildcard regex patterns are also supported (e.g., mail.google.com, m*.google.com, _spf.g*.com, s*.g*.com).",
+            "description": "An IP address or CIDR block for A and AAAA, or a hostname or record text for MX, NS, SOA, SPF, TXT and CNAME. Wildcards written with * work for those types, for example m*.google.com or s*.g*.com, and are rejected for A and AAAA with a 400.",
             "schema": {
               "type": "string"
             }
@@ -81,10 +81,7 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": [
-                "asc",
-                "desc"
-              ]
+              "enum": ["asc", "desc"]
             },
             "description": "Sort results by last-seen time: asc for ascending or desc for descending. Results are not sorted when omitted."
           }
@@ -369,6 +366,27 @@
             "headers": {
               "X-AF-Credits-Cost": {
                 "$ref": "#/components/headers/X-AF-Credits-Cost"
+              }
+            }
+          },
+          "408": {
+            "description": "Request Timeout: a very broad value, such as a large wildcard, could not be answered in time. Narrow the value and retry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "timeout": {
+                    "value": {
+                      "timestamp": "2026-12-11T06:38:41.455Z",
+                      "status": 408,
+                      "error": "Request Timeout",
+                      "message": "Unable to fetch data. Please try again [For Technical Support: support@apifreaks.com]",
+                      "path": "/v2.1/dns/reverse"
+                    }
+                  }
+                }
               }
             }
           }
