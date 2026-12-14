@@ -3,6 +3,15 @@
 All notable changes to the `@apifreaks/openapi-specs` package are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.4.35] - 2026-12-14
+
+### Changed: Bulk IP Geolocation Lookup API
+
+Checked against the live `https://api.apifreaks.com/v2.0/geolocation/lookup` endpoint.
+
+- **Title**: `info.title` is now "Bulk IP Geolocation Lookup API", in place of the marketing title "Bulk IP Geolocation Lookup API - Instantly Geolocate Thousands of IP Addresses". No path, parameter or response changed.
+- `src/manifest.ts` is regenerated.
+
 ## [0.4.33] - 2026-12-10
 
 ### Added: Subdomain Typosquatting API
