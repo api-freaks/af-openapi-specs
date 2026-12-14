@@ -204,7 +204,7 @@
             }
           },
           "400": {
-            "description": "Bad Request — Invalid or missing parameters",
+            "description": "Bad Request. Returned when the value is not a valid IPv4 or IPv6 address and not a well-formed domain name, the domain is well-formed but does not resolve to an IP address, special characters such as [ ] { } | ^ ` are in the URL, or the `lang` value is not supported.",
             "content": {
               "application/json": {
                 "schema": {
@@ -226,8 +226,11 @@
               }
             }
           },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
           "404": {
-            "description": "Not Found — IP address not in database",
+            "description": "Not Found. Returned when the address, or the address a domain resolves to, is not in the database, when an address is passed as a path variable and not as a query parameter, or when an endpoint that does not exist is called.",
             "content": {
               "application/json": {
                 "schema": {
@@ -248,6 +251,9 @@
                 "$ref": "#/components/headers/X-AF-Credits-Cost"
               }
             }
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
           },
           "423": {
             "description": "Locked — Bogon or reserved IP address",
@@ -271,6 +277,27 @@
                 "$ref": "#/components/headers/X-AF-Credits-Cost"
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "499": {
+            "$ref": "#/components/responses/ClientClosedRequest"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          },
+          "502": {
+            "$ref": "#/components/responses/BadGateway"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          },
+          "504": {
+            "$ref": "#/components/responses/GatewayTimeout"
+          },
+          "505": {
+            "$ref": "#/components/responses/HttpVersionNotSupported"
           }
         }
       }
@@ -1000,6 +1027,53 @@
         "schema": {
           "type": "integer"
         }
+      }
+    },
+    "responses": {
+      "Unauthorized": {
+        "description": "Unauthorized. Returned when the `apiKey` is missing or invalid, the account email is not verified, the account is locked, the subscription is paused or its trial has expired, or the key is for a database subscription.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "examples": {
+              "invalidApiKey": {
+                "summary": "Invalid API key",
+                "value": {
+                  "error": "API Access Exception",
+                  "message": "Provided API key is invalid. [For Technical Support: support@apifreaks.com]",
+                  "path": "/v2.0/geolocation/lookup",
+                  "status": 401
+                }
+              }
+            }
+          }
+        }
+      },
+      "TooManyRequests": {
+        "description": "Too Many Requests. Returned when the credit allowance of the subscription has been reached, or the surcharge limit of the plan has been reached."
+      },
+      "ClientClosedRequest": {
+        "description": "Client Closed Request. The edge logs 499 when the client closes the connection before the server can respond, so the client receives no response. A short client timeout can cause this. Check the timeout settings of your client."
+      },
+      "InternalServerError": {
+        "description": "Internal Server Error. An unexpected condition on the server side. If it persists, contact support@apifreaks.com."
+      },
+      "BadGateway": {
+        "description": "Bad Gateway. Returned by the edge proxy in front of the API when it gets an invalid response from the API server. Usually temporary, so retry the request."
+      },
+      "ServiceUnavailable": {
+        "description": "Service Unavailable. Returned when the API key cannot be verified because of a temporary internal error. Retry after a short wait. If it persists, contact support@apifreaks.com."
+      },
+      "GatewayTimeout": {
+        "description": "Gateway Timeout. Returned by the edge proxy in front of the API when the API server does not respond in time. Retry the request."
+      },
+      "HttpVersionNotSupported": {
+        "description": "HTTP Version Not Supported. Returned by the edge proxy in front of the API when the request uses an HTTP protocol version it does not support."
+      },
+      "MethodNotAllowed": {
+        "description": "Method Not Allowed. Returned when an HTTP method other than GET is used on this endpoint."
       }
     }
   },

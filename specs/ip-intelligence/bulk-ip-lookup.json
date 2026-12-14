@@ -389,7 +389,7 @@
             }
           },
           "400": {
-            "description": "Bad Request — Invalid or missing parameters",
+            "description": "Bad Request. Returned when the body is missing, is not valid JSON, has no `ips` field, `ips` is not a JSON array of strings or is empty, more than 50,000 addresses are sent, or special characters such as [ ] { } | ^ ` are in the URL. An invalid address, a name that does not resolve or an unsupported `lang` value is reported on its own entry inside the 200 response.",
             "content": {
               "application/json": {
                 "schema": {
@@ -425,8 +425,17 @@
               }
             }
           },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "405": {
+            "$ref": "#/components/responses/MethodNotAllowed"
+          },
           "413": {
-            "description": "Payload Too Large — Request body exceeds the maximum allowed size",
+            "description": "Content Too Large. Returned when the data in the POST request is more than the limit of the API.",
             "content": {
               "application/json": {
                 "schema": {
@@ -451,6 +460,33 @@
                 "$ref": "#/components/headers/X-AF-Credits-Cost"
               }
             }
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
+          },
+          "423": {
+            "$ref": "#/components/responses/Locked"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "499": {
+            "$ref": "#/components/responses/ClientClosedRequest"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          },
+          "502": {
+            "$ref": "#/components/responses/BadGateway"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          },
+          "504": {
+            "$ref": "#/components/responses/GatewayTimeout"
+          },
+          "505": {
+            "$ref": "#/components/responses/HttpVersionNotSupported"
           }
         }
       }
@@ -1220,6 +1256,62 @@
         "schema": {
           "type": "integer"
         }
+      }
+    },
+    "responses": {
+      "Unauthorized": {
+        "description": "Unauthorized. Returned when the `apiKey` is missing or invalid, the account email is not verified, the account is locked, the subscription is paused or its trial has expired, or the key is for a database subscription.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "examples": {
+              "invalidApiKey": {
+                "summary": "Invalid API key",
+                "value": {
+                  "error": "API Access Exception",
+                  "message": "Provided API key is invalid. [For Technical Support: support@apifreaks.com]",
+                  "path": "/v2.0/geolocation/lookup",
+                  "status": 401
+                }
+              }
+            }
+          }
+        }
+      },
+      "MethodNotAllowed": {
+        "description": "Method Not Allowed. Returned when the endpoint is called with an HTTP method it does not support."
+      },
+      "TooManyRequests": {
+        "description": "Too Many Requests. Returned when the credit allowance of the subscription has been reached, or the surcharge limit of the plan has been reached."
+      },
+      "ClientClosedRequest": {
+        "description": "Client Closed Request. The edge logs 499 when the client closes the connection before the server can respond, so the client receives no response. A short client timeout can cause this. Check the timeout settings of your client."
+      },
+      "InternalServerError": {
+        "description": "Internal Server Error. An unexpected condition on the server side. If it persists, contact support@apifreaks.com."
+      },
+      "BadGateway": {
+        "description": "Bad Gateway. Returned by the edge proxy in front of the API when it gets an invalid response from the API server. Usually temporary, so retry the request."
+      },
+      "ServiceUnavailable": {
+        "description": "Service Unavailable. Returned when the API key cannot be verified because of a temporary internal error. Retry after a short wait. If it persists, contact support@apifreaks.com."
+      },
+      "GatewayTimeout": {
+        "description": "Gateway Timeout. Returned by the edge proxy in front of the API when the API server does not respond in time. Retry the request."
+      },
+      "HttpVersionNotSupported": {
+        "description": "HTTP Version Not Supported. Returned by the edge proxy in front of the API when the request uses an HTTP protocol version it does not support."
+      },
+      "NotFound": {
+        "description": "Not Found. Returned when a path or endpoint that does not exist is called."
+      },
+      "UnsupportedMediaType": {
+        "description": "Unsupported Media Type. The `Content-Type` header is not set to `application/json`."
+      },
+      "Locked": {
+        "description": "Locked. Returned when the IP address belongs to a bogon range or a private network. In a list, a bogon address is returned as a `message` on its own entry inside the 200 response."
       }
     }
   },
