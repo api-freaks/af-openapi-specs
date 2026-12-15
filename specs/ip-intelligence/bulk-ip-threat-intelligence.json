@@ -1,9 +1,9 @@
 {
   "openapi": "3.1.1",
   "info": {
-    "title": "Bulk IP Threat Intelligence API Reference",
+    "title": "Bulk IP Threat Intelligence API",
     "version": "1.0.0",
-    "description": "Retrieve threat intelligence and security profiles for up to 50,000 IP addresses in a single request. Each entry in the response array includes a composite 0-100 threat score plus per-signal flags for VPN, proxy, residential proxy, Tor exit node, bot, spam, known-attacker, and corporate-gateway activity, along with confidence scores and provider names where available. Use the `fields` and `excludes` query parameters to control which security signals are returned, reducing payload size for bulk workflows. A bad or bogon IP in the batch returns a per-item error object instead of failing the entire request, so you can process mixed-validity inputs in one call.",
+    "description": "Check a list of up to 50,000 IPv4 and IPv6 addresses in one POST request and get a threat score and the VPN, Tor, bot, known-attacker, spam, cloud-provider and corporate-gateway signals for each. The same endpoint, `/ip/security`, takes a single address with a GET (see the IP Threat Intelligence API). The response array has one entry for every address sent, in the same order. An entry that fails, such as an invalid or bogon address, is returned as an object with only a `message` and the rest of the list is still processed. Use `fields` and `excludes` to control which signals are returned.",
     "contact": {
       "name": "APIFreaks Support",
       "url": "https://apifreaks.com/contact",
@@ -20,8 +20,8 @@
     "/ip/security": {
       "post": {
         "tags": ["IP Geolocation APIs"],
-        "summary": "Retrieve threat intelligence data for multiple IP addresses in a single request",
-        "description": "Get security profiles including threat score, VPN, proxy, Tor, bot, and spam detection for up to 50,000 IPs per request. Each item in the response array corresponds to one requested IP; invalid or bogon IPs return a per-item error object.",
+        "summary": "Check a list of IP addresses for threat intelligence signals",
+        "description": "Returns a threat score and signals for each address in the list, in the order sent. Entries that fail return a message instead and cost no credits.",
         "operationId": "bulkIpSecurityLookup",
         "parameters": [
           {
@@ -74,88 +74,16 @@
         },
         "responses": {
           "200": {
-            "description": "Successful threat intelligence response. The response array always contains one item for each input IP, preserving order; an IP that fails validation (invalid, bogon, reserved, or not found) yields an error item instead of a security result.",
+            "description": "One entry for each address sent, in the same order. An address that could not be checked returns an object with only a `message`. No credits are charged for those entries.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/BulkIpSecurityResponse"
                 },
                 "examples": {
-                  "typicalSuccess": {
-                    "summary": "Typical successful response",
-                    "value": [
-                      {
-                        "ip": "8.8.8.8",
-                        "security": {
-                          "threat_score": 5,
-                          "is_tor": false,
-                          "is_proxy": false,
-                          "proxy_provider_names": [],
-                          "proxy_confidence_score": 0,
-                          "proxy_last_seen": "",
-                          "is_residential_proxy": false,
-                          "is_vpn": false,
-                          "vpn_provider_names": [],
-                          "vpn_confidence_score": 0,
-                          "vpn_last_seen": "",
-                          "is_relay": false,
-                          "relay_provider_name": "",
-                          "is_anonymous": false,
-                          "is_known_attacker": false,
-                          "is_bot": false,
-                          "bot_confidence_score": 0,
-                          "bot_operator_name": "",
-                          "bot_type": "",
-                          "is_known_good_bot": false,
-                          "bot_last_seen": "",
-                          "is_spam": false,
-                          "is_cloud_provider": true,
-                          "cloud_provider_name": "Google LLC",
-                          "is_corporate_gateway": false,
-                          "corporate_gateway_type": "",
-                          "corporate_gateway_provider_name": ""
-                        }
-                      },
-                      {
-                        "ip": "1.1.1.1",
-                        "security": {
-                          "threat_score": 5,
-                          "is_tor": false,
-                          "is_proxy": false,
-                          "proxy_provider_names": [],
-                          "proxy_confidence_score": 0,
-                          "proxy_last_seen": "",
-                          "is_residential_proxy": false,
-                          "is_vpn": false,
-                          "vpn_provider_names": [],
-                          "vpn_confidence_score": 0,
-                          "vpn_last_seen": "",
-                          "is_relay": false,
-                          "relay_provider_name": "",
-                          "is_anonymous": false,
-                          "is_known_attacker": false,
-                          "is_bot": false,
-                          "bot_confidence_score": 0,
-                          "bot_operator_name": "",
-                          "bot_type": "",
-                          "is_known_good_bot": false,
-                          "bot_last_seen": "",
-                          "is_spam": false,
-                          "is_cloud_provider": true,
-                          "cloud_provider_name": "Cloudflare, Inc.",
-                          "is_corporate_gateway": false,
-                          "corporate_gateway_type": "",
-                          "corporate_gateway_provider_name": ""
-                        }
-                      }
-                    ]
-                  },
                   "partialFailure": {
-                    "summary": "Response with an invalid IP mixed in - that item returns an error object instead of security data",
+                    "summary": "A list with a bogon address and an invalid entry, each returned as a message",
                     "value": [
-                      {
-                        "message": "Provided IP address 'not-an-ip' is not valid"
-                      },
                       {
                         "ip": "8.8.8.8",
                         "security": {
@@ -165,6 +93,9 @@
                           "proxy_provider_names": [],
                           "proxy_confidence_score": 0,
                           "proxy_last_seen": "",
+                          "proxy_days_seen_30d": 0,
+                          "proxy_days_seen_7d": 0,
+                          "proxy_provider_count_30d": 0,
                           "is_residential_proxy": false,
                           "is_vpn": false,
                           "vpn_provider_names": [],
@@ -187,6 +118,12 @@
                           "corporate_gateway_type": "",
                           "corporate_gateway_provider_name": ""
                         }
+                      },
+                      {
+                        "message": "'10.0.0.1' is a bogon IP address."
+                      },
+                      {
+                        "message": "Provided IP address 'nope' is not valid."
                       }
                     ]
                   },
@@ -195,6 +132,81 @@
                     "value": [
                       {
                         "message": "'127.0.0.1' is a bogon IP address."
+                      }
+                    ]
+                  },
+                  "twoAddresses": {
+                    "summary": "Two addresses checked",
+                    "value": [
+                      {
+                        "ip": "8.8.8.8",
+                        "security": {
+                          "threat_score": 5,
+                          "is_tor": false,
+                          "is_proxy": false,
+                          "proxy_provider_names": [],
+                          "proxy_confidence_score": 0,
+                          "proxy_last_seen": "",
+                          "proxy_days_seen_30d": 0,
+                          "proxy_days_seen_7d": 0,
+                          "proxy_provider_count_30d": 0,
+                          "is_residential_proxy": false,
+                          "is_vpn": false,
+                          "vpn_provider_names": [],
+                          "vpn_confidence_score": 0,
+                          "vpn_last_seen": "",
+                          "is_relay": false,
+                          "relay_provider_name": "",
+                          "is_anonymous": false,
+                          "is_known_attacker": false,
+                          "is_bot": false,
+                          "bot_confidence_score": 0,
+                          "bot_operator_name": "",
+                          "bot_type": "",
+                          "is_known_good_bot": false,
+                          "bot_last_seen": "",
+                          "is_spam": false,
+                          "is_cloud_provider": true,
+                          "cloud_provider_name": "Google LLC",
+                          "is_corporate_gateway": false,
+                          "corporate_gateway_type": "",
+                          "corporate_gateway_provider_name": ""
+                        }
+                      },
+                      {
+                        "ip": "185.220.101.1",
+                        "security": {
+                          "threat_score": 95,
+                          "is_tor": true,
+                          "is_proxy": false,
+                          "proxy_provider_names": [],
+                          "proxy_confidence_score": 0,
+                          "proxy_last_seen": "",
+                          "proxy_days_seen_30d": 0,
+                          "proxy_days_seen_7d": 0,
+                          "proxy_provider_count_30d": 0,
+                          "is_residential_proxy": false,
+                          "is_vpn": false,
+                          "vpn_provider_names": [],
+                          "vpn_confidence_score": 0,
+                          "vpn_last_seen": "",
+                          "is_relay": false,
+                          "relay_provider_name": "",
+                          "is_anonymous": true,
+                          "is_known_attacker": true,
+                          "is_bot": true,
+                          "bot_confidence_score": 95,
+                          "bot_operator_name": "",
+                          "bot_type": "scanner",
+                          "is_known_good_bot": false,
+                          "bot_last_seen": "2026-12-13",
+                          "is_spam": true,
+                          "is_cloud_provider": false,
+                          "cloud_provider_name": "",
+                          "is_corporate_gateway": false,
+                          "corporate_gateway_type": "",
+                          "corporate_gateway_provider_name": ""
+                        }
                       }
                     ]
                   }
@@ -208,7 +220,7 @@
             }
           },
           "400": {
-            "description": "Bad Request - Missing, empty, or malformed request body",
+            "description": "Bad Request. Returned when the body is missing, is not valid JSON, has no `ips` list, or holds a nested array or object. Also returned when the API key is missing. No credits are charged.",
             "content": {
               "application/json": {
                 "schema": {
@@ -224,6 +236,15 @@
                       "status": 400,
                       "timestamp": "2026-07-22T14:03:26.577Z"
                     }
+                  },
+                  "missingApiKey": {
+                    "summary": "API key missing",
+                    "value": {
+                      "error": "Invalid Param Exception",
+                      "message": "Please provide apiKey",
+                      "path": "/v1.0/ip/security",
+                      "status": 400
+                    }
                   }
                 }
               }
@@ -233,6 +254,18 @@
                 "$ref": "#/components/headers/X-AF-Credits-Cost"
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "413": {
+            "$ref": "#/components/responses/PayloadTooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMediaType"
           }
         }
       }
@@ -359,7 +392,7 @@
         "properties": {
           "threat_score": {
             "type": "number",
-            "description": "Overall threat score for the IP address. Ranges from 0 to 100. 100 indicates the highest risk."
+            "description": "Threat score for the address. A higher score means more risk. Scores seen in live results include 0, 5, 15, 45, 50, 80 and 95."
           },
           "is_tor": {
             "type": "boolean",
@@ -378,11 +411,23 @@
           },
           "proxy_confidence_score": {
             "type": "number",
-            "description": "Confidence score (0-100) for proxy detection, when flag is true. Defaults to 0."
+            "description": "Confidence score for proxy detection. 0 when `is_proxy` is false."
           },
           "proxy_last_seen": {
             "type": "string",
             "description": "Last seen date (YYYY-MM-DD) for proxy activity, when available."
+          },
+          "proxy_days_seen_30d": {
+            "type": "integer",
+            "description": "Day count for proxy activity over the last 30 days. Returned as 0 in every response checked."
+          },
+          "proxy_days_seen_7d": {
+            "type": "integer",
+            "description": "Day count for proxy activity over the last 7 days. Returned as 0 in every response checked."
+          },
+          "proxy_provider_count_30d": {
+            "type": "integer",
+            "description": "Count of proxy providers over the last 30 days. Returned as 0 in every response checked."
           },
           "is_residential_proxy": {
             "type": "boolean",
@@ -401,7 +446,7 @@
           },
           "vpn_confidence_score": {
             "type": "number",
-            "description": "Confidence score (0-100) for VPN detection, when flag is true. Defaults to 0."
+            "description": "Confidence score for VPN detection. 0 when `is_vpn` is false."
           },
           "vpn_last_seen": {
             "type": "string",
@@ -417,7 +462,7 @@
           },
           "is_anonymous": {
             "type": "boolean",
-            "description": "Indicates whether the IP is anonymous. True if VPN, proxy, Tor, or relay is detected."
+            "description": "true if the address shows an anonymity signal, such as a VPN or a Tor exit node."
           },
           "is_known_attacker": {
             "type": "boolean",
@@ -429,7 +474,7 @@
           },
           "bot_confidence_score": {
             "type": "number",
-            "description": "Confidence score (0-100) that the IP is used for bot activity. Set only when is_bot is true; otherwise 0."
+            "description": "Confidence score for bot detection. 0 unless `is_bot` is true."
           },
           "bot_operator_name": {
             "type": "string",
@@ -479,6 +524,94 @@
         "description": "Specifies the number of credits consumed by the current request.",
         "schema": {
           "type": "integer"
+        }
+      }
+    },
+    "responses": {
+      "Unauthorized": {
+        "description": "Unauthorized. Returned when the `apiKey` is missing or invalid. No credits are charged.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "examples": {
+              "invalidApiKey": {
+                "summary": "Invalid API key",
+                "value": {
+                  "error": "API Access Exception",
+                  "message": "Provided API key is invalid. [For Technical Support: support@apifreaks.com]",
+                  "path": "/v1.0/ip/security",
+                  "status": 401
+                }
+              }
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "Not Found. Returned for any HTTP method other than GET and POST. No credits are charged.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "examples": {
+              "methodNotSupported": {
+                "summary": "Unsupported method",
+                "value": {
+                  "error": "Resource Not Found",
+                  "message": "The requested resource could not be found. Please verify the URL and try again.",
+                  "path": "/v1.0/ip/security",
+                  "status": 404
+                }
+              }
+            }
+          }
+        }
+      },
+      "PayloadTooLarge": {
+        "description": "Payload Too Large. Returned when the request body holds more than 50,000 entries. No credits are charged.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "examples": {
+              "tooManyEntries": {
+                "summary": "More than 50,000 entries",
+                "value": {
+                  "error": "Payload too large Exception",
+                  "message": "Maximum request body size limit exceeded",
+                  "path": "/v1.0/ip/security",
+                  "status": 413
+                }
+              }
+            }
+          }
+        }
+      },
+      "UnsupportedMediaType": {
+        "description": "Unsupported Media Type. Returned when the `Content-Type` header of the POST is `text/plain` or missing. Other non-JSON types, such as a form body, return 400. No credits are charged.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "examples": {
+              "wrongContentType": {
+                "summary": "Wrong Content-Type",
+                "value": {
+                  "message": "Content-Type 'text/plain' is not supported"
+                }
+              }
+            }
+          }
+        },
+        "headers": {
+          "X-AF-Credits-Cost": {
+            "$ref": "#/components/headers/X-AF-Credits-Cost"
+          }
         }
       }
     }

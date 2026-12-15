@@ -1,9 +1,9 @@
 {
   "openapi": "3.1.1",
   "info": {
-    "title": "IP Threat Intelligence API - VPN, Proxy & Tor Detection with Threat Scoring",
+    "title": "IP Threat Intelligence API",
     "version": "1.0.0",
-    "description": "Retrieve real-time threat intelligence and security signals for a single IPv4 or IPv6 address. Returns an aggregate `threat_score` (0-100) plus detection flags and provider names for VPNs, proxies (including residential proxies), Tor exit nodes, relays, known attackers, bots (with bot type and whether it is a declared, known-good bot), spam sources, cloud-provider ranges, and corporate security gateways. Use `fields`/`excludes` with dot notation (e.g. `security.threat_score`) to trim the response to only the modules you need. If `ip` is omitted, the API returns threat data for the public IP of the requesting client. Bogon and reserved IP addresses return a `423` error, and malformed IP input returns a `400` error, instead of partial data.",
+    "description": "Check an IPv4 or IPv6 address for VPN, Tor, bot, known-attacker, spam, cloud-provider and corporate-gateway signals and get a threat score. The same endpoint, `/ip/security`, takes a list of up to 50,000 addresses with a POST (see the Bulk IP Threat Intelligence API). Use `fields` and `excludes` with dot notation (for example `security.threat_score`) to trim the response. If `ip` is omitted, the API checks the public IP of the requesting client. A bogon or private address returns a `423` error and a malformed one returns `400`, with no credits charged for either.",
     "contact": {
       "name": "APIFreaks Support",
       "url": "https://apifreaks.com/contact",
@@ -20,8 +20,8 @@
     "/ip/security": {
       "get": {
         "tags": ["IP Geolocation APIs"],
-        "summary": "Retrieve real-time threat intelligence and security signals for an IPv4 or IPv6 address",
-        "description": "Get a threat score along with VPN, proxy, Tor, relay, bot, spam, known-attacker, and cloud-provider detection flags for an IP address.",
+        "summary": "Check an IP address for threat intelligence signals",
+        "description": "Returns a threat score and the VPN, Tor, bot, known-attacker, spam, cloud-provider and corporate-gateway signals for one IPv4 or IPv6 address. Each successful request costs the same number of credits, and requests that return an error cost none.",
         "operationId": "ipSecurityLookup",
         "parameters": [
           {
@@ -83,6 +83,9 @@
                         "proxy_provider_names": [],
                         "proxy_confidence_score": 0,
                         "proxy_last_seen": "",
+                        "proxy_days_seen_30d": 0,
+                        "proxy_days_seen_7d": 0,
+                        "proxy_provider_count_30d": 0,
                         "is_residential_proxy": false,
                         "is_vpn": false,
                         "vpn_provider_names": [],
@@ -106,28 +109,43 @@
                         "corporate_gateway_provider_name": ""
                       }
                     }
-                  }
-                }
-              }
-            },
-            "headers": {
-              "X-AF-Credits-Cost": {
-                "$ref": "#/components/headers/X-AF-Credits-Cost"
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request — Invalid or missing IP address",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                },
-                "examples": {
-                  "invalidIp": {
-                    "summary": "Malformed IP address",
+                  },
+                  "torExit": {
+                    "summary": "A Tor exit node with attacker, bot and spam signals",
                     "value": {
-                      "message": "Provided IP address 'invalid' is not valid"
+                      "ip": "185.220.101.1",
+                      "security": {
+                        "threat_score": 95,
+                        "is_tor": true,
+                        "is_proxy": false,
+                        "proxy_provider_names": [],
+                        "proxy_confidence_score": 0,
+                        "proxy_last_seen": "",
+                        "proxy_days_seen_30d": 0,
+                        "proxy_days_seen_7d": 0,
+                        "proxy_provider_count_30d": 0,
+                        "is_residential_proxy": false,
+                        "is_vpn": false,
+                        "vpn_provider_names": [],
+                        "vpn_confidence_score": 0,
+                        "vpn_last_seen": "",
+                        "is_relay": false,
+                        "relay_provider_name": "",
+                        "is_anonymous": true,
+                        "is_known_attacker": true,
+                        "is_bot": true,
+                        "bot_confidence_score": 95,
+                        "bot_operator_name": "",
+                        "bot_type": "scanner",
+                        "is_known_good_bot": false,
+                        "bot_last_seen": "2026-12-13",
+                        "is_spam": true,
+                        "is_cloud_provider": false,
+                        "cloud_provider_name": "",
+                        "is_corporate_gateway": false,
+                        "corporate_gateway_type": "",
+                        "corporate_gateway_provider_name": ""
+                      }
                     }
                   }
                 }
@@ -139,8 +157,52 @@
               }
             }
           },
+          "400": {
+            "description": "Bad Request. Returned when `ip` is not a valid IP address (a hostname is not accepted) or when the API key is missing. No credits are charged.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "invalidIp": {
+                    "summary": "Malformed IP address",
+                    "value": {
+                      "message": "Provided IP address 'invalid' is not valid"
+                    }
+                  },
+                  "missingApiKey": {
+                    "summary": "API key missing",
+                    "value": {
+                      "error": "Invalid Param Exception",
+                      "message": "Please provide apiKey",
+                      "path": "/v1.0/ip/security",
+                      "status": 400
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-AF-Credits-Cost": {
+                "$ref": "#/components/headers/X-AF-Credits-Cost"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "406": {
+            "$ref": "#/components/responses/NotAcceptable"
+          },
+          "414": {
+            "$ref": "#/components/responses/UriTooLong"
+          },
           "423": {
-            "description": "Locked — Bogon or reserved IP address",
+            "description": "Locked. Returned when the address is a bogon, private or reserved address. No credits are charged.",
             "content": {
               "application/json": {
                 "schema": {
@@ -247,7 +309,7 @@
         "properties": {
           "threat_score": {
             "type": "number",
-            "description": "Aggregate risk score from 0 to 100."
+            "description": "Threat score for the address. A higher score means more risk. Scores seen in live results include 0, 5, 15, 45, 50, 80 and 95."
           },
           "is_tor": {
             "type": "boolean",
@@ -266,11 +328,23 @@
           },
           "proxy_confidence_score": {
             "type": "number",
-            "description": "Proxy detection confidence from 0 to 100."
+            "description": "Confidence score for proxy detection. 0 when `is_proxy` is false."
           },
           "proxy_last_seen": {
             "type": "string",
             "description": "Last observed proxy activity date in YYYY-MM-DD."
+          },
+          "proxy_days_seen_30d": {
+            "type": "integer",
+            "description": "Day count for proxy activity over the last 30 days. Returned as 0 in every response checked."
+          },
+          "proxy_days_seen_7d": {
+            "type": "integer",
+            "description": "Day count for proxy activity over the last 7 days. Returned as 0 in every response checked."
+          },
+          "proxy_provider_count_30d": {
+            "type": "integer",
+            "description": "Count of proxy providers over the last 30 days. Returned as 0 in every response checked."
           },
           "is_residential_proxy": {
             "type": "boolean",
@@ -289,7 +363,7 @@
           },
           "vpn_confidence_score": {
             "type": "number",
-            "description": "VPN detection confidence from 0 to 100."
+            "description": "Confidence score for VPN detection. 0 when `is_vpn` is false."
           },
           "vpn_last_seen": {
             "type": "string",
@@ -305,7 +379,7 @@
           },
           "is_anonymous": {
             "type": "boolean",
-            "description": "true if any anonymity signal is present."
+            "description": "true if the address shows an anonymity signal, such as a VPN or a Tor exit node."
           },
           "is_known_attacker": {
             "type": "boolean",
@@ -317,7 +391,7 @@
           },
           "bot_confidence_score": {
             "type": "number",
-            "description": "Bot detection confidence from 0 to 100. 0 unless is_bot is true."
+            "description": "Confidence score for bot detection. 0 unless `is_bot` is true."
           },
           "bot_operator_name": {
             "type": "string",
@@ -368,6 +442,74 @@
         "schema": {
           "type": "integer"
         }
+      }
+    },
+    "responses": {
+      "Unauthorized": {
+        "description": "Unauthorized. Returned when the `apiKey` is missing or invalid. No credits are charged.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "examples": {
+              "invalidApiKey": {
+                "summary": "Invalid API key",
+                "value": {
+                  "error": "API Access Exception",
+                  "message": "Provided API key is invalid. [For Technical Support: support@apifreaks.com]",
+                  "path": "/v1.0/ip/security",
+                  "status": 401
+                }
+              }
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "Not Found. Returned for any HTTP method other than GET and POST. No credits are charged.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "examples": {
+              "methodNotSupported": {
+                "summary": "Unsupported method",
+                "value": {
+                  "error": "Resource Not Found",
+                  "message": "The requested resource could not be found. Please verify the URL and try again.",
+                  "path": "/v1.0/ip/security",
+                  "status": 404
+                }
+              }
+            }
+          }
+        }
+      },
+      "NotAcceptable": {
+        "description": "Not Acceptable. Returned when `format` is neither `json` nor `xml`. No credits are charged.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "examples": {
+              "badFormat": {
+                "summary": "Unsupported format",
+                "value": {
+                  "error": "Unsupported Media Type",
+                  "message": "The media type specified in the request is not supported. For more details, please refer to the API documentation.",
+                  "path": "/v1.0/ip/security",
+                  "status": 406
+                }
+              }
+            }
+          }
+        }
+      },
+      "UriTooLong": {
+        "description": "URI Too Long. Returned for a very long `ip` value (10,000 characters was refused). The body is empty and no credits are charged."
       }
     }
   },

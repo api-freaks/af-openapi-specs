@@ -3,6 +3,22 @@
 All notable changes to the `@apifreaks/openapi-specs` package are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.4.36] - 2026-12-15
+
+### Changed: IP Threat Intelligence API and Bulk IP Threat Intelligence API
+
+Checked against the live `https://api.apifreaks.com/v1.0/ip/security` endpoint (GET for one address, POST for a list).
+
+- **Titles and descriptions**: `info.title` is now "IP Threat Intelligence API" and "Bulk IP Threat Intelligence API", in place of the marketing titles. The descriptions no longer say "real-time" or "0-100", and each names the other method on the same endpoint.
+- **Security object**: three fields the live API returns are added, `proxy_days_seen_30d`, `proxy_days_seen_7d` and `proxy_provider_count_30d`, described only as the day and provider counts they are (every response checked returned 0). The `threat_score` description no longer states a 0 to 100 range and the confidence descriptions no longer state one either, because live results only show the values seen.
+- **Errors documented**: GET gains 401, 404, 406 and 414 and the missing-key 400. POST gains 401, 404, 413 and 415, the missing-key 400 and the nested-list 400. No credits are charged for any of them, and a failed entry inside a list costs none.
+- **Examples**: live responses replace the stale samples (a clean Google address, a Tor exit node with attacker, bot and spam signals, a list with a bogon and an invalid entry).
+- `src/manifest.ts` is regenerated.
+
+### Changed: IP Geolocation API and Bulk IP Geolocation API
+
+- **Errors documented**: 401, 404, 405, 415, 423, 429, 499 and 5xx responses, with the 400 and 413 descriptions aligned to the live API (committed after 0.4.35 and recorded here).
+
 ## [0.4.35] - 2026-12-14
 
 ### Changed: Bulk IP Geolocation Lookup API
