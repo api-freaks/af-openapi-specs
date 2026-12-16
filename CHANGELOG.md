@@ -3,6 +3,16 @@
 All notable changes to the `@apifreaks/openapi-specs` package are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.4.37] - 2026-12-16
+
+### Changed: Website Screenshot API
+
+- **Title and summary**: `info.title` is now "Screenshot API" and the operation summary is "Capture a web page", in place of the marketing wording. The description names the formats, what the response holds and the credit costs, without promotional claims.
+- **Zero retention mode**: `destroy_screenshot` is described as zero retention mode. Without it the file is kept for 90 days, with it the file is deleted soon after it is made.
+- **Errors documented**: 403, 409, 422, 500 and 504 are added, and the 400, 403, 408 and 495 descriptions list the error codes the API returns, next to the existing 310, 407, 444 and 503. The 200 description now covers the JSON response and the file itself. The success response schema gains `stealth`, `classic_proxy`, `country`, `pdf_options`, `imagesUrl` and `markdown_file`, which the live API returns, the `ttl` description says it is cache time and not retention, and the examples are live responses (default, full page, extraction, scrolling video). Every documented error has an example body with its `error` code and message, taken from live responses where the code could be reproduced. Account and plan errors (401, 402, 404 and 429) are left out on purpose.
+- **Parameter descriptions**: all 96 descriptions are rewritten for agent readers, with exact values, defaults, units, dependencies between parameters, credit add-ons and the error each bad input returns. The `ttl` response field is described as the cache time, not the retention time, and `latitude` and `longitude` are numbers.
+- The 96 parameters, their names, types and defaults are unchanged. `src/manifest.ts` is regenerated.
+
 ## [0.4.36] - 2026-12-15
 
 ### Changed: IP Threat Intelligence API and Bulk IP Threat Intelligence API
