@@ -3,6 +3,12 @@
 All notable changes to the `@apifreaks/openapi-specs` package are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Changed: Website Screenshot API
+
+- **ttl wording**: the `ttl` parameter and response field are described as cache time only, 30 days by default and at most. File retention stays 90 days, with zero retention mode deleting the file soon after it is made.
+
 ## [0.4.37] - 2026-12-16
 
 ### Changed: Website Screenshot API
