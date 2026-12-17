@@ -7,7 +7,7 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added: OCR API
 
-- **New spec** `specs/document/ocr.json`: `POST /ocr/predict` with the `model`, `url`, `page_range`, `zone` and `new_line` parameters, a multipart `file` field, the `OCRText` response, and 400, 401, 404 and 500 errors. Error bodies are written from the OCR documentation and still need a live capture. `src/manifest.ts` is regenerated.
+- **New spec** `specs/document/ocr.json`: `POST /ocr/predict` with the `model`, `url`, `page_range`, `zone` and `new_line` parameters, a multipart `file` field, the `OCRText` response with nine examples (image, link, handwriting, table, PDF pages, zones, one string per line, CAPTCHA, ZIP), separate schemas for text and lines, and the 400, 401, 404 and 500 errors. The 400, 401 and 404 bodies are live responses: a missing key and a bad or missing model both return 400, and only an invalid key returns 401. The 500 has no example yet. `src/manifest.ts` is regenerated.
 
 ### Changed: Website Screenshot API
 
