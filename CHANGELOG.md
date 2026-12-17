@@ -5,6 +5,10 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added: OCR API
+
+- **New spec** `specs/document/ocr.json`: `POST /ocr/predict` with the `model`, `url`, `page_range`, `zone` and `new_line` parameters, a multipart `file` field, the `OCRText` response, and 400, 401, 404 and 500 errors. Error bodies are written from the OCR documentation and still need a live capture. `src/manifest.ts` is regenerated.
+
 ### Changed: Website Screenshot API
 
 - **ttl wording**: the `ttl` parameter and response field are described as cache time only, 30 days by default and at most. File retention stays 90 days, with zero retention mode deleting the file soon after it is made.
