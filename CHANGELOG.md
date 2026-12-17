@@ -5,9 +5,9 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-### Fixed: Website Screenshot API
+### Changed: Website Screenshot API
 
-- **File retention**: the hosted file is kept for 30 days, not 90. The `destroy_screenshot` and `ttl` parameter descriptions and the `ttl` response field now say so. Zero retention mode still deletes the file soon after it is made, with no fixed time stated.
+- **ttl wording**: the `ttl` parameter and response field are described as cache time only, 30 days by default and at most. File retention stays 90 days, with zero retention mode deleting the file soon after it is made.
 
 ## [0.4.37] - 2026-12-16
 
