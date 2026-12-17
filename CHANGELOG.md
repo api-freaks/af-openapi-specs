@@ -3,6 +3,12 @@
 All notable changes to the `@apifreaks/openapi-specs` package are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Fixed: Website Screenshot API
+
+- **File retention**: the hosted file is kept for 30 days, not 90. The `destroy_screenshot` and `ttl` parameter descriptions and the `ttl` response field now say so. Zero retention mode still deletes the file soon after it is made, with no fixed time stated.
+
 ## [0.4.37] - 2026-12-16
 
 ### Changed: Website Screenshot API
