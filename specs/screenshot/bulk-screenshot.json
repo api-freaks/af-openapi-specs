@@ -82,7 +82,7 @@
         },
         "responses": {
           "200": {
-            "description": "Successful response. Each item in `results` corresponds to one requested URL, in the same order; a URL that fails validation or capture returns an error object in its `url` field instead of screenshot data, while `status` stays \"fulfilled\" and `error_message` stays null.",
+            "description": "Successful response. Each item in `results` corresponds to one requested URL, in the same order; a URL that fails validation or capture returns an error object in its `url` field instead of screenshot data, while `status` stays \"fulfilled\" and `error_message` stays null. A failed URL is not charged. Some malformed values, such as a URL that is not a URL at all or an unsupported `file_type`, come back as `internal_server_error` for that URL instead of a more specific code. Recording one scrolling capture at several sizes is not supported in bulk and returns `invalid_parameters`. A URL can also fail with a gateway error object that has `title`, `detail`, `error_code`, `error_name` and `retry_after` instead of `error` and `message`, as in the last item of the error example.",
             "content": {
               "application/json": {
                 "schema": {
@@ -131,9 +131,9 @@
                     "value": {
                       "status": "success",
                       "meta_data": {
-                        "total_urls": 22,
+                        "total_urls": 32,
                         "successful_urls": 0,
-                        "failed_urls": 22
+                        "failed_urls": 32
                       },
                       "results": [
                         {
@@ -141,7 +141,7 @@
                             "timestamp": "2026-07-27T10:19:12.100Z",
                             "status": 310,
                             "error": "too_many_redirects",
-                            "message": "The target URL redirected too many times (redirect loop), so a final page could not be reached.",
+                            "message": "Too many redirects occurred while trying to access the URL.",
                             "path": "/v3/screenshot"
                           },
                           "status": "fulfilled",
@@ -152,7 +152,7 @@
                             "timestamp": "2026-07-27T10:19:12.200Z",
                             "status": 400,
                             "error": "url_required",
-                            "message": "The url parameter is required but was not provided.",
+                            "message": "URL is required.",
                             "path": "/v3/screenshot"
                           },
                           "status": "fulfilled",
@@ -240,7 +240,7 @@
                             "timestamp": "2026-07-27T10:19:13.000Z",
                             "status": 400,
                             "error": "invalid_input_syntax",
-                            "message": "A parameter that expects an integer received an invalid value.",
+                            "message": "The provided input is not valid for the expected format.",
                             "path": "/v3/screenshot"
                           },
                           "status": "fulfilled",
@@ -251,7 +251,7 @@
                             "timestamp": "2026-07-27T10:19:13.100Z",
                             "status": 400,
                             "error": "ERR_SSL_PROTOCOL_ERROR",
-                            "message": "A secure connection could not be established because of an SSL certificate problem on the target site.",
+                            "message": "This site can’t provide a secure connection due to an SSL certificate issue.",
                             "path": "/v3/screenshot"
                           },
                           "status": "fulfilled",
@@ -273,7 +273,7 @@
                             "timestamp": "2026-07-27T10:19:13.300Z",
                             "status": 400,
                             "error": "feature_not_supported",
-                            "message": "HTML, Markdown or text extraction is not supported.",
+                            "message": "HTML or Text extraction is not supported for this file type",
                             "path": "/v3/screenshot"
                           },
                           "status": "fulfilled",
@@ -284,7 +284,7 @@
                             "timestamp": "2026-07-27T10:19:13.400Z",
                             "status": 400,
                             "error": "invalid_scrolling_file_type",
-                            "message": "PNG, JPG and WEBP are not supported for scrolling capture. Use a video format such as MP4, WEBM or GIF.",
+                            "message": "Invalid file type for scrolling screenshot or video.",
                             "path": "/v3/screenshot"
                           },
                           "status": "fulfilled",
@@ -377,6 +377,121 @@
                           },
                           "status": "fulfilled",
                           "error_message": null
+                        },
+                        {
+                          "url": {
+                            "timestamp": "2026-07-27T10:19:32.300",
+                            "status": 400,
+                            "error": "invalid_url",
+                            "message": "Your URL is incorrect",
+                            "path": "/v3/screenshot"
+                          },
+                          "status": "fulfilled",
+                          "error_message": null
+                        },
+                        {
+                          "url": {
+                            "timestamp": "2026-07-27T10:19:32.400",
+                            "status": 400,
+                            "error": "INVALID_PROXY_FORMAT",
+                            "message": "The provided proxy string is not in a valid format. Please check the format (e.g., http://user:pass@host:port).",
+                            "path": "/v3/screenshot"
+                          },
+                          "status": "fulfilled",
+                          "error_message": null
+                        },
+                        {
+                          "url": {
+                            "timestamp": "2026-07-27T10:19:32.500",
+                            "status": 400,
+                            "error": "invalid_parameters",
+                            "message": "Multiple scrolling is not supported for bulk json.",
+                            "path": "/v3/screenshot"
+                          },
+                          "status": "fulfilled",
+                          "error_message": null
+                        },
+                        {
+                          "url": {
+                            "timestamp": "2026-07-27T10:19:32.600",
+                            "status": 400,
+                            "error": "invalid_parameters",
+                            "message": "Provide sizes for multiple scrolling screenshots",
+                            "path": "/v3/screenshot"
+                          },
+                          "status": "fulfilled",
+                          "error_message": null
+                        },
+                        {
+                          "url": {
+                            "timestamp": "2026-07-27T10:19:32.700",
+                            "status": 400,
+                            "error": "invalid_parameters",
+                            "message": "Remove sizes for single scrolling screenshots",
+                            "path": "/v3/screenshot"
+                          },
+                          "status": "fulfilled",
+                          "error_message": null
+                        },
+                        {
+                          "url": {
+                            "timestamp": "2026-07-27T10:19:32.800",
+                            "status": 408,
+                            "error": "timeout_error",
+                            "message": "The requested selector could not be found within the given time. Please check if the page structure and selector is correct.",
+                            "path": "/v3/screenshot"
+                          },
+                          "status": "fulfilled",
+                          "error_message": null
+                        },
+                        {
+                          "url": {
+                            "timestamp": "2026-07-27T10:19:32.900",
+                            "status": 500,
+                            "error": "internal_server_error",
+                            "message": "An internal server error occured while processing the request. Please try again or contact support if the issue persists.",
+                            "path": "/v3/screenshot"
+                          },
+                          "status": "fulfilled",
+                          "error_message": null
+                        },
+                        {
+                          "url": {
+                            "timestamp": "2026-07-27T10:19:33.000",
+                            "status": 408,
+                            "error": "timeout_error",
+                            "message": "The request took too long to complete. Please try again later.",
+                            "path": "/v3/screenshot"
+                          },
+                          "status": "fulfilled",
+                          "error_message": null
+                        },
+                        {
+                          "url": {
+                            "timestamp": "2026-07-27T10:19:33.100",
+                            "status": 403,
+                            "error": "ERR_CONNECTION_REFUSED",
+                            "message": "Access to this website is restricted due to country blocking. You might override it using a proxy.",
+                            "path": "/v3/screenshot"
+                          },
+                          "status": "fulfilled",
+                          "error_message": null
+                        },
+                        {
+                          "url": {
+                            "title": "Error 502: Bad gateway",
+                            "status": 502,
+                            "detail": "The origin web server returned an invalid or incomplete response to Cloudflare. This typically indicates the origin is overloaded or misconfigured.",
+                            "error_code": 502,
+                            "error_name": "origin_bad_gateway",
+                            "error_category": "origin",
+                            "timestamp": "2026-07-27T10:19:33.200Z",
+                            "retryable": true,
+                            "retry_after": 60,
+                            "what_you_should_do": "Wait and retry. Back off for at least 60 seconds."
+                          },
+                          "status": "fulfilled",
+                          "error_message": null
                         }
                       ]
                     }
@@ -429,7 +544,7 @@
             }
           },
           "400": {
-            "description": "Invalid request body",
+            "description": "Invalid request body or missing API key",
             "content": {
               "application/json": {
                 "examples": {
@@ -441,6 +556,16 @@
                       "path": "/v1.0/screenshot",
                       "status": 400,
                       "timestamp": "2026-07-27T10:18:42.036Z"
+                    }
+                  },
+                  "MissingApiKey": {
+                    "summary": "Missing API key",
+                    "value": {
+                      "error": "Invalid Param Exception",
+                      "message": "Please provide apiKey",
+                      "path": "/v1.0/screenshot",
+                      "status": 400,
+                      "timestamp": "2026-07-27T10:18:43.112Z"
                     }
                   }
                 },
@@ -559,6 +684,39 @@
                 "$ref": "#/components/headers/X-Concurrent-Threads-Active"
               }
             }
+          },
+          "503": {
+            "description": "Service unavailable. No credits are charged. Try again later or contact support.",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "503": {
+                    "summary": "Service unavailable",
+                    "value": {
+                      "error": "Service Unavailable",
+                      "message": "Service is unavailable. Please try after some time or contact support@apifreaks.com",
+                      "path": "/v1.0/screenshot",
+                      "status": 503,
+                      "timestamp": "2026-07-27T10:19:58.201Z"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "X-AF-Credits-Cost": {
+                "$ref": "#/components/headers/X-AF-Credits-Cost"
+              },
+              "X-Concurrent-Threads": {
+                "$ref": "#/components/headers/X-Concurrent-Threads"
+              },
+              "X-Concurrent-Threads-Active": {
+                "$ref": "#/components/headers/X-Concurrent-Threads-Active"
+              }
+            }
           }
         }
       }
@@ -634,7 +792,7 @@
           },
           "ttl": {
             "type": "string",
-            "description": "Time until the screenshot expires (ISO 8601 format)."
+            "description": "Cache deadline for this capture (ISO 8601 format). It is the time until which an identical request can reuse the capture, not the time the hosted file is deleted. Hosted files are kept for 90 days."
           },
           "file_type": {
             "type": "string",
@@ -882,16 +1040,12 @@
             "type": "boolean",
             "description": "Whether scrolling screenshot mode was enabled (`true`/`false`)."
           },
-          "multiple_scrolling": {
-            "type": "boolean",
-            "description": "Whether multiple scrolling captures were performed (`true`/`false`)."
-          },
           "sizes": {
-            "type": "array",
+            "type": ["array", "null"],
             "items": {
               "type": "string"
             },
-            "description": "The dimensions used for each capture in the array."
+            "description": "Always `null` in a bulk response. Capturing one scrolling page at several sizes is only available on the single Screenshot API."
           },
           "extract_markdown": {
             "type": "boolean",
@@ -1105,21 +1259,27 @@
             "description": "Captures at 2x resolution for sharper, high-DPI output. Increases file size.",
             "default": false
           },
-          "clip[x]": {
-            "type": "integer",
-            "description": "X coordinate (in pixels) for the top-left corner of the clip area. Default: null."
-          },
-          "clip[y]": {
-            "type": "integer",
-            "description": "Y coordinate (in pixels) for the top-left corner of the clip area. Default: null."
-          },
-          "clip[width]": {
-            "type": "integer",
-            "description": "Width of the clip area in pixels. Default: null."
-          },
-          "clip[height]": {
-            "type": "integer",
-            "description": "Height of the clip area in pixels. Default: null."
+          "clip": {
+            "type": "object",
+            "description": "Area of the page to capture, sent as one nested object with `x`, `y`, `width` and `height` in pixels. Flat fields such as `clip[x]` are ignored in a bulk request. Default: null.",
+            "properties": {
+              "x": {
+                "type": "integer",
+                "description": "X coordinate (in pixels) for the top-left corner of the clip area."
+              },
+              "y": {
+                "type": "integer",
+                "description": "Y coordinate (in pixels) for the top-left corner of the clip area."
+              },
+              "width": {
+                "type": "integer",
+                "description": "Width of the clip area in pixels."
+              },
+              "height": {
+                "type": "integer",
+                "description": "Height of the clip area in pixels."
+              }
+            }
           },
           "adjust_top": {
             "type": "integer",
@@ -1446,9 +1606,9 @@
           },
           "output": {
             "type": "string",
-            "enum": ["json", "image"],
+            "enum": ["json"],
             "default": "json",
-            "description": "Set the output format. `json` returns metadata with a hosted file URL. `image` streams the raw file bytes directly."
+            "description": "A bulk request always returns JSON with a hosted file URL for each URL. Any other value is ignored. To get the image back directly, use the single Screenshot API."
           },
           "format": {
             "type": "string",

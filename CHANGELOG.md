@@ -5,6 +5,13 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed: Bulk Screenshot API
+
+- **Errors listed**: every error seen in live tests is now in the spec. Request level: 400 for a missing API key, and 503 service unavailable. Per URL: `invalid_url`, `INVALID_PROXY_FORMAT`, three `invalid_parameters` messages (multiple scrolling is not supported in bulk, sizes required, sizes not allowed), 408 `timeout_error` for a selector that is not found, `internal_server_error`, a second 408 `timeout_error` message, 403 `ERR_CONNECTION_REFUSED` for localhost and blocked hosts, and the gateway error object that has no `error` or `message` field. The messages for `too_many_redirects`, `url_required`, `ERR_SSL_PROTOCOL_ERROR`, `invalid_input_syntax`, `invalid_scrolling_file_type` and `feature_not_supported` now match the live API.
+- **Live behaviour noted**: a failed URL is not charged, and a malformed URL string or an unsupported `file_type` returns `internal_server_error` for that URL.
+- **Request and response fields aligned**: `clip` is one nested object (`x`, `y`, `width`, `height`); the flat `clip[x]` style is ignored in bulk. `output` accepts only `json`. `multiple_scrolling` is removed from the result object and `sizes` is documented as always `null`. The result `ttl` is described as a cache deadline, not the deletion time; hosted files are kept 90 days.
+- **Live behaviour noted, added**: a batch that contains an address that never answers returns `503` after about 60 seconds with no results for any URL and no charge.
+
 ### Changed: Website Screenshot API
 
 - **ttl wording**: the `ttl` parameter and response field are described as cache time only, 30 days by default and at most. File retention stays 90 days, with zero retention mode deleting the file soon after it is made.
