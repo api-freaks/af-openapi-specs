@@ -1,0 +1,428 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "OCR API - Extract Text from Images, PDFs and ZIP Archives",
+    "version": "1.0.0",
+    "description": "Extract text from images, PDFs and ZIP archives of images as JSON. Tables come back as HTML. Pick ocr-v1 for documents and photos, or mini-ocr-v1 for text CAPTCHAs.",
+    "contact": {
+      "name": "APIFreaks Support",
+      "url": "https://apifreaks.com/contact",
+      "email": "support@apifreaks.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://api.apifreaks.com/v1.0",
+      "description": "OCR API Server"
+    }
+  ],
+  "security": [
+    {
+      "ApiKeyAuthHeader": []
+    },
+    {
+      "ApiKeyAuthQuery": []
+    }
+  ],
+  "paths": {
+    "/ocr/predict": {
+      "post": {
+        "tags": [
+          "OCR APIs"
+        ],
+        "summary": "Extract text from a file",
+        "description": "Send an image, a PDF or a ZIP of images in the multipart field `file`, or a link in `url`. The response holds one entry in OCRText for each image, page, file or zone sent, in the order sent.",
+        "parameters": [
+          {
+            "name": "model",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ocr-v1",
+                "mini-ocr-v1"
+              ]
+            },
+            "description": "`ocr-v1` is the general model for documents and photos. `mini-ocr-v1` reads text CAPTCHAs and does not take PDFs, `page_range` or `zone`."
+          },
+          {
+            "name": "url",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "URL of the image or PDF to read. Required when no `file` is sent."
+          },
+          {
+            "name": "page_range",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "allpages"
+            },
+            "description": "The pages of a PDF to read, as single pages, ranges or both separated by commas, such as `1,3,5-10`, or `allpages`. Only for PDFs sent to `ocr-v1`."
+          },
+          {
+            "name": "zone",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The areas of a single image to read, in pixels, as `top:left:height:width` from the top-left corner. Separate several zones with commas. Only for single images sent to `ocr-v1`."
+          },
+          {
+            "name": "new_line",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "enum": [
+                0,
+                1
+              ],
+              "default": 0
+            },
+            "description": "Set to 1 to split the text of each file into one string per line."
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "description": "Multipart form-data body carrying the file. Send a link in the url query parameter instead to read a file from the web.",
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/OcrFileUploadRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Request is processed successfully. OCRText holds one entry for each image, page, file or zone sent, in the order sent. Each entry is a string, or a list of lines when new_line=1.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OcrResponse"
+                },
+                "examples": {
+                  "image": {
+                    "summary": "One image, ocr-v1",
+                    "value": {
+                      "OCRText": [
+                        "SANTA MONICA PIER\nNORTH ENTRANCE"
+                      ]
+                    }
+                  },
+                  "imageUrl": {
+                    "summary": "An image sent as a link in url",
+                    "value": {
+                      "OCRText": [
+                        "I'm not a robot\nReCAPTCHA"
+                      ]
+                    }
+                  },
+                  "handwriting": {
+                    "summary": "Handwriting",
+                    "value": {
+                      "OCRText": [
+                        "He said these concerned Mr. Weaver's\nalleged association with organisations black-\nlisted by the Government. Immediately\nMr. Kennedy asked a letter to Senator\nRobertson saying the Federal Bureau of In-\nvestigation had reported on Mr. Weaver."
+                      ]
+                    }
+                  },
+                  "table": {
+                    "summary": "A table comes back as HTML",
+                    "value": {
+                      "OCRText": [
+                        "INVOICE\n#1024\n\nBILLED TO: Really Great Company\nPAY TO: Avery Davis\n\n<table>\n  <thead>\n    <tr>\n      <td>DESCRIPTION</td>\n      <td>RATE</td>\n      <td>HOURS</td>\n      <td>AMOUNT</td>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>Content Plan</td>\n      <td>$50/hr</td>\n      <td>4</td>\n      <td>$200.00</td>\n    </tr>\n  </tbody>\n</table>"
+                      ]
+                    }
+                  },
+                  "pdfPages": {
+                    "summary": "A PDF with page_range=1-3: one entry per page, in order",
+                    "value": {
+                      "OCRText": [
+                        "SANTA MONICA PIER\nNORTH ENTRANCE",
+                        "The Celtic Football Club\n1888",
+                        "ENGLISH\nRESTAURANT"
+                      ]
+                    }
+                  },
+                  "zones": {
+                    "summary": "Two zones with zone=...: one entry per zone, in the order sent",
+                    "value": {
+                      "OCRText": [
+                        "AMOUNT\n$200.00\n$100.00\n$250.00\n$500.00\n$200.00\n$1,250.00\n$375.00\n$875.00",
+                        "BILLED TO: Really Great Company\nPAY TO: Avery Davis\n123 Anywhere St., Any City\n123-456-7890\nReally Great Bank"
+                      ]
+                    }
+                  },
+                  "newLine": {
+                    "summary": "new_line=1: each entry is a list of lines",
+                    "value": {
+                      "OCRText": [
+                        [
+                          "$50/hr 4 $200.00",
+                          "$50/hr 2 $100.00",
+                          "$50/hr 5 $250.00",
+                          "$100/hr 5 $500.00",
+                          "$50/hr 4 $200.00",
+                          "$1,250.00",
+                          "$375.00",
+                          "$875.00"
+                        ],
+                        [
+                          "Really Great Company",
+                          "Avery Davis",
+                          "23 Anywhere St., Any City",
+                          "23-456-7890",
+                          "Really Great Bank",
+                          "John Smith",
+                          "000-000",
+                          "0000 0000",
+                          "RATE"
+                        ]
+                      ]
+                    }
+                  },
+                  "captcha": {
+                    "summary": "A text CAPTCHA, mini-ocr-v1",
+                    "value": {
+                      "OCRText": [
+                        "m8gnq3d"
+                      ]
+                    }
+                  },
+                  "zip": {
+                    "summary": "A ZIP of images, mini-ocr-v1: one entry per file, in ZIP order",
+                    "value": {
+                      "OCRText": [
+                        "9bygnd3",
+                        "s76hkqv",
+                        "usq23m"
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-AF-Credits-Cost": {
+                "$ref": "#/components/headers/X-AF-Credits-Cost"
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request. A required parameter is missing or invalid, no file or url was sent, the file format is not supported, or the API key is missing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "MissingApiKey": {
+                    "summary": "API key not sent",
+                    "value": {
+                      "timestamp": "2026-12-17T09:48:33.023Z",
+                      "path": "/v1.0/ocr/predict",
+                      "status": 400,
+                      "error": "Invalid Param Exception",
+                      "message": "Please provide apiKey"
+                    }
+                  },
+                  "MissingOrInvalidModel": {
+                    "summary": "model is missing, or is not ocr-v1 or mini-ocr-v1",
+                    "value": {
+                      "timestamp": "2026-12-17T09:48:33.764Z",
+                      "path": "/v1.0/ocr/predict",
+                      "status": 400,
+                      "error": "Invalid Param Exception",
+                      "message": "please pass correct parameters"
+                    }
+                  },
+                  "NoFileOrUnsupportedFile": {
+                    "summary": "No file or url sent, a url that cannot be read, or an unsupported file format",
+                    "value": {
+                      "timestamp": "2026-12-17T09:48:34.219586+00:00",
+                      "path": "/v1.0/ocr/predict",
+                      "status": 400,
+                      "error": "Bad Request",
+                      "message": "Please provide data in required format in request body."
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-AF-Credits-Cost": {
+                "$ref": "#/components/headers/X-AF-Credits-Cost"
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized. The API key is invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "InvalidApiKey": {
+                    "summary": "Invalid API key",
+                    "value": {
+                      "timestamp": "2026-12-17T09:48:33.610Z",
+                      "path": "/v1.0/ocr/predict",
+                      "status": 401,
+                      "error": "API Access Exception",
+                      "message": "Provided API key is invalid. [For Technical Support: support@apifreaks.com]"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found. The requested endpoint does not exist, or the request used a method other than POST.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "EndpointNotFound": {
+                    "summary": "Endpoint not found, or GET sent to the POST endpoint",
+                    "value": {
+                      "timestamp": "2026-12-17T09:48:34.524Z",
+                      "path": "/v1.0/ocr/predict",
+                      "status": 404,
+                      "error": "Resource Not Found",
+                      "message": "The requested resource could not be found. Please verify the URL and try again."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error. An error occurred while reading the file. No credits are charged.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "headers": {
+              "X-AF-Credits-Cost": {
+                "$ref": "#/components/headers/X-AF-Credits-Cost"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "ApiKeyAuthHeader": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-apiKey",
+        "description": "Pass your API key via the X-apiKey request header."
+      },
+      "ApiKeyAuthQuery": {
+        "type": "apiKey",
+        "in": "query",
+        "name": "apiKey",
+        "description": "Pass your API key via the apiKey query parameter."
+      }
+    },
+    "headers": {
+      "X-AF-Credits-Cost": {
+        "description": "Specifies the number of credits consumed by the current request.",
+        "schema": {
+          "type": "integer"
+        }
+      }
+    },
+    "schemas": {
+      "OcrFileUploadRequest": {
+        "type": "object",
+        "description": "Multipart form-data request body containing the file to read.",
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "description": "An image (.png, .jpg, .jpeg, .bmp, .tiff, .gif, .pcx), a PDF, or a ZIP of images, sent in the multipart field named file."
+          }
+        }
+      },
+      "OcrResponse": {
+        "type": "object",
+        "description": "The text read from the files sent.",
+        "required": [
+          "OCRText"
+        ],
+        "properties": {
+          "OCRText": {
+            "type": "array",
+            "description": "One entry for each image, page, file or zone sent, in the order sent. By default each entry is a string, with line breaks as \\n and tables as HTML. With new_line=1 each entry is an array of strings, one for each line. For a text CAPTCHA the string is the code.",
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/OcrText"
+                },
+                {
+                  "$ref": "#/components/schemas/OcrLines"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "description": "Standard error envelope returned by the API on failed requests.",
+        "required": [
+          "message"
+        ],
+        "properties": {
+          "timestamp": {
+            "type": "string",
+            "description": "When the error was returned, in ISO 8601."
+          },
+          "path": {
+            "type": "string",
+            "description": "API endpoint path that produced the error."
+          },
+          "status": {
+            "type": "integer",
+            "description": "HTTP status code of the response."
+          },
+          "error": {
+            "type": "string",
+            "description": "Short error category or exception type."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message describing the failure."
+          }
+        }
+      },
+      "OcrText": {
+        "type": "string",
+        "description": "The text of one image, page, file or zone. Line breaks are \\n and tables are HTML."
+      },
+      "OcrLines": {
+        "type": "array",
+        "description": "The text of one image, page, file or zone split into lines. Returned when new_line=1.",
+        "items": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}
