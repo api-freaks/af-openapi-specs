@@ -2,8 +2,8 @@
   "openapi": "3.1.1",
   "info": {
     "title": "Bulk Domain Checker API - Search Multiple Domains at Once",
-    "version": "1.0.0",
-    "description": "Check the availability of up to 100 domains in a single POST request. Uses DNS-based or WHOIS-based lookups to determine domain availability. Returns an array of results with domain name, availability status, and a per-item processing flag. Domains that fail to resolve are still returned with status false and no domainAvailability field, rather than as a separate error object — such a batch returns 206 Partial Success, and result order is not guaranteed to match the request order.",
+    "version": "2.0.0",
+    "description": "Check the availability of up to 100 domains in one POST request. Each result carries an availability value (AVAILABLE, UNAVAILABLE or UNKNOWN), a processing status and, for unavailable domains, a lifecycle stage. Choose a DNS or WHOIS lookup.",
     "contact": {
       "name": "APIFreaks Support",
       "url": "https://apifreaks.com/contact",
@@ -12,7 +12,7 @@
   },
   "servers": [
     {
-      "url": "https://api.apifreaks.com/v1.0",
+      "url": "https://api.apifreaks.com/v2.0",
       "description": "Bulk Domain Checker API Server"
     }
   ],
@@ -33,7 +33,7 @@
               "enum": ["json", "xml"],
               "default": "json"
             },
-            "description": "Format of the response."
+            "description": "Format of the response: json or xml."
           },
           {
             "name": "source",
@@ -44,7 +44,7 @@
               "enum": ["dns", "whois"],
               "default": "dns"
             },
-            "description": "Specify the data source for domain availability checks. Use \"dns\" for DNS-based lookups or \"whois\" for WHOIS-based lookups. By default, \"dns\" is used."
+            "description": "Data source: dns (default) or whois. The value must be lowercase. whois can also return expiry_date and domain_status, and the two sources can disagree on availability itself: a name dns reports as AVAILABLE can be UNAVAILABLE in whois."
           }
         ],
         "requestBody": {
@@ -71,31 +71,89 @@
         },
         "responses": {
           "200": {
-            "description": "Successful response — every domain in the batch resolved.",
+            "description": "Success: every domain was processed. Order is not guaranteed; duplicates and blank entries are removed.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/BulkDomainCheckResponse"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/DnsBulkResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WhoisBulkResponse"
+                    }
+                  ]
                 },
                 "examples": {
-                  "typicalSuccess": {
-                    "summary": "All domains resolved",
+                  "dns": {
+                    "summary": "source=dns",
                     "value": {
                       "bulk_domain_availability_response": [
                         {
                           "domain": "google.com",
-                          "domainAvailability": false,
+                          "availability": "UNAVAILABLE",
+                          "lifecycle_stage": "registered",
                           "status": true
                         },
                         {
-                          "domain": "thisdomainisdefinitelyavailablexyz123abc.com",
-                          "domainAvailability": true,
+                          "domain": "quixoticbramble77zz.com",
+                          "availability": "AVAILABLE",
+                          "status": true
+                        },
+                        {
+                          "domain": "com.pk",
+                          "availability": "UNAVAILABLE",
+                          "lifecycle_stage": "restricted",
+                          "status": true
+                        }
+                      ]
+                    }
+                  },
+                  "whois": {
+                    "summary": "source=whois",
+                    "value": {
+                      "bulk_domain_availability_response": [
+                        {
+                          "domain": "google.com",
+                          "availability": "UNAVAILABLE",
+                          "lifecycle_stage": "registered",
+                          "expiry_date": "2028-09-14",
+                          "domain_status": [
+                            "clientupdateprohibited",
+                            "clienttransferprohibited",
+                            "clientdeleteprohibited",
+                            "serverdeleteprohibited",
+                            "serverupdateprohibited",
+                            "servertransferprohibited"
+                          ],
+                          "status": true
+                        },
+                        {
+                          "domain": "quixoticbramble77zz.com",
+                          "availability": "AVAILABLE",
+                          "status": true
+                        },
+                        {
+                          "domain": "acme.live",
+                          "availability": "UNAVAILABLE",
+                          "lifecycle_stage": "redemption",
+                          "expiry_date": "2026-11-01",
+                          "domain_status": [
+                            "clienttransferprohibited",
+                            "redemptionperiod"
+                          ],
                           "status": true
                         }
                       ]
                     }
                   }
                 }
+              },
+              "application/xml": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "<BulkDomainAvailabilityResponse><bulk_domain_availability_response><domainAvailableResponse><domain>google.com</domain><availability>UNAVAILABLE</availability><status>true</status><lifecycle_stage>registered</lifecycle_stage></domainAvailableResponse></bulk_domain_availability_response></BulkDomainAvailabilityResponse>"
               }
             },
             "headers": {
@@ -105,28 +163,55 @@
             }
           },
           "206": {
-            "description": "Partial Success — one or more domains in the batch failed to resolve. Failed entries have status false and no domainAvailability field. Even a batch where every domain fails still returns 206, not an error status.",
+            "description": "Partial Success: one or more domains could not be processed (status false, availability UNKNOWN). Returned even when all of them fail.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/BulkDomainCheckResponse"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/DnsBulkResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WhoisBulkResponse"
+                    }
+                  ]
                 },
                 "examples": {
                   "partialFailure": {
-                    "summary": "Mix of resolved and failed domains",
+                    "summary": "Some domains failed",
                     "value": {
                       "bulk_domain_availability_response": [
                         {
                           "domain": "notadomain",
+                          "availability": "UNKNOWN",
                           "status": false
                         },
                         {
                           "domain": "google.com",
-                          "domainAvailability": false,
+                          "availability": "UNAVAILABLE",
+                          "lifecycle_stage": "registered",
                           "status": true
                         },
                         {
                           "domain": "test.an",
+                          "availability": "UNKNOWN",
+                          "status": false
+                        }
+                      ]
+                    }
+                  },
+                  "allFailed": {
+                    "summary": "Every domain failed",
+                    "value": {
+                      "bulk_domain_availability_response": [
+                        {
+                          "domain": "notadomain",
+                          "availability": "UNKNOWN",
+                          "status": false
+                        },
+                        {
+                          "domain": "test.an",
+                          "availability": "UNKNOWN",
                           "status": false
                         }
                       ]
@@ -142,21 +227,142 @@
             }
           },
           "400": {
-            "description": "Bad Request — Missing or malformed request body",
+            "description": "Bad Request: missing API key, invalid parameter or invalid request body.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 },
                 "examples": {
-                  "invalidBody": {
-                    "summary": "domainNames field missing or malformed",
+                  "missingParameter": {
+                    "summary": "Missing or invalid parameter (domain, source, count)",
                     "value": {
+                      "timestamp": "2026-12-23T05:52:30.000Z",
+                      "status": 400,
+                      "error": "Invalid Param Exception",
+                      "message": "please pass correct parameters",
+                      "path": "/v2.0/domain/availability"
+                    }
+                  },
+                  "missingApiKey": {
+                    "summary": "No API key sent",
+                    "value": {
+                      "timestamp": "2026-12-23T05:52:30.000Z",
+                      "status": 400,
+                      "error": "Invalid Param Exception",
+                      "message": "Please provide apiKey",
+                      "path": "/v2.0/domain/availability"
+                    }
+                  },
+                  "invalidBody": {
+                    "summary": "domainNames missing, empty, not an array, or malformed JSON",
+                    "value": {
+                      "timestamp": "2026-12-23T05:52:30.000Z",
+                      "status": 400,
                       "error": "Invalid request body Exception",
                       "message": "Please provide data in required format in request body",
-                      "path": "/v1.0/domain/availability",
+                      "path": "/v2.0/domain/availability"
+                    }
+                  },
+                  "wrongContentType": {
+                    "summary": "Content-Type is not application/json",
+                    "value": {
+                      "timestamp": "2026-12-23T05:52:30.000Z",
                       "status": 400,
-                      "timestamp": "2026-07-27T12:23:33.394Z"
+                      "error": "Invalid Response Format",
+                      "message": "Invalid format (Available formats: json, xml) [For Technical Support: support@whoisfreaks.com]",
+                      "path": "/v2.0/domain/availability"
+                    }
+                  },
+                  "unknownField": {
+                    "summary": "Body has a field other than domainNames",
+                    "value": {
+                      "timestamp": "2026-12-23T05:52:30.000Z",
+                      "status": 400,
+                      "error": "Bad request. [For Technical Support: support@whoisfreaks.com]",
+                      "message": "Unable to process request.",
+                      "path": "/v2.0/domain/availability"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-AF-Credits-Cost": {
+                "$ref": "#/components/headers/X-AF-Credits-Cost"
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized: the API key is invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "invalidApiKey": {
+                    "summary": "Invalid API key",
+                    "value": {
+                      "timestamp": "2026-12-23T05:52:30.000Z",
+                      "status": 401,
+                      "error": "API Access Exception",
+                      "message": "Provided API key is invalid. [For Technical Support: support@apifreaks.com]",
+                      "path": "/v2.0/domain/availability"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-AF-Credits-Cost": {
+                "$ref": "#/components/headers/X-AF-Credits-Cost"
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found: wrong path or unsupported HTTP method.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "notFound": {
+                    "summary": "Unsupported method",
+                    "value": {
+                      "timestamp": "2026-12-23T05:52:30.000Z",
+                      "status": 404,
+                      "error": "Resource Not Found",
+                      "message": "The requested resource could not be found. Please verify the URL and try again.",
+                      "path": "/v2.0/domain/availability"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-AF-Credits-Cost": {
+                "$ref": "#/components/headers/X-AF-Credits-Cost"
+              }
+            }
+          },
+          "406": {
+            "description": "Not Acceptable: unsupported format value.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "badFormat": {
+                    "summary": "format other than json or xml",
+                    "value": {
+                      "timestamp": "2026-12-23T05:52:30.000Z",
+                      "status": 406,
+                      "error": "Unsupported Media Type",
+                      "message": "The media type specified in the request is not supported. For more details, please refer to the API documentation.",
+                      "path": "/v2.0/domain/availability"
                     }
                   }
                 }
@@ -169,7 +375,7 @@
             }
           },
           "413": {
-            "description": "Payload Too Large — Request body exceeds the size limit",
+            "description": "Payload Too Large: more than 100 domains.",
             "content": {
               "application/json": {
                 "schema": {
@@ -177,13 +383,13 @@
                 },
                 "examples": {
                   "payloadTooLarge": {
-                    "summary": "Too many domains / body too large",
+                    "summary": "101 or more domains",
                     "value": {
+                      "timestamp": "2026-12-23T05:52:30.000Z",
+                      "status": 413,
                       "error": "Payload too large Exception",
                       "message": "Maximum request body size limit exceeded",
-                      "path": "/v1.0/domain/availability",
-                      "status": 413,
-                      "timestamp": "2026-07-27T12:23:46.923Z"
+                      "path": "/v2.0/domain/availability"
                     }
                   }
                 }
@@ -230,36 +436,91 @@
           }
         }
       },
-      "BulkDomainCheckResponse": {
+      "DnsBulkResponse": {
         "type": "object",
-        "description": "Wrapper containing the per-domain results array.",
+        "description": "source=dns. One result per unique domain, in no guaranteed order.",
         "required": ["bulk_domain_availability_response"],
         "properties": {
           "bulk_domain_availability_response": {
             "type": "array",
-            "description": "Array of per-domain results. Order is not guaranteed to match the request order. Domains that fail to resolve appear with status false and no domainAvailability field.",
             "items": {
-              "$ref": "#/components/schemas/BulkDomainCheckItem"
+              "$ref": "#/components/schemas/DnsBulkItem"
             }
           }
         }
       },
-      "BulkDomainCheckItem": {
+      "DnsBulkItem": {
         "type": "object",
-        "description": "Result for a single domain in a bulk check. domainAvailability is present only when status is true.",
-        "required": ["domain", "status"],
+        "description": "One domain, source=dns.",
+        "required": ["domain", "availability", "status"],
         "properties": {
           "domain": {
             "type": "string",
-            "description": "Name of the queried domain."
+            "description": "The domain that was checked. Internationalised names are returned in Punycode."
           },
-          "domainAvailability": {
-            "type": "boolean",
-            "description": "True if available, false if not available. Absent when this domain failed to resolve (status false)."
+          "availability": {
+            "type": "string",
+            "enum": ["AVAILABLE", "UNAVAILABLE", "UNKNOWN"],
+            "description": "AVAILABLE: the domain can be registered. UNAVAILABLE: it cannot. UNKNOWN: availability could not be determined."
+          },
+          "lifecycle_stage": {
+            "type": "string",
+            "enum": ["registered", "restricted"],
+            "description": "Where an UNAVAILABLE domain is in its lifecycle. Absent when availability is AVAILABLE or UNKNOWN."
           },
           "status": {
             "type": "boolean",
-            "description": "Whether this domain was successfully processed."
+            "description": "Whether this domain was processed. false goes with availability UNKNOWN."
+          }
+        }
+      },
+      "WhoisBulkResponse": {
+        "type": "object",
+        "description": "source=whois. One result per unique domain, in no guaranteed order.",
+        "required": ["bulk_domain_availability_response"],
+        "properties": {
+          "bulk_domain_availability_response": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WhoisBulkItem"
+            }
+          }
+        }
+      },
+      "WhoisBulkItem": {
+        "type": "object",
+        "description": "One domain, source=whois.",
+        "required": ["domain", "availability", "status"],
+        "properties": {
+          "domain": {
+            "type": "string",
+            "description": "The domain that was checked. Internationalised names are returned in Punycode."
+          },
+          "availability": {
+            "type": "string",
+            "enum": ["AVAILABLE", "UNAVAILABLE", "UNKNOWN"],
+            "description": "AVAILABLE: the domain can be registered. UNAVAILABLE: it cannot. UNKNOWN: availability could not be determined."
+          },
+          "lifecycle_stage": {
+            "type": "string",
+            "enum": ["registered", "restricted", "redemption", "expired"],
+            "description": "Where an UNAVAILABLE domain is in its lifecycle. Absent when availability is AVAILABLE or UNKNOWN."
+          },
+          "expiry_date": {
+            "type": "string",
+            "format": "date",
+            "description": "Expiry date (YYYY-MM-DD). Present when the registry publishes it."
+          },
+          "domain_status": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Registry status codes in lowercase, for example clienttransferprohibited or redemptionperiod. Present when the registry publishes them."
+          },
+          "status": {
+            "type": "boolean",
+            "description": "Whether this domain was processed. false goes with availability UNKNOWN."
           }
         }
       },

@@ -5,6 +5,15 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-23
+
+### Changed: Domain Availability, Suggestions and Bulk Domain Checker APIs (breaking)
+
+- **v2.0**: all three specs now use `https://api.apifreaks.com/v2.0` with `info.version` 2.0.0. Parameters are unchanged.
+- **Response**: the boolean `domainAvailability` is replaced by `availability` (`AVAILABLE`, `UNAVAILABLE`, `UNKNOWN`). Unavailable domains carry `lifecycle_stage` (`registered`, `restricted`, `redemption`, `expired`). `source=whois` also returns `expiry_date` and `domain_status`. A restricted single result carries `message`.
+- **Schemas**: `source=dns` and `source=whois` have their own named schemas for single, suggestion and bulk responses. `redemption` and `expired` were seen only with `source=whois`.
+- **Errors listed**: 400, 401, 404, 406 and 413 as returned by the live API, the 206 partial responses, and the 400 result body for invalid characters. The 408 is carried over and was not reproduced.
+
 ## [0.5.1] - 2026-12-18
 
 ### Changed: Bulk Screenshot API

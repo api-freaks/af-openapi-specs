@@ -2,8 +2,8 @@
   "openapi": "3.1.1",
   "info": {
     "title": "Domain Availability API - Check Domain Names in Real Time and Get Suggestions",
-    "version": "1.0.0",
-    "description": "Check whether a domain is available for registration across all top-level domains (TLDs) and second-level domains (SLDs). Uses DNS-based or WHOIS-based lookups to determine domain availability. Returns a simple response with the domain name and a boolean availability indicator.",
+    "version": "2.0.0",
+    "description": "Check whether a domain can be registered. Returns an availability value (AVAILABLE, UNAVAILABLE or UNKNOWN) and, for unavailable domains, a lifecycle stage. Choose a DNS or WHOIS lookup; WHOIS can also return the expiry date and registry status codes.",
     "contact": {
       "name": "APIFreaks Support",
       "url": "https://apifreaks.com/contact",
@@ -12,7 +12,7 @@
   },
   "servers": [
     {
-      "url": "https://api.apifreaks.com/v1.0",
+      "url": "https://api.apifreaks.com/v2.0",
       "description": "Domain Search API Server"
     }
   ],
@@ -32,7 +32,7 @@
               "enum": ["json", "xml"],
               "default": "json"
             },
-            "description": "Format of the response."
+            "description": "Format of the response: json or xml."
           },
           {
             "name": "domain",
@@ -41,7 +41,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Domain name whose availability is to be checked."
+            "description": "Domain name to check, in lowercase (uppercase is rejected with 400). A full URL or subdomain is reduced to the registrable domain, and internationalised names are returned in Punycode."
           },
           {
             "name": "source",
@@ -52,7 +52,7 @@
               "enum": ["dns", "whois"],
               "default": "dns"
             },
-            "description": "Specify the data source for domain availability checks. Use \"dns\" for DNS-based lookups or \"whois\" for WHOIS-based lookups. By default, \"dns\" is used."
+            "description": "Data source: dns (default) or whois. The value must be lowercase. whois can also return expiry_date and domain_status, and the two sources can disagree on availability itself: a name dns reports as AVAILABLE can be UNAVAILABLE in whois."
           }
         ],
         "responses": {
@@ -61,14 +61,150 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/DomainAvailabilityResponse"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/DnsAvailabilityResult"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WhoisAvailabilityResult"
+                    }
+                  ]
                 },
                 "examples": {
-                  "success": {
-                    "summary": "Domain available",
+                  "registered": {
+                    "summary": "Registered domain (source=dns)",
                     "value": {
                       "domain": "google.com",
-                      "domainAvailability": false
+                      "availability": "UNAVAILABLE",
+                      "lifecycle_stage": "registered"
+                    }
+                  },
+                  "registeredWhois": {
+                    "summary": "Registered domain (source=whois)",
+                    "value": {
+                      "domain": "google.com",
+                      "availability": "UNAVAILABLE",
+                      "lifecycle_stage": "registered",
+                      "expiry_date": "2028-09-14",
+                      "domain_status": [
+                        "clientupdateprohibited",
+                        "clienttransferprohibited",
+                        "clientdeleteprohibited",
+                        "serverdeleteprohibited",
+                        "serverupdateprohibited",
+                        "servertransferprohibited"
+                      ]
+                    }
+                  },
+                  "available": {
+                    "summary": "Available domain",
+                    "value": {
+                      "domain": "quixoticbramble77zz.com",
+                      "availability": "AVAILABLE"
+                    }
+                  },
+                  "restricted": {
+                    "summary": "Restricted name",
+                    "value": {
+                      "domain": "com.pk",
+                      "availability": "UNAVAILABLE",
+                      "message": "Restricted",
+                      "lifecycle_stage": "restricted"
+                    }
+                  },
+                  "redemption": {
+                    "summary": "Domain in redemption (source=whois)",
+                    "value": {
+                      "domain": "acme.live",
+                      "availability": "UNAVAILABLE",
+                      "lifecycle_stage": "redemption",
+                      "expiry_date": "2026-11-01",
+                      "domain_status": [
+                        "clienttransferprohibited",
+                        "redemptionperiod"
+                      ]
+                    }
+                  },
+                  "expired": {
+                    "summary": "Expired domain (source=whois)",
+                    "value": {
+                      "domain": "cloud.casa",
+                      "availability": "UNAVAILABLE",
+                      "lifecycle_stage": "expired",
+                      "expiry_date": "2026-11-30",
+                      "domain_status": [
+                        "autorenewperiod",
+                        "clienthold",
+                        "renewperiod",
+                        "active"
+                      ]
+                    }
+                  }
+                }
+              },
+              "application/xml": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "<domainStatus>clientupdateprohibited</domainStatus><DomainAvailableResponse><domain>google.com</domain><availability>UNAVAILABLE</availability><lifecycle_stage>registered</lifecycle_stage><expiry_date>2028-09-14</expiry_date><domain_status><domainStatus>clienttransferprohibited</domainStatus><DomainAvailableResponse><domain>google.com</domain><availability>UNAVAILABLE</availability><lifecycle_stage>registered</lifecycle_stage><expiry_date>2028-09-14</expiry_date><domain_status><domainStatus>clientdeleteprohibited</domainStatus><DomainAvailableResponse><domain>google.com</domain><availability>UNAVAILABLE</availability><lifecycle_stage>registered</lifecycle_stage><expiry_date>2028-09-14</expiry_date><domain_status><domainStatus>serverdeleteprohibited</domainStatus><DomainAvailableResponse><domain>google.com</domain><availability>UNAVAILABLE</availability><lifecycle_stage>registered</lifecycle_stage><expiry_date>2028-09-14</expiry_date><domain_status><domainStatus>serverupdateprohibited</domainStatus><DomainAvailableResponse><domain>google.com</domain><availability>UNAVAILABLE</availability><lifecycle_stage>registered</lifecycle_stage><expiry_date>2028-09-14</expiry_date><domain_status><domainStatus>servertransferprohibited</domainStatus></domain_status></DomainAvailableResponse>"
+              }
+            },
+            "headers": {
+              "X-AF-Credits-Cost": {
+                "$ref": "#/components/headers/X-AF-Credits-Cost"
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request: missing API key, or a missing or invalid parameter.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/UnknownDomainResult"
+                    }
+                  ]
+                },
+                "examples": {
+                  "missingParameter": {
+                    "summary": "Missing or invalid parameter (domain, source, count)",
+                    "value": {
+                      "timestamp": "2026-12-23T05:52:30.000Z",
+                      "status": 400,
+                      "error": "Invalid Param Exception",
+                      "message": "please pass correct parameters",
+                      "path": "/v2.0/domain/availability"
+                    }
+                  },
+                  "missingApiKey": {
+                    "summary": "No API key sent",
+                    "value": {
+                      "timestamp": "2026-12-23T05:52:30.000Z",
+                      "status": 400,
+                      "error": "Invalid Param Exception",
+                      "message": "Please provide apiKey",
+                      "path": "/v2.0/domain/availability"
+                    }
+                  },
+                  "invalidDomain": {
+                    "summary": "Unrecognised TLD, uppercase letters, or no TLD",
+                    "value": {
+                      "timestamp": "2026-12-23T05:52:30.000Z",
+                      "status": 400,
+                      "error": "Invalid Param Exception",
+                      "message": "Please pass domain param correct value [For Technical Support: support@whoisfreaks.com]",
+                      "path": "/v2.0/domain/availability"
+                    }
+                  },
+                  "invalidCharacters": {
+                    "summary": "Invalid characters in the name. The body is a result with availability UNKNOWN, not an error object",
+                    "value": {
+                      "domain": "bad domain!!.com",
+                      "availability": "UNKNOWN"
                     }
                   }
                 }
@@ -80,32 +216,76 @@
               }
             }
           },
-          "400": {
-            "description": "Bad Request – Missing domain, or domain has an unrecognized/unsupported TLD",
+          "401": {
+            "description": "Unauthorized: the API key is invalid.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 },
                 "examples": {
-                  "missingDomain": {
-                    "summary": "Missing required domain parameter",
+                  "invalidApiKey": {
+                    "summary": "Invalid API key",
                     "value": {
-                      "error": "Invalid Param Exception",
-                      "message": "please pass correct parameters",
-                      "path": "/v1.0/domain/availability",
-                      "status": 400,
-                      "timestamp": "2026-07-27T12:18:21.115Z"
+                      "timestamp": "2026-12-23T05:52:30.000Z",
+                      "status": 401,
+                      "error": "API Access Exception",
+                      "message": "Provided API key is invalid. [For Technical Support: support@apifreaks.com]",
+                      "path": "/v2.0/domain/availability"
                     }
-                  },
-                  "unsupportedTld": {
-                    "summary": "Domain has an unrecognized or unsupported TLD",
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-AF-Credits-Cost": {
+                "$ref": "#/components/headers/X-AF-Credits-Cost"
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found: wrong path or unsupported HTTP method.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "notFound": {
+                    "summary": "Unsupported method",
                     "value": {
-                      "timestamp": "2026-07-27T12:18:47.346748812Z",
-                      "status": 400,
-                      "error": "Invalid Param Exception",
-                      "message": "Please pass domain param correct value [For Technical Support: support@whoisfreaks.com]",
-                      "path": "/v1.0/domain/availability"
+                      "timestamp": "2026-12-23T05:52:30.000Z",
+                      "status": 404,
+                      "error": "Resource Not Found",
+                      "message": "The requested resource could not be found. Please verify the URL and try again.",
+                      "path": "/v2.0/domain/availability"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-AF-Credits-Cost": {
+                "$ref": "#/components/headers/X-AF-Credits-Cost"
+              }
+            }
+          },
+          "406": {
+            "description": "Not Acceptable: unsupported format value.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "badFormat": {
+                    "summary": "format other than json or xml",
+                    "value": {
+                      "timestamp": "2026-12-23T05:52:30.000Z",
+                      "status": 406,
+                      "error": "Unsupported Media Type",
+                      "message": "The media type specified in the request is not supported. For more details, please refer to the API documentation.",
+                      "path": "/v2.0/domain/availability"
                     }
                   }
                 }
@@ -118,7 +298,7 @@
             }
           },
           "408": {
-            "description": "Request Timeout – Unable to fetch WHOIS data",
+            "description": "Request Timeout: WHOIS data could not be fetched.",
             "content": {
               "application/json": {
                 "schema": {
@@ -126,13 +306,13 @@
                 },
                 "examples": {
                   "error": {
-                    "summary": "Error response",
+                    "summary": "WHOIS source timed out",
                     "value": {
-                      "timestamp": "2025-08-14T10:37:21.871Z",
+                      "timestamp": "2026-12-23T05:52:30.000Z",
                       "status": 408,
                       "error": "Request Timeout",
                       "message": "Unable to fetch whois data. Please try again. [For Technical Support email at: support@apifreaks.com]",
-                      "path": "/v1.0/domain/availability"
+                      "path": "/v2.0/domain/availability"
                     }
                   }
                 }
@@ -165,20 +345,82 @@
       }
     },
     "schemas": {
-      "DomainAvailabilityResponse": {
+      "DnsAvailabilityResult": {
         "type": "object",
-        "required": ["domain", "domainAvailability"],
+        "description": "Result of a source=dns lookup (the default).",
+        "required": ["domain", "availability"],
         "properties": {
           "domain": {
             "type": "string",
-            "description": "Name of the queried domain"
+            "description": "The domain that was checked. Internationalised names are returned in Punycode."
           },
-          "domainAvailability": {
-            "type": "boolean",
-            "description": "True if available, false if not available"
+          "availability": {
+            "type": "string",
+            "enum": ["AVAILABLE", "UNAVAILABLE", "UNKNOWN"],
+            "description": "AVAILABLE: the domain can be registered. UNAVAILABLE: it cannot. UNKNOWN: availability could not be determined."
+          },
+          "lifecycle_stage": {
+            "type": "string",
+            "enum": ["registered", "restricted"],
+            "description": "Where an UNAVAILABLE domain is in its lifecycle. Absent when availability is AVAILABLE or UNKNOWN."
+          },
+          "message": {
+            "type": "string",
+            "description": "Extra note about the result. \"Restricted\" is returned for restricted names."
           }
-        },
-        "description": "Domain availability check response containing the domain name and availability status."
+        }
+      },
+      "WhoisAvailabilityResult": {
+        "type": "object",
+        "description": "Result of a source=whois lookup. Adds registry data.",
+        "required": ["domain", "availability"],
+        "properties": {
+          "domain": {
+            "type": "string",
+            "description": "The domain that was checked. Internationalised names are returned in Punycode."
+          },
+          "availability": {
+            "type": "string",
+            "enum": ["AVAILABLE", "UNAVAILABLE", "UNKNOWN"],
+            "description": "AVAILABLE: the domain can be registered. UNAVAILABLE: it cannot. UNKNOWN: availability could not be determined."
+          },
+          "lifecycle_stage": {
+            "type": "string",
+            "enum": ["registered", "restricted", "redemption", "expired"],
+            "description": "Where an UNAVAILABLE domain is in its lifecycle. Absent when availability is AVAILABLE or UNKNOWN."
+          },
+          "expiry_date": {
+            "type": "string",
+            "format": "date",
+            "description": "Expiry date (YYYY-MM-DD). Present when the registry publishes it."
+          },
+          "domain_status": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Registry status codes in lowercase, for example clienttransferprohibited or redemptionperiod. Present when the registry publishes them."
+          },
+          "message": {
+            "type": "string",
+            "description": "Extra note about the result. \"Restricted\" is returned for restricted names."
+          }
+        }
+      },
+      "UnknownDomainResult": {
+        "type": "object",
+        "description": "Returned with status 400 for a name with invalid characters.",
+        "required": ["domain", "availability"],
+        "properties": {
+          "domain": {
+            "type": "string",
+            "description": "The domain that was checked. Internationalised names are returned in Punycode."
+          },
+          "availability": {
+            "type": "string",
+            "enum": ["UNKNOWN"]
+          }
+        }
       },
       "ErrorResponse": {
         "type": "object",
