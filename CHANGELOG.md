@@ -5,7 +5,14 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-## [Unreleased]
+## [0.6.1] - 2026-12-23
+
+### Changed: Subdomain Finder API matches the live API
+
+- **`status`**: the `active` default is removed. Leaving it out returns active and inactive subdomains.
+- **Parameters**: descriptions now say what each one does live: `after` and `before` match the inactive date with `status=inactive`, a page past the last one returns an empty list, and a URL as `domain` returns nothing.
+- **Response**: examples are live responses for nasa.gov, plus the empty result and the XML success and error bodies.
+- **Errors listed**: 400 for a missing API key and a badly formatted date, 401, 404 and 406 as returned live. 402, 403, 429, 500, 502, 503 and 504 follow the platform error table and were not reproduced. The 408 is carried over and was not reproduced.
 
 ### Fixed: domain availability `lifecycle_stage` values and field descriptions
 

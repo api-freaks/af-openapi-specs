@@ -1,9 +1,9 @@
 {
   "openapi": "3.1.1",
   "info": {
-    "title": "Subdomain Finder API - Discover Active, Inactive & Historical Subdomains",
+    "title": "Subdomain Finder API - Passive Subdomain Enumeration, Active and Inactive Hosts",
     "version": "1.0.0",
-    "description": "Retrieve subdomains related to a given domain name. Returns paginated results with subdomain details including first seen and last seen dates. Supports filtering by date range, status (active/inactive), and pagination with configurable page numbers.",
+    "description": "Get the subdomains on record for a domain from a passive index. Each one has its last seen date, its first seen date when known and, when inactive, the date it went inactive. Filter by status and date range, 100 subdomains to a page.",
     "contact": {
       "name": "APIFreaks Support",
       "url": "https://apifreaks.com/contact",
@@ -13,15 +13,17 @@
   "servers": [
     {
       "url": "https://api.apifreaks.com/v1.0",
-      "description": "Subdomain Lookup API Server"
+      "description": "Subdomain Finder API Server"
     }
   ],
   "paths": {
     "/subdomains/lookup": {
       "get": {
-        "tags": ["Domain APIs"],
-        "summary": "Get subdomains related to the given domain name.",
-        "description": "The Subdomain Lookup API is designed to retrieve subdomains related to the given domain name. It helps you explore subdomains that are available for registration or usage.",
+        "tags": [
+          "Domain APIs"
+        ],
+        "summary": "Get the active and inactive subdomains of a domain.",
+        "description": "The Subdomain Finder API returns the subdomains on record for a domain, 100 to a page, with the total number of subdomains and pages in every response. It reads an existing index, so a request sends no traffic to the domain itself. A domain with nothing on record returns 200 with an empty list. Every 200 response is charged, including an empty one.",
         "parameters": [
           {
             "name": "format",
@@ -29,10 +31,13 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["json", "xml"],
+              "enum": [
+                "json",
+                "xml"
+              ],
               "default": "json"
             },
-            "description": "Format of the response."
+            "description": "Format of the response. Any other value returns 406."
           },
           {
             "name": "domain",
@@ -41,7 +46,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Domain name for availability and suggestions."
+            "description": "Domain to look up, such as nasa.gov. A subdomain returns that host and the hosts under it. Send a bare name: a URL returns an empty list and a trailing dot returns incomplete results. Send internationalised names in Punycode."
           },
           {
             "name": "after",
@@ -51,7 +56,7 @@
               "type": "string",
               "format": "date"
             },
-            "description": "Filter subdomains seen after this date (format YYYY-MM-DD)."
+            "description": "Return subdomains first seen on or after this date (yyyy-MM-dd). With status=inactive it matches the date the subdomain went inactive instead. Subdomains with no first_seen are left out of a first seen range. Must not be in the future or later than before."
           },
           {
             "name": "before",
@@ -61,7 +66,7 @@
               "type": "string",
               "format": "date"
             },
-            "description": "Filter subdomains seen before this date( format YYYY-MM-DD)."
+            "description": "Return subdomains first seen on or before this date (yyyy-MM-dd). With status=inactive it matches the date the subdomain went inactive instead. Must not be in the future."
           },
           {
             "name": "status",
@@ -69,10 +74,12 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["active", "inactive"],
-              "default": "active"
+              "enum": [
+                "active",
+                "inactive"
+              ]
             },
-            "description": "Filter subdomains by status (active or inactive)."
+            "description": "Return only active or only inactive subdomains. Leave it out to get both."
           },
           {
             "name": "page",
@@ -80,9 +87,10 @@
             "required": false,
             "schema": {
               "type": "integer",
+              "minimum": 1,
               "default": 1
             },
-            "description": "Page number for paginated results."
+            "description": "Page number, starting at 1. A page past the last one returns 200 with an empty list. Each page is a separate request."
           }
         ],
         "responses": {
@@ -94,32 +102,102 @@
                   "$ref": "#/components/schemas/SubDomainResponse"
                 },
                 "examples": {
-                  "success": {
-                    "summary": "Successful response",
+                  "bothStatuses": {
+                    "summary": "status left out: active and inactive subdomains (list shortened)",
                     "value": {
-                      "domain": "google.com",
+                      "domain": "nasa.gov",
                       "status": true,
-                      "query_time": "2026-07-27T12:22:26.954268895",
+                      "query_time": "2026-12-23T12:09:54.582985713",
                       "current_page": 1,
-                      "total_pages": 1543,
-                      "total_records": 154233,
+                      "total_pages": 864,
+                      "total_records": 86373,
                       "subdomains": [
                         {
-                          "subdomain": "49qq1sm.sites.google.com",
-                          "first_seen": "2024-03-03",
-                          "last_seen": "2026-06-18"
+                          "subdomain": "data.cnsldcumulus.uat3.earthdatacloud.nasa.gov",
+                          "first_seen": "2026-06-24",
+                          "last_seen": "2026-12-14"
                         },
                         {
-                          "subdomain": "tvgkp5.feedproxy.ghs.google.com",
-                          "last_seen": "2026-07-04"
+                          "subdomain": "gdgps.jpl.nasa.gov",
+                          "first_seen": "2025-04-18",
+                          "last_seen": "2026-12-16"
                         },
                         {
-                          "subdomain": "www.reusablesec.sites.google.com",
-                          "first_seen": "2020-02-18",
-                          "last_seen": "2026-06-20"
+                          "subdomain": "turbine.grc.nasa.gov",
+                          "last_seen": "2026-12-16"
+                        },
+                        {
+                          "subdomain": "gesdisc.eosdis.nasa.gov",
+                          "first_seen": "2016-01-01",
+                          "last_seen": "2026-12-23"
+                        },
+                        {
+                          "subdomain": "emit.jpl.nasa.gov",
+                          "first_seen": "2024-02-10",
+                          "last_seen": "2025-10-05",
+                          "inactive_from": "2025-10-05"
                         }
                       ]
                     }
+                  },
+                  "inactive": {
+                    "summary": "status=inactive (list shortened)",
+                    "value": {
+                      "domain": "nasa.gov",
+                      "status": true,
+                      "query_time": "2026-12-23T12:09:57.533339237",
+                      "current_page": 1,
+                      "total_pages": 91,
+                      "total_records": 9065,
+                      "subdomains": [
+                        {
+                          "subdomain": "emit.jpl.nasa.gov",
+                          "first_seen": "2024-02-10",
+                          "last_seen": "2025-10-05",
+                          "inactive_from": "2025-10-05"
+                        },
+                        {
+                          "subdomain": "outreach.esdis.eosdis.nasa.gov",
+                          "first_seen": "2011-10-21",
+                          "last_seen": "2025-10-04",
+                          "inactive_from": "2025-10-04"
+                        },
+                        {
+                          "subdomain": "source.code.nasa.gov",
+                          "first_seen": "2017-07-11",
+                          "last_seen": "2025-11-01",
+                          "inactive_from": "2025-11-01"
+                        },
+                        {
+                          "subdomain": "matomo.nas.nasa.gov",
+                          "last_seen": "2026-04-24",
+                          "inactive_from": "2026-04-24"
+                        }
+                      ]
+                    }
+                  },
+                  "noSubdomains": {
+                    "summary": "Nothing on record for the domain",
+                    "value": {
+                      "domain": "qzxv-no-such-host-88121.gov",
+                      "status": true,
+                      "query_time": "2026-12-23T12:10:10.275348748",
+                      "current_page": 1,
+                      "total_pages": 0,
+                      "total_records": 0,
+                      "subdomains": []
+                    }
+                  }
+                }
+              },
+              "application/xml": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubDomainResponse"
+                },
+                "examples": {
+                  "inactive": {
+                    "summary": "status=inactive as XML (list shortened)",
+                    "value": "<SubdomainsResponse><domain>nasa.gov</domain><status>true</status><query_time>2026-12-23T12:24:24.956679613</query_time><current_page>1</current_page><total_pages>91</total_pages><total_records>9065</total_records><subdomains><subdomains><subdomain>emit.jpl.nasa.gov</subdomain><first_seen>2024-02-10</first_seen><last_seen>2025-10-05</last_seen><inactive_from>2025-10-05</inactive_from></subdomains><subdomains><subdomain>outreach.esdis.eosdis.nasa.gov</subdomain><first_seen>2011-10-21</first_seen><last_seen>2025-10-04</last_seen><inactive_from>2025-10-04</inactive_from></subdomains><subdomains><subdomain>matomo.nas.nasa.gov</subdomain><last_seen>2026-04-24</last_seen><inactive_from>2026-04-24</inactive_from></subdomains></subdomains></SubdomainsResponse>"
                   }
                 }
               }
@@ -131,62 +209,93 @@
             }
           },
           "400": {
-            "description": "Bad Request – one or more parameters are invalid",
+            "description": "Bad Request: missing API key, or a missing or invalid parameter. No credits are charged.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 },
                 "examples": {
+                  "missingApiKey": {
+                    "summary": "No API key in the header or query string",
+                    "value": {
+                      "error": "Invalid Param Exception",
+                      "message": "Please provide apiKey",
+                      "path": "/v1.0/subdomains/lookup",
+                      "status": 400,
+                      "timestamp": "2026-12-23T12:10:12.100Z"
+                    }
+                  },
                   "missingDomain": {
-                    "summary": "Missing required domain parameter",
+                    "summary": "domain is missing or empty",
                     "value": {
                       "error": "Invalid Param Exception",
                       "message": "please pass correct parameters",
                       "path": "/v1.0/subdomains/lookup",
                       "status": 400,
-                      "timestamp": "2026-07-27T12:22:27.587Z"
+                      "timestamp": "2026-12-23T12:10:12.100Z"
                     }
                   },
                   "invalidDomain": {
-                    "summary": "domain is not a syntactically valid domain name",
+                    "summary": "domain is not a valid domain name",
                     "value": {
-                      "timestamp": "2026-07-27T12:22:40.119716922Z",
+                      "timestamp": "2026-12-23T12:10:13.837548266Z",
                       "status": 400,
                       "error": "Invalid Param Exception",
                       "message": "Please pass domain param correct value[For Technical Support: support@whoisfreaks.com]",
                       "path": "/v1.0/subdomains"
                     }
                   },
-                  "AfterDateError": {
-                    "summary": "after is not earlier than before",
+                  "afterLaterThanBefore": {
+                    "summary": "after is later than before",
                     "value": {
-                      "timestamp": "2026-07-27T12:22:28.233751455Z",
+                      "timestamp": "2026-12-23T12:10:20.376502865Z",
                       "status": 400,
                       "error": "Invalid Param Exception",
                       "message": "after date must be earlier than before date.",
                       "path": "/v1.0/subdomains"
                     }
                   },
-                  "AfterDateGreaterThanCurrent": {
+                  "afterInFuture": {
                     "summary": "after is in the future",
                     "value": {
-                      "timestamp": "2026-07-27T12:22:39.061042798Z",
+                      "timestamp": "2026-12-23T12:10:21.367807252Z",
                       "status": 400,
                       "error": "Invalid Param Exception",
                       "message": "after date cannot be greater than the current date.",
                       "path": "/v1.0/subdomains"
                     }
                   },
-                  "BeforeDateGreaterThanCurrent": {
+                  "beforeInFuture": {
                     "summary": "before is in the future",
                     "value": {
-                      "timestamp": "2026-07-27T12:22:39.609545647Z",
+                      "timestamp": "2026-12-23T12:10:22.276610593Z",
                       "status": 400,
                       "error": "Invalid Param Exception",
                       "message": "before date cannot be greater than the current date.",
                       "path": "/v1.0/subdomains"
                     }
+                  },
+                  "invalidDate": {
+                    "summary": "A date is not yyyy-MM-dd or does not exist",
+                    "value": {
+                      "timestamp": "2026-12-23T12:10:23.184384932Z",
+                      "status": 400,
+                      "error": "Invalid Param Exception",
+                      "message": "Dates must be in the format yyyy-MM-dd.",
+                      "path": "/v1.0/subdomains"
+                    }
+                  }
+                }
+              },
+              "application/xml": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "invalidDomain": {
+                    "summary": "domain is not a valid domain name, format=xml",
+                    "value": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><error><timestamp>2026-12-23T12:10:14.746383587Z</timestamp><status>400</status><error>Invalid Param Exception</error><message>Please pass domain param correct value[For Technical Support: support@whoisfreaks.com]</message><path>/v1.0/subdomains</path></error>"
                   }
                 }
               }
@@ -197,8 +306,146 @@
               }
             }
           },
+          "401": {
+            "description": "Unauthorized: the API key is invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "invalidApiKey": {
+                    "summary": "API key is invalid",
+                    "value": {
+                      "error": "API Access Exception",
+                      "message": "Provided API key is invalid. [For Technical Support: support@apifreaks.com]",
+                      "path": "/v1.0/subdomains/lookup",
+                      "status": 401,
+                      "timestamp": "2026-12-23T12:10:28.661Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment Required: no credits left, or no active plan. The request is not served.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "oneOffCreditsUsed": {
+                    "summary": "One-off Credits limit reached. Please buy subscription credits or add one-off credits to use APIFreaks.",
+                    "value": {
+                      "error": "API Access Exception",
+                      "message": "One-off Credits limit reached. Please buy subscription credits or add one-off credits to use APIFreaks.",
+                      "path": "/v1.0/subdomains/lookup",
+                      "status": 402,
+                      "timestamp": "2026-12-23T12:10:28.661Z"
+                    }
+                  },
+                  "subscriptionCreditsUsed": {
+                    "summary": "Subscription credits allowed limit exceeded. Please buy new plan or add one-off credits for using APIFreaks.",
+                    "value": {
+                      "error": "API Access Exception",
+                      "message": "Subscription credits allowed limit exceeded. Please buy new plan or add one-off credits for using APIFreaks.",
+                      "path": "/v1.0/subdomains/lookup",
+                      "status": 402,
+                      "timestamp": "2026-12-23T12:10:28.661Z"
+                    }
+                  },
+                  "surchargeCreditsUsed": {
+                    "summary": "Subscription surcharge credits limit exceeded. Please buy new plan or add one-off credits for using APIFreaks.",
+                    "value": {
+                      "error": "API Access Exception",
+                      "message": "Subscription surcharge credits limit exceeded. Please buy new plan or add one-off credits for using APIFreaks.",
+                      "path": "/v1.0/subdomains/lookup",
+                      "status": 402,
+                      "timestamp": "2026-12-23T12:10:28.661Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: the account or its role is not allowed to use this endpoint.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "orgRestricted": {
+                    "summary": "Organization admin restricted you to use this API endpoint.",
+                    "value": {
+                      "message": "Organization admin restricted you to use this API endpoint.",
+                      "path": "/v1.0/subdomains/lookup",
+                      "status": 403,
+                      "timestamp": "2026-12-23T12:10:28.661Z"
+                    }
+                  },
+                  "roleNotAllowed": {
+                    "summary": "Your current account role does not have permission to access this endpoint. Please contact your administrator or support if you believe this is an error.",
+                    "value": {
+                      "message": "Your current account role does not have permission to access this endpoint. Please contact your administrator or support if you believe this is an error.",
+                      "path": "/v1.0/subdomains/lookup",
+                      "status": 403,
+                      "timestamp": "2026-12-23T12:10:28.661Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found: wrong path or unsupported HTTP method. A domain with no subdomains on record returns 200.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "notFound": {
+                    "summary": "Wrong path, version or method",
+                    "value": {
+                      "error": "Resource Not Found",
+                      "message": "The requested resource could not be found. Please verify the URL and try again.",
+                      "path": "/v1.0/subdomains/lookup",
+                      "status": 404,
+                      "timestamp": "2026-12-23T12:10:28.661Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "Not Acceptable: unsupported format value or Accept header.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "unsupportedFormat": {
+                    "summary": "format is not json or xml",
+                    "value": {
+                      "error": "Unsupported Media Type",
+                      "message": "The media type specified in the request is not supported. For more details, please refer to the API documentation.",
+                      "path": "/v1.0/subdomains/lookup",
+                      "status": 406,
+                      "timestamp": "2026-12-23T12:10:25.977Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "408": {
-            "description": "Request Timeout – Unable to fetch WHOIS data",
+            "description": "Request Timeout: the data could not be fetched in time. Retry the request.",
             "content": {
               "application/json": {
                 "schema": {
@@ -221,6 +468,67 @@
             "headers": {
               "X-AF-Credits-Cost": {
                 "$ref": "#/components/headers/X-AF-Credits-Cost"
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests: slow down and retry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "concurrency": {
+                    "summary": "Please slow down. Allowed Maximum concurrent request limit has been reached.",
+                    "value": {
+                      "message": "Please slow down. Allowed Maximum concurrent request limit has been reached.",
+                      "path": "/v1.0/subdomains/lookup",
+                      "status": 429,
+                      "timestamp": "2026-12-23T12:10:28.661Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error: retry, and contact support if it persists.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Bad Gateway: an upstream service could not be reached. Retry in a moment.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable: retry after some time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Gateway Timeout: the request timed out. Retry the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
               }
             }
           }
@@ -259,11 +567,11 @@
         "properties": {
           "domain": {
             "type": "string",
-            "description": "The domain name for which subdomains are retrieved."
+            "description": "The domain that was looked up, in lowercase."
           },
           "status": {
             "type": "boolean",
-            "description": "Indicates whether the request was successfully processed or not."
+            "description": "true when the request was processed. It is not the status of a subdomain."
           },
           "query_time": {
             "type": "string",
@@ -271,19 +579,19 @@
           },
           "current_page": {
             "type": "integer",
-            "description": "The current page number of the paginated response."
+            "description": "Number of the page returned."
           },
           "total_pages": {
             "type": "integer",
-            "description": "Total number of pages available for the given query. Each page has 100 subdomain entries."
+            "description": "Number of pages for this query, 100 subdomains to a page. 0 when nothing matches."
           },
           "total_records": {
             "type": "integer",
-            "description": "Total number of subdomains found for the domain."
+            "description": "Number of subdomains that match the query, across all pages."
           },
           "subdomains": {
             "type": "array",
-            "description": "Returns an array of subdomain objects. Each object contains detailed information about an individual subdomain.",
+            "description": "The subdomains on this page, up to 100. Empty when nothing matches or the page is past the last one.",
             "items": {
               "$ref": "#/components/schemas/SubdomainItem"
             }
@@ -294,33 +602,38 @@
       "SubdomainItem": {
         "type": "object",
         "description": "A single subdomain record with discovery dates.",
-        "required": ["subdomain", "last_seen"],
+        "required": [
+          "subdomain",
+          "last_seen"
+        ],
         "properties": {
           "subdomain": {
             "type": "string",
-            "description": "The discovered subdomain associated with the given domain."
+            "description": "Full hostname of the subdomain."
           },
           "first_seen": {
             "type": "string",
             "format": "date",
-            "description": "The date when the subdomain was first discovered. Can be absent for some records."
+            "description": "Date the subdomain was first seen (yyyy-MM-dd). Absent when it is not on record."
           },
           "last_seen": {
             "type": "string",
             "format": "date",
-            "description": "The most recent date when the subdomain was observed."
+            "description": "Date the subdomain was last seen (yyyy-MM-dd)."
           },
           "inactive_from": {
             "type": "string",
             "format": "date",
-            "description": "The date from which the subdomain is considered inactive. Appears only if inactive."
+            "description": "Date the subdomain went inactive (yyyy-MM-dd). Present only on inactive subdomains."
           }
         }
       },
       "ErrorResponse": {
         "type": "object",
         "description": "Standard error envelope returned by the API on failed requests.",
-        "required": ["message"],
+        "required": [
+          "message"
+        ],
         "properties": {
           "error": {
             "type": "string",
@@ -348,7 +661,7 @@
     },
     "headers": {
       "X-AF-Credits-Cost": {
-        "description": "Specifies the number of credits consumed by the current request.",
+        "description": "Number of credits consumed by the request.",
         "schema": {
           "type": "integer"
         }
