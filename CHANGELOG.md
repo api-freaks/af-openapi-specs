@@ -5,6 +5,13 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [Unreleased]
+
+### Fixed: domain availability `lifecycle_stage` values and field descriptions
+
+- Add `pending_delete` to the `lifecycle_stage` values returned with `source=whois`.
+- Describe where `expiry_date` and `domain_status` come from and when `message` is `Restricted`.
+
 ## [0.6.0] - 2026-12-23
 
 ### Changed: Domain Availability, Suggestions and Bulk Domain Checker APIs (breaking)

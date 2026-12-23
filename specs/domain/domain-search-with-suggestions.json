@@ -539,7 +539,7 @@
           },
           "message": {
             "type": "string",
-            "description": "Extra note about the result. \"Restricted\" is returned for restricted names."
+            "description": "Restricted is returned when the registry WHOIS reports the name as reserved or blocked."
           }
         }
       },
@@ -559,24 +559,24 @@
           },
           "lifecycle_stage": {
             "type": "string",
-            "enum": ["registered", "restricted", "redemption", "expired"],
+            "enum": ["registered", "expired", "redemption", "pending_delete", "restricted"],
             "description": "Where an UNAVAILABLE domain is in its lifecycle. Absent when availability is AVAILABLE or UNKNOWN."
           },
           "expiry_date": {
             "type": "string",
             "format": "date",
-            "description": "Expiry date (YYYY-MM-DD). Present when the registry publishes it."
+            "description": "Expiry date (YYYY-MM-DD) from the live WHOIS record, or the registry date when the registrar gives none. Left out when the record has none."
           },
           "domain_status": {
             "type": "array",
             "items": {
               "type": "string"
             },
-            "description": "Registry status codes in lowercase, for example clienttransferprohibited or redemptionperiod. Present when the registry publishes them."
+            "description": "Status codes from the registrar and the registry together, in lowercase, for example clienttransferprohibited, redemptionperiod or pendingdelete. Left out when the record has none."
           },
           "message": {
             "type": "string",
-            "description": "Extra note about the result. \"Restricted\" is returned for restricted names."
+            "description": "Restricted is returned when the registry WHOIS reports the name as reserved or blocked."
           }
         }
       },
@@ -658,20 +658,20 @@
           },
           "lifecycle_stage": {
             "type": "string",
-            "enum": ["registered", "restricted", "redemption", "expired"],
+            "enum": ["registered", "expired", "redemption", "pending_delete", "restricted"],
             "description": "Where an UNAVAILABLE domain is in its lifecycle. Absent when availability is AVAILABLE or UNKNOWN."
           },
           "expiry_date": {
             "type": "string",
             "format": "date",
-            "description": "Expiry date (YYYY-MM-DD). Present when the registry publishes it."
+            "description": "Expiry date (YYYY-MM-DD) from the live WHOIS record, or the registry date when the registrar gives none. Left out when the record has none."
           },
           "domain_status": {
             "type": "array",
             "items": {
               "type": "string"
             },
-            "description": "Registry status codes in lowercase, for example clienttransferprohibited or redemptionperiod. Present when the registry publishes them."
+            "description": "Status codes from the registrar and the registry together, in lowercase, for example clienttransferprohibited, redemptionperiod or pendingdelete. Left out when the record has none."
           }
         }
       },
