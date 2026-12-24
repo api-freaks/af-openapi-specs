@@ -3,7 +3,7 @@
 All notable changes to the `@apifreaks/openapi-specs` package are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [0.6.4] - 2026-12-24
 
 ### Changed: ZIP Code API and Bulk ZIP Code Lookup API match the live API
 
