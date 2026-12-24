@@ -3,6 +3,19 @@
 All notable changes to the `@apifreaks/openapi-specs` package are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Changed: ZIP Code API and Bulk ZIP Code Lookup API match the live API
+
+- **Title**: `zip-code-api` is now "ZIP Code API", the name used on the site.
+- **Nullable fields**: `region`, `region_code` and `locality` can be `null`. `locality` was documented as an empty string, and is always present.
+- **More than 100 codes**: returns a 413, not a 400.
+- **Bulk results**: sorted by code, repeated codes returned and charged once, and `country` read from the body only.
+- **`code`**: which separators can be left out, and that ZIP+4 codes are not found.
+- **Response**: examples are live responses, plus the XML success and error bodies.
+- **Errors listed, as returned live**: 400 for a missing API key, a missing code, an empty or malformed list and an invalid country. 401 for an invalid key, 404, 406, 413 and 415.
+- **Errors listed, from the platform error table**: 401 for a blocked IP, every 402 credit error, the 403 account, credit and role errors, 429, 500, 502, 503 and 504, each with an example body. These were not reproduced.
+
 ## [0.6.3] - 2026-12-24
 
 ### Fixed: Bulk Domain Checker API matches the live API

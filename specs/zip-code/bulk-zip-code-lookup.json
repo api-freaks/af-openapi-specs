@@ -1,9 +1,9 @@
 {
   "openapi": "3.1.1",
   "info": {
-    "title": "Bulk ZIP Code Lookup API Reference",
+    "title": "Bulk ZIP Code Lookup API",
     "version": "1.0.0",
-    "description": "Look up multiple ZIP or postal codes in a single POST request, up to 100 codes per batch. Each matched code returns city, region, region code, locality, country code, latitude, and longitude. Accepts an optional `country` field in the request body to limit results to one country. Codes with no match are silently omitted from the `results` array instead of appearing as per-item error entries — the array can be shorter than the requested `codes` list. A malformed request body or invalid country code returns a 400; if none of the submitted codes match anything, the whole request returns a 404.",
+    "description": "Look up to 100 ZIP or postal codes in one POST request and get the state or province, city, neighborhood and coordinates of each code found. An optional `country` in the body limits every code to one country. Results are sorted by code, a repeated code is returned once, and codes that are not found are left out. If none are found, the request returns a 404.",
     "contact": {
       "name": "APIFreaks Support",
       "url": "https://apifreaks.com/contact",
@@ -19,10 +19,12 @@
   "paths": {
     "/zipcode/lookup": {
       "post": {
-        "tags": ["ZIP Code APIs"],
-        "summary": "Look up multiple ZIP/postal codes in one request",
+        "tags": [
+          "ZIP Code APIs"
+        ],
+        "summary": "Look up to 100 ZIP or postal codes",
         "operationId": "bulkLookupZipCodes",
-        "description": "Looks up up to 100 ZIP/postal codes in a single request and returns matching location data for each code that resolves.",
+        "description": "Returns the places on record for up to 100 codes. Each code found is charged, and codes that are not found are free.",
         "parameters": [
           {
             "name": "format",
@@ -30,10 +32,13 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["json", "xml"],
+              "enum": [
+                "json",
+                "xml"
+              ],
               "default": "json"
             },
-            "description": "Format of the response. Possible values: json, xml."
+            "description": "Response format: json or xml. Any other value returns a 406."
           }
         ],
         "requestBody": {
@@ -44,10 +49,13 @@
                 "$ref": "#/components/schemas/BulkZipRequest"
               },
               "examples": {
-                "typicalRequest": {
-                  "summary": "Typical bulk lookup request",
+                "oneCountry": {
+                  "summary": "Codes from one country",
                   "value": {
-                    "codes": ["10001", "90210"],
+                    "codes": [
+                      "10001",
+                      "90210"
+                    ],
                     "country": "US"
                   }
                 }
@@ -57,15 +65,15 @@
         },
         "responses": {
           "200": {
-            "description": "Successful response. `results` contains one entry per code that matched, in match order — codes with no match are omitted rather than represented as error entries, so the array can be shorter than the requested `codes` list.",
+            "description": "Success. `results` has the places for each code found, sorted by code. Codes that are not found are left out, so compare the list with the codes you sent.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ZipcodeLookupResponse"
                 },
                 "examples": {
-                  "typicalSuccess": {
-                    "summary": "All requested codes matched",
+                  "allFound": {
+                    "summary": "Every code is found",
                     "value": {
                       "results": [
                         {
@@ -91,24 +99,40 @@
                       ]
                     }
                   },
-                  "partialMatch": {
-                    "summary": "One of two requested codes matched — the unmatched code is simply absent",
+                  "someNotFound": {
+                    "summary": "60601, 99999 and 30303 are sent, and 99999 is not found",
                     "value": {
                       "results": [
                         {
-                          "code": "10001",
+                          "code": "30303",
                           "country_code": "US",
-                          "region": "New York",
-                          "region_code": "NY",
-                          "city": "New York County",
-                          "locality": "Manhattan",
-                          "latitude": 40.748436,
-                          "longitude": -73.99402
+                          "region": "Georgia",
+                          "region_code": "GA",
+                          "city": "Fulton",
+                          "locality": "Atlanta (Atlanta)",
+                          "latitude": 33.75288,
+                          "longitude": -84.392426
+                        },
+                        {
+                          "code": "60601",
+                          "country_code": "US",
+                          "region": "Illinois",
+                          "region_code": "IL",
+                          "city": "Cook County",
+                          "locality": "Berwyn",
+                          "latitude": 41.844604,
+                          "longitude": -87.78375
                         }
                       ]
                     }
                   }
                 }
+              },
+              "application/xml": {
+                "schema": {
+                  "$ref": "#/components/schemas/ZipcodeLookupResponse"
+                },
+                "example": "<CodeSearch><results><code_search><code>10001</code><country_code>US</country_code><region>New York</region><region_code>NY</region_code><city>New York County</city><locality>Manhattan</locality><latitude>40.748436</latitude><longitude>-73.99402</longitude></code_search><code_search><code>90210</code><country_code>US</country_code><region>California</region><region_code>CA</region_code><city>Los Angeles</city><locality>Beverly Hills (Beverly Hills)</locality><latitude>34.10313</latitude><longitude>-118.41625</longitude></code_search></results></CodeSearch>"
               }
             },
             "headers": {
@@ -118,41 +142,51 @@
             }
           },
           "400": {
-            "description": "Bad Request — Malformed body, invalid country code, or over the 100-code limit",
+            "description": "Bad Request: missing API key, invalid request body or invalid country.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 },
                 "examples": {
-                  "InvalidBody": {
-                    "summary": "codes field missing or malformed",
+                  "missingApiKey": {
+                    "summary": "No API key",
                     "value": {
-                      "timestamp": "2026-07-27T11:18:38.639Z",
+                      "error": "Invalid Param Exception",
+                      "message": "Please provide apiKey",
                       "path": "/v1.0/zipcode/lookup",
                       "status": 400,
-                      "error": "Request Body Invalid",
-                      "message": "Request body is missing required fields or is not in the expected format. Please refer to the API documentation."
+                      "timestamp": "2026-12-24T10:52:35.347Z"
                     }
                   },
-                  "InvalidCountryCode": {
-                    "summary": "country is not a valid ISO 3166-1 alpha-2 code",
+                  "emptyCodes": {
+                    "summary": "codes is empty",
                     "value": {
-                      "timestamp": "2026-07-27T11:18:39.139Z",
+                      "error": "Invalid request body Exception",
+                      "message": "Please provide data in required format in request body",
+                      "path": "/v1.0/zipcode/lookup",
+                      "status": 400,
+                      "timestamp": "2026-12-24T10:54:02.627Z"
+                    }
+                  },
+                  "codesNotArray": {
+                    "summary": "codes is not an array",
+                    "value": {
+                      "error": "Invalid request body Exception",
+                      "message": "Please provide data in required format in request body",
+                      "path": "/v1.0/zipcode/lookup",
+                      "status": 400,
+                      "timestamp": "2026-12-24T10:54:04.879Z"
+                    }
+                  },
+                  "invalidCountryCode": {
+                    "summary": "country is not a two-letter ISO 3166-1 code",
+                    "value": {
+                      "timestamp": "2026-12-24T10:54:05.385Z",
                       "path": "/v1.0/zipcode/lookup",
                       "status": 400,
                       "error": "Invalid Country Code Provided",
                       "message": "Only ISO 3166-1 alpha-2 codes country codes are supported."
-                    }
-                  },
-                  "BulkLimitExceeded": {
-                    "summary": "More than 100 codes submitted",
-                    "value": {
-                      "timestamp": "2026-07-27T11:18:48.850Z",
-                      "path": "/v1.0/zipcode/lookup",
-                      "status": 400,
-                      "error": "Maximum Postal/Zip Code Limit Exceeded",
-                      "message": "A maximum of 100 postal/zip codes can be processed per request."
                     }
                   }
                 }
@@ -164,22 +198,31 @@
               }
             }
           },
-          "404": {
-            "description": "Not Found — None of the submitted codes matched anything",
+          "401": {
+            "description": "Unauthorized: the API key is invalid, or the request IP is blocked.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 },
                 "examples": {
-                  "ZipNotFound": {
-                    "summary": "No codes matched",
+                  "invalidApiKey": {
+                    "summary": "The API key is invalid",
                     "value": {
-                      "timestamp": "2026-07-27T11:18:39.650Z",
+                      "error": "API Access Exception",
+                      "message": "Provided API key is invalid. [For Technical Support: support@apifreaks.com]",
                       "path": "/v1.0/zipcode/lookup",
-                      "status": 404,
-                      "error": "Postal/Zip Codes Not Found",
-                      "message": "None of the provided postal/zip codes were found in our database."
+                      "status": 401,
+                      "timestamp": "2026-12-24T10:52:35.932Z"
+                    }
+                  },
+                  "ipBlocked": {
+                    "summary": "Request IP is blocked",
+                    "value": {
+                      "message": "The Request IP is blocked to access this API.",
+                      "path": "/v1.0/zipcode/lookup",
+                      "status": 401,
+                      "timestamp": "2026-12-24T07:08:44.101Z"
                     }
                   }
                 }
@@ -188,6 +231,355 @@
             "headers": {
               "X-AF-Credits-Cost": {
                 "$ref": "#/components/headers/X-AF-Credits-Cost"
+              }
+            }
+          },
+          "402": {
+            "description": "Payment Required: no credits left, or no active plan. The request is not served.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "oneOffCreditsUsed": {
+                    "summary": "One-off Credits limit reached. Please buy subscription credits or add one-off credits to use APIFreaks.",
+                    "value": {
+                      "error": "API Access Exception",
+                      "message": "One-off Credits limit reached. Please buy subscription credits or add one-off credits to use APIFreaks.",
+                      "path": "/v1.0/zipcode/lookup",
+                      "status": 402,
+                      "timestamp": "2026-12-23T12:10:28.661Z"
+                    }
+                  },
+                  "subscriptionCreditsUsed": {
+                    "summary": "Subscription credits allowed limit exceeded. Please buy new plan or add one-off credits for using APIFreaks.",
+                    "value": {
+                      "error": "API Access Exception",
+                      "message": "Subscription credits allowed limit exceeded. Please buy new plan or add one-off credits for using APIFreaks.",
+                      "path": "/v1.0/zipcode/lookup",
+                      "status": 402,
+                      "timestamp": "2026-12-23T12:10:28.661Z"
+                    }
+                  },
+                  "surchargeCreditsUsed": {
+                    "summary": "Subscription surcharge credits limit exceeded. Please buy new plan or add one-off credits for using APIFreaks.",
+                    "value": {
+                      "error": "API Access Exception",
+                      "message": "Subscription surcharge credits limit exceeded. Please buy new plan or add one-off credits for using APIFreaks.",
+                      "path": "/v1.0/zipcode/lookup",
+                      "status": 402,
+                      "timestamp": "2026-12-23T12:10:28.661Z"
+                    }
+                  },
+                  "subscriptionDeactivated": {
+                    "summary": "Credits subscription is deactivated. Please buy new plan or add one-off credits for using APIFreaks. For technical support, use our contact page.",
+                    "value": {
+                      "message": "Credits subscription is deactivated. Please buy new plan or add one-off credits for using APIFreaks. For technical support, use our contact page.",
+                      "path": "/v1.0/zipcode/lookup",
+                      "status": 402,
+                      "timestamp": "2026-12-24T07:08:44.101Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: the account, its credits or its role are not allowed to use this endpoint.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "orgRestricted": {
+                    "summary": "Organization admin restricted you to use this API endpoint.",
+                    "value": {
+                      "message": "Organization admin restricted you to use this API endpoint.",
+                      "path": "/v1.0/zipcode/lookup",
+                      "status": 403,
+                      "timestamp": "2026-12-23T12:10:28.661Z"
+                    }
+                  },
+                  "roleNotAllowed": {
+                    "summary": "Your current account role does not have permission to access this endpoint. Please contact your administrator or support if you believe this is an error.",
+                    "value": {
+                      "message": "Your current account role does not have permission to access this endpoint. Please contact your administrator or support if you believe this is an error.",
+                      "path": "/v1.0/zipcode/lookup",
+                      "status": 403,
+                      "timestamp": "2026-12-23T12:10:28.661Z"
+                    }
+                  },
+                  "accountInactive": {
+                    "summary": "Your account is not active. For technical support, use our contact page.",
+                    "value": {
+                      "message": "Your account is not active. For technical support, use our contact page.",
+                      "path": "/v1.0/zipcode/lookup",
+                      "status": 403,
+                      "timestamp": "2026-12-24T07:08:44.101Z"
+                    }
+                  },
+                  "requestBlocked": {
+                    "summary": "Your request has been blocked due to unusual activity. Please contact support through our contact page for assistance.",
+                    "value": {
+                      "message": "Your request has been blocked due to unusual activity. Please contact support through our contact page for assistance.",
+                      "path": "/v1.0/zipcode/lookup",
+                      "status": 403,
+                      "timestamp": "2026-12-24T07:08:44.101Z"
+                    }
+                  },
+                  "oneOffCreditsInactive": {
+                    "summary": "One-off Credits are not active. Contact support through our contact page.",
+                    "value": {
+                      "message": "One-off Credits are not active. Contact support through our contact page.",
+                      "path": "/v1.0/zipcode/lookup",
+                      "status": 403,
+                      "timestamp": "2026-12-24T07:08:44.101Z"
+                    }
+                  },
+                  "subscriptionInactive": {
+                    "summary": "Credits subscription is not active. Contact support through our contact page.",
+                    "value": {
+                      "message": "Credits subscription is not active. Contact support through our contact page.",
+                      "path": "/v1.0/zipcode/lookup",
+                      "status": 403,
+                      "timestamp": "2026-12-24T07:08:44.101Z"
+                    }
+                  },
+                  "surchargeInactive": {
+                    "summary": "Subscription surcharge credits is inactive. Contact support through our contact page.",
+                    "value": {
+                      "message": "Subscription surcharge credits is inactive. Contact support through our contact page.",
+                      "path": "/v1.0/zipcode/lookup",
+                      "status": 403,
+                      "timestamp": "2026-12-24T07:08:44.101Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found: none of the codes are on record. A wrong path or an unsupported HTTP method also returns a 404.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "noneFound": {
+                    "summary": "None of the codes are on record",
+                    "value": {
+                      "timestamp": "2026-12-24T10:54:02.029Z",
+                      "path": "/v1.0/zipcode/lookup",
+                      "status": 404,
+                      "error": "Postal/Zip Codes Not Found",
+                      "message": "None of the provided postal/zip codes were found in our database."
+                    }
+                  },
+                  "wrongPathOrMethod": {
+                    "summary": "Wrong path or unsupported HTTP method",
+                    "value": {
+                      "error": "Resource Not Found",
+                      "message": "The requested resource could not be found. Please verify the URL and try again.",
+                      "path": "/v1.0/zipcode/lookup",
+                      "status": 404,
+                      "timestamp": "2026-12-24T10:54:14.216Z"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-AF-Credits-Cost": {
+                "$ref": "#/components/headers/X-AF-Credits-Cost"
+              }
+            }
+          },
+          "406": {
+            "description": "Not Acceptable: unsupported format value.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "badFormat": {
+                    "summary": "format is not json or xml",
+                    "value": {
+                      "error": "Unsupported Media Type",
+                      "message": "The media type specified in the request is not supported. For more details, please refer to the API documentation.",
+                      "path": "/v1.0/zipcode/lookup",
+                      "status": 406,
+                      "timestamp": "2026-12-24T10:54:12.678Z"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-AF-Credits-Cost": {
+                "$ref": "#/components/headers/X-AF-Credits-Cost"
+              }
+            }
+          },
+          "413": {
+            "description": "Payload Too Large: more than 100 codes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "tooManyCodes": {
+                    "summary": "More than 100 codes",
+                    "value": {
+                      "error": "Payload too large Exception",
+                      "message": "Maximum request body size limit exceeded",
+                      "path": "/v1.0/zipcode/lookup",
+                      "status": 413,
+                      "timestamp": "2026-12-24T10:54:10.533Z"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-AF-Credits-Cost": {
+                "$ref": "#/components/headers/X-AF-Credits-Cost"
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported Media Type: the body is not sent as application/json.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "wrongContentType": {
+                    "summary": "Content-Type is text/plain",
+                    "value": {
+                      "timestamp": "2026-12-24T10:54:09.093Z",
+                      "status": 415,
+                      "error": "Unsupported Media Type",
+                      "message": "Content-Type 'text/plain;charset=UTF-8' is not supported.",
+                      "path": "/v1.0/zipcode/lookup"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-AF-Credits-Cost": {
+                "$ref": "#/components/headers/X-AF-Credits-Cost"
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests: slow down and retry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "concurrency": {
+                    "summary": "Please slow down. Allowed Maximum concurrent request limit has been reached.",
+                    "value": {
+                      "message": "Please slow down. Allowed Maximum concurrent request limit has been reached.",
+                      "path": "/v1.0/zipcode/lookup",
+                      "status": 429,
+                      "timestamp": "2026-12-23T12:10:28.661Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error: retry, and contact support if it persists.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "serverError": {
+                    "summary": "Internal Server Error occurred. For technical support, use our contact page.",
+                    "value": {
+                      "message": "Internal Server Error occurred. For technical support, use our contact page.",
+                      "path": "/v1.0/zipcode/lookup",
+                      "status": 500,
+                      "timestamp": "2026-12-24T07:08:44.101Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Bad Gateway: an upstream service could not be reached. Retry in a moment.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "badGateway": {
+                    "summary": "Bad Gateway. We are having trouble reaching an upstream service. Please try again in a moment.",
+                    "value": {
+                      "message": "Bad Gateway. We are having trouble reaching an upstream service. Please try again in a moment.",
+                      "path": "/v1.0/zipcode/lookup",
+                      "status": 502,
+                      "timestamp": "2026-12-24T07:08:44.101Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable: retry after some time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "unavailable": {
+                    "summary": "Service is unavailable. Please try after some time or contact support through our contact page.",
+                    "value": {
+                      "message": "Service is unavailable. Please try after some time or contact support through our contact page.",
+                      "path": "/v1.0/zipcode/lookup",
+                      "status": 503,
+                      "timestamp": "2026-12-24T07:08:44.101Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Gateway Timeout: the request timed out. Retry the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "timeout": {
+                    "summary": "Request is timed-out. Please contact support through our contact page.",
+                    "value": {
+                      "message": "Request is timed-out. Please contact support through our contact page.",
+                      "path": "/v1.0/zipcode/lookup",
+                      "status": 504,
+                      "timestamp": "2026-12-24T07:08:44.101Z"
+                    }
+                  }
+                }
               }
             }
           }
@@ -213,12 +605,14 @@
     "schemas": {
       "ZipcodeLookupResponse": {
         "type": "object",
-        "description": "ZIP code lookup result containing an array of matched postal codes with location details.",
-        "required": ["results"],
+        "description": "The places on record for the codes found.",
+        "required": [
+          "results"
+        ],
         "properties": {
           "results": {
             "type": "array",
-            "description": "Array of matched ZIP code results. Codes with no match are omitted, so this array can be shorter than the requested codes list.",
+            "description": "One entry for each place matched, sorted by code. Codes that are not found are left out.",
             "items": {
               "$ref": "#/components/schemas/ZipResultItem"
             }
@@ -227,75 +621,91 @@
       },
       "ZipResultItem": {
         "type": "object",
-        "description": "A ZIP code result containing location details.",
+        "description": "One place that uses the code.",
         "required": [
           "code",
           "country_code",
           "region",
           "region_code",
           "city",
+          "locality",
           "latitude",
           "longitude"
         ],
         "properties": {
           "code": {
             "type": "string",
-            "description": "Postal/ZIP code of the location."
+            "description": "The postal code in its standard form. A UK postcode sent as sw1a1aa is returned as SW1A 1AA."
           },
           "country_code": {
             "type": "string",
             "description": "Country code in ISO 3166-1 alpha-2 format."
           },
           "region": {
-            "type": "string",
-            "description": "Region, state, or province associated with the postal code."
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "State, province or region. null when it is not on record."
           },
           "region_code": {
-            "type": "string",
-            "description": "Region code or abbreviation."
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Short code of the region, such as CA. null when it is not on record."
           },
           "city": {
             "type": "string",
-            "description": "City associated with the postal code."
+            "description": "City on record for the code. For some US codes this is the county: 10001 returns New York County."
           },
           "locality": {
-            "type": "string",
-            "description": "Locality or neighborhood associated with the postal code. Can be an empty string when no locality-level data exists."
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Neighborhood or smaller place inside the city. null when it is not on record."
           },
           "latitude": {
             "type": "number",
-            "format": "float",
-            "description": "Latitude coordinate of the postal code location."
+            "format": "double",
+            "description": "Latitude of the point on record for the code."
           },
           "longitude": {
             "type": "number",
-            "format": "float",
-            "description": "Longitude coordinate of the postal code location."
+            "format": "double",
+            "description": "Longitude of the point on record for the code."
           }
         }
       },
       "BulkZipRequest": {
         "type": "object",
-        "description": "Request body for bulk ZIP/postal code lookup.",
-        "required": ["codes"],
+        "description": "Request body for a bulk lookup.",
+        "required": [
+          "codes"
+        ],
         "properties": {
           "codes": {
             "type": "array",
-            "description": "Array of ZIP or postal codes to look up. Maximum 100 codes per request.",
+            "description": "ZIP or postal codes to look up, up to 100. Send them as strings so leading zeros are kept. A repeated code is returned and charged once.",
             "items": {
               "type": "string"
-            }
+            },
+            "minItems": 1,
+            "maxItems": 100
           },
           "country": {
             "type": "string",
-            "description": "ISO 3166-1 alpha-2 country code to limit the search to. Applies to every code in the batch."
+            "description": "Two-letter ISO 3166-1 alpha-2 country code that applies to every code. It is read from the body only: in the query string it is ignored. Leave it out to get the matches from every country."
           }
         }
       },
       "ErrorResponse": {
         "type": "object",
         "description": "Standard error envelope returned by the API on failed requests.",
-        "required": ["message"],
+        "required": [
+          "message"
+        ],
         "properties": {
           "error": {
             "type": "string",
