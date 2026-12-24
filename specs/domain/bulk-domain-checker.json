@@ -21,7 +21,7 @@
       "post": {
         "tags": ["Domain APIs"],
         "summary": "Check the availability of multiple domains in a single request.",
-        "description": "Perform Bulk Domain Availability checks using a list of domains. Supports upto `100 Domains Per Request`.",
+        "description": "Check the availability of a list of domains. Up to `100 entries per request`, counted before repeats are removed. Each entry is trimmed, lowercased, reduced from a URL or subdomain to the registrable domain and converted to Punycode when it is internationalised. The same text sent twice returns one result. Two spellings of one domain return two results and are billed as two.",
         "operationId": "checkBulkDomainAvailability",
         "parameters": [
           {
@@ -44,7 +44,7 @@
               "enum": ["dns", "whois"],
               "default": "dns"
             },
-            "description": "Data source: dns (default) or whois. The value must be lowercase. whois can also return expiry_date and domain_status, and the two sources can disagree on availability itself: a name dns reports as AVAILABLE can be UNAVAILABLE in whois."
+            "description": "Data source: dns (default) or whois. whois can also return expiry_date and domain_status, and the two sources can disagree on availability itself: a name dns reports as AVAILABLE can be UNAVAILABLE in whois."
           }
         ],
         "requestBody": {
@@ -71,7 +71,7 @@
         },
         "responses": {
           "200": {
-            "description": "Success: every domain was processed. Order is not guaranteed; duplicates and blank entries are removed.",
+            "description": "Success: every domain was processed. Order is not guaranteed. Exact duplicates return one result, and empty strings sent with other names are skipped.",
             "content": {
               "application/json": {
                 "schema": {
@@ -163,7 +163,7 @@
             }
           },
           "206": {
-            "description": "Partial Success: one or more domains could not be processed (status false, availability UNKNOWN). Returned even when all of them fail.",
+            "description": "Partial Success: one or more domains could not be processed (status false, availability UNKNOWN). Returned even when all of them fail. Failed domains are not billed and carry a message with the reason.",
             "content": {
               "application/json": {
                 "schema": {
@@ -184,6 +184,7 @@
                         {
                           "domain": "notadomain",
                           "availability": "UNKNOWN",
+                          "message": "We are not providing the whois of this domain extension (notadomain)",
                           "status": false
                         },
                         {
@@ -195,6 +196,7 @@
                         {
                           "domain": "test.an",
                           "availability": "UNKNOWN",
+                          "message": "We are not providing the whois of this domain extension (an)",
                           "status": false
                         }
                       ]
@@ -207,17 +209,25 @@
                         {
                           "domain": "notadomain",
                           "availability": "UNKNOWN",
+                          "message": "We are not providing the whois of this domain extension (notadomain)",
                           "status": false
                         },
                         {
                           "domain": "test.an",
                           "availability": "UNKNOWN",
+                          "message": "We are not providing the whois of this domain extension (an)",
                           "status": false
                         }
                       ]
                     }
                   }
                 }
+              },
+              "application/xml": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "<BulkDomainAvailabilityResponse><bulk_domain_availability_response><domainAvailableResponse><domain>notadomain</domain><availability>UNKNOWN</availability><message>We are not providing the whois of this domain extension (notadomain)</message><status>false</status></domainAvailableResponse><domainAvailableResponse><domain>nasa.gov</domain><availability>UNAVAILABLE</availability><status>true</status><lifecycle_stage>registered</lifecycle_stage></domainAvailableResponse></bulk_domain_availability_response></BulkDomainAvailabilityResponse>"
               }
             },
             "headers": {
@@ -294,7 +304,7 @@
             }
           },
           "401": {
-            "description": "Unauthorized: the API key is invalid.",
+            "description": "Unauthorized: the API key is invalid, or the request IP is blocked.",
             "content": {
               "application/json": {
                 "schema": {
@@ -310,6 +320,15 @@
                       "message": "Provided API key is invalid. [For Technical Support: support@apifreaks.com]",
                       "path": "/v2.0/domain/availability"
                     }
+                  },
+                  "ipBlocked": {
+                    "summary": "Request IP is blocked",
+                    "value": {
+                      "message": "The Request IP is blocked to access this API.",
+                      "path": "/v2.0/domain/availability",
+                      "status": 401,
+                      "timestamp": "2026-12-24T07:08:44.101Z"
+                    }
                   }
                 }
               }
@@ -317,6 +336,132 @@
             "headers": {
               "X-AF-Credits-Cost": {
                 "$ref": "#/components/headers/X-AF-Credits-Cost"
+              }
+            }
+          },
+          "402": {
+            "description": "Payment Required: no credits left, or no active plan. The request is not served.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "oneOffCreditsUsed": {
+                    "summary": "One-off Credits limit reached. Please buy subscription credits or add one-off credits to use APIFreaks.",
+                    "value": {
+                      "error": "API Access Exception",
+                      "message": "One-off Credits limit reached. Please buy subscription credits or add one-off credits to use APIFreaks.",
+                      "path": "/v2.0/domain/availability",
+                      "status": 402,
+                      "timestamp": "2026-12-23T12:10:28.661Z"
+                    }
+                  },
+                  "subscriptionCreditsUsed": {
+                    "summary": "Subscription credits allowed limit exceeded. Please buy new plan or add one-off credits for using APIFreaks.",
+                    "value": {
+                      "error": "API Access Exception",
+                      "message": "Subscription credits allowed limit exceeded. Please buy new plan or add one-off credits for using APIFreaks.",
+                      "path": "/v2.0/domain/availability",
+                      "status": 402,
+                      "timestamp": "2026-12-23T12:10:28.661Z"
+                    }
+                  },
+                  "surchargeCreditsUsed": {
+                    "summary": "Subscription surcharge credits limit exceeded. Please buy new plan or add one-off credits for using APIFreaks.",
+                    "value": {
+                      "error": "API Access Exception",
+                      "message": "Subscription surcharge credits limit exceeded. Please buy new plan or add one-off credits for using APIFreaks.",
+                      "path": "/v2.0/domain/availability",
+                      "status": 402,
+                      "timestamp": "2026-12-23T12:10:28.661Z"
+                    }
+                  },
+                  "subscriptionDeactivated": {
+                    "summary": "Credits subscription is deactivated. Please buy new plan or add one-off credits for using APIFreaks. For technical support, use our contact page.",
+                    "value": {
+                      "message": "Credits subscription is deactivated. Please buy new plan or add one-off credits for using APIFreaks. For technical support, use our contact page.",
+                      "path": "/v2.0/domain/availability",
+                      "status": 402,
+                      "timestamp": "2026-12-24T07:08:44.101Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: the account, its credits or its role are not allowed to use this endpoint.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "orgRestricted": {
+                    "summary": "Organization admin restricted you to use this API endpoint.",
+                    "value": {
+                      "message": "Organization admin restricted you to use this API endpoint.",
+                      "path": "/v2.0/domain/availability",
+                      "status": 403,
+                      "timestamp": "2026-12-23T12:10:28.661Z"
+                    }
+                  },
+                  "roleNotAllowed": {
+                    "summary": "Your current account role does not have permission to access this endpoint. Please contact your administrator or support if you believe this is an error.",
+                    "value": {
+                      "message": "Your current account role does not have permission to access this endpoint. Please contact your administrator or support if you believe this is an error.",
+                      "path": "/v2.0/domain/availability",
+                      "status": 403,
+                      "timestamp": "2026-12-23T12:10:28.661Z"
+                    }
+                  },
+                  "accountInactive": {
+                    "summary": "Your account is not active. For technical support, use our contact page.",
+                    "value": {
+                      "message": "Your account is not active. For technical support, use our contact page.",
+                      "path": "/v2.0/domain/availability",
+                      "status": 403,
+                      "timestamp": "2026-12-24T07:08:44.101Z"
+                    }
+                  },
+                  "requestBlocked": {
+                    "summary": "Your request has been blocked due to unusual activity. Please contact support through our contact page for assistance.",
+                    "value": {
+                      "message": "Your request has been blocked due to unusual activity. Please contact support through our contact page for assistance.",
+                      "path": "/v2.0/domain/availability",
+                      "status": 403,
+                      "timestamp": "2026-12-24T07:08:44.101Z"
+                    }
+                  },
+                  "oneOffCreditsInactive": {
+                    "summary": "One-off Credits are not active. Contact support through our contact page.",
+                    "value": {
+                      "message": "One-off Credits are not active. Contact support through our contact page.",
+                      "path": "/v2.0/domain/availability",
+                      "status": 403,
+                      "timestamp": "2026-12-24T07:08:44.101Z"
+                    }
+                  },
+                  "subscriptionInactive": {
+                    "summary": "Credits subscription is not active. Contact support through our contact page.",
+                    "value": {
+                      "message": "Credits subscription is not active. Contact support through our contact page.",
+                      "path": "/v2.0/domain/availability",
+                      "status": 403,
+                      "timestamp": "2026-12-24T07:08:44.101Z"
+                    }
+                  },
+                  "surchargeInactive": {
+                    "summary": "Subscription surcharge credits is inactive. Contact support through our contact page.",
+                    "value": {
+                      "message": "Subscription surcharge credits is inactive. Contact support through our contact page.",
+                      "path": "/v2.0/domain/availability",
+                      "status": 403,
+                      "timestamp": "2026-12-24T07:08:44.101Z"
+                    }
+                  }
+                }
               }
             }
           },
@@ -400,6 +545,111 @@
                 "$ref": "#/components/headers/X-AF-Credits-Cost"
               }
             }
+          },
+          "429": {
+            "description": "Too Many Requests: slow down and retry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "concurrency": {
+                    "summary": "Please slow down. Allowed Maximum concurrent request limit has been reached.",
+                    "value": {
+                      "message": "Please slow down. Allowed Maximum concurrent request limit has been reached.",
+                      "path": "/v2.0/domain/availability",
+                      "status": 429,
+                      "timestamp": "2026-12-23T12:10:28.661Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error: retry, and contact support if it persists.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "serverError": {
+                    "summary": "Internal Server Error occurred. For technical support, use our contact page.",
+                    "value": {
+                      "message": "Internal Server Error occurred. For technical support, use our contact page.",
+                      "path": "/v2.0/domain/availability",
+                      "status": 500,
+                      "timestamp": "2026-12-24T07:08:44.101Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Bad Gateway: an upstream service could not be reached. Retry in a moment.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "badGateway": {
+                    "summary": "Bad Gateway. We are having trouble reaching an upstream service. Please try again in a moment.",
+                    "value": {
+                      "message": "Bad Gateway. We are having trouble reaching an upstream service. Please try again in a moment.",
+                      "path": "/v2.0/domain/availability",
+                      "status": 502,
+                      "timestamp": "2026-12-24T07:08:44.101Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable: retry after some time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "unavailable": {
+                    "summary": "Service is unavailable. Please try after some time or contact support through our contact page.",
+                    "value": {
+                      "message": "Service is unavailable. Please try after some time or contact support through our contact page.",
+                      "path": "/v2.0/domain/availability",
+                      "status": 503,
+                      "timestamp": "2026-12-24T07:08:44.101Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Gateway Timeout: the request timed out. Retry the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "timeout": {
+                    "summary": "Request is timed-out. Please contact support through our contact page.",
+                    "value": {
+                      "message": "Request is timed-out. Please contact support through our contact page.",
+                      "path": "/v2.0/domain/availability",
+                      "status": 504,
+                      "timestamp": "2026-12-24T07:08:44.101Z"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -438,7 +688,7 @@
       },
       "DnsBulkResponse": {
         "type": "object",
-        "description": "source=dns. One result per unique domain, in no guaranteed order.",
+        "description": "source=dns. One result per distinct entry, in no guaranteed order.",
         "required": ["bulk_domain_availability_response"],
         "properties": {
           "bulk_domain_availability_response": {
@@ -456,7 +706,7 @@
         "properties": {
           "domain": {
             "type": "string",
-            "description": "The domain that was checked. Internationalised names are returned in Punycode."
+            "description": "The registrable domain that was checked, in lowercase, which can differ from the text sent. Internationalised names are returned in Punycode."
           },
           "availability": {
             "type": "string",
@@ -471,12 +721,16 @@
           "status": {
             "type": "boolean",
             "description": "Whether this domain was processed. false goes with availability UNKNOWN."
+          },
+          "message": {
+            "type": "string",
+            "description": "Why the domain could not be checked, or Restricted for a restricted domain. Left out otherwise."
           }
         }
       },
       "WhoisBulkResponse": {
         "type": "object",
-        "description": "source=whois. One result per unique domain, in no guaranteed order.",
+        "description": "source=whois. One result per distinct entry, in no guaranteed order.",
         "required": ["bulk_domain_availability_response"],
         "properties": {
           "bulk_domain_availability_response": {
@@ -494,7 +748,7 @@
         "properties": {
           "domain": {
             "type": "string",
-            "description": "The domain that was checked. Internationalised names are returned in Punycode."
+            "description": "The registrable domain that was checked, in lowercase, which can differ from the text sent. Internationalised names are returned in Punycode."
           },
           "availability": {
             "type": "string",
@@ -503,7 +757,13 @@
           },
           "lifecycle_stage": {
             "type": "string",
-            "enum": ["registered", "expired", "redemption", "pending_delete", "restricted"],
+            "enum": [
+              "registered",
+              "expired",
+              "redemption",
+              "pending_delete",
+              "restricted"
+            ],
             "description": "Where an UNAVAILABLE domain is in its lifecycle. Absent when availability is AVAILABLE or UNKNOWN."
           },
           "expiry_date": {
@@ -521,6 +781,10 @@
           "status": {
             "type": "boolean",
             "description": "Whether this domain was processed. false goes with availability UNKNOWN."
+          },
+          "message": {
+            "type": "string",
+            "description": "Why the domain could not be checked, or Restricted for a restricted domain. Left out otherwise."
           }
         }
       },

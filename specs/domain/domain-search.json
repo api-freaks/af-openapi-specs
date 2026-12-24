@@ -41,7 +41,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Domain name to check, in lowercase (uppercase is rejected with 400). A full URL or subdomain is reduced to the registrable domain, and internationalised names are returned in Punycode."
+            "description": "Domain name to check. Uppercase letters and surrounding spaces are accepted. A full URL or subdomain is reduced to the registrable domain, and internationalised names are returned in Punycode."
           },
           {
             "name": "source",
@@ -191,7 +191,7 @@
                     }
                   },
                   "invalidDomain": {
-                    "summary": "Unrecognised TLD, uppercase letters, or no TLD",
+                    "summary": "Unrecognised TLD, no TLD, or a port number",
                     "value": {
                       "timestamp": "2026-12-23T05:52:30.000Z",
                       "status": 400,

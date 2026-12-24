@@ -3,6 +3,21 @@
 All notable changes to the `@apifreaks/openapi-specs` package are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Fixed: Bulk Domain Checker API matches the live API
+
+- **Input**: URLs, subdomains, uppercase, surrounding spaces and internationalised names are reduced to the registrable domain with `source=dns` and `source=whois`. `domain` returns that name, not the text sent.
+- **Repeats and blanks**: the same text sent twice returns one result, two spellings of one domain return two and are billed as two, and empty strings sent with other names are skipped. The 100 entry limit counts all of them.
+- **`message`**: added to bulk results. It gives the reason for a failed domain, and `Restricted` for a restricted one.
+- **`source`**: no longer described as lowercase only.
+- **Partial success**: an XML example is added for 206.
+- **Errors listed, from the platform error table**: 401 for a blocked IP, every 402 credit error, the 403 account, credit and role errors, 429, 500, 502, 503 and 504, each with an example body. These were not reproduced.
+
+### Fixed: Domain Availability and Suggestions APIs match the live API
+
+- **`domain`**: uppercase letters and surrounding spaces are accepted. They are no longer listed as a 400.
+
 ## [0.6.2] - 2026-12-24
 
 ### Changed: Domain Reputation API matches the live API
