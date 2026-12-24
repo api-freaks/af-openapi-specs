@@ -3,7 +3,17 @@
 All notable changes to the `@apifreaks/openapi-specs` package are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [0.6.2] - 2026-12-24
+
+### Changed: Domain Reputation API matches the live API
+
+- **`verdict`**: `low_risk`, `malicious` and `unknown` are added to `safe` and `suspicious`. `suspicious` is documented and was not returned in live tests.
+- **`registration` and `backlinks`**: two blocks the API returns and the spec did not have. `backlinks` is left out when backlink data could not be read.
+- **Nullable fields**: `uses_free_ssl`, `has_spf`, `has_dmarc`, `mx_provider`, the SPF policy and record, the DMARC policy, the DKIM `found` flag and `newly_registered` can be `null`.
+- **Value lists**: every trust signal code with its weight, mail issue codes, threat types, trust bands and grades. `grade` is a word, not a letter.
+- **Response**: examples are live responses for a safe domain, a listed phishing domain, an unregistered domain and a partial result, plus XML.
+- **Errors listed, as returned live**: 400 for a missing API key, a missing or blank domain, a single label, an unrecognized TLD, an IP address and a name over 253 characters, plus the XML error body. 401 for an invalid key, 404 and 406.
+- **Errors listed, from the platform error table**: 401 for a blocked IP, every 402 credit error, the 403 account, credit and role errors, 429, 500, 502, 503 and 504, each with an example body. These were not reproduced.
 
 ## [0.6.1] - 2026-12-23
 

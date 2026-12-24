@@ -1,9 +1,9 @@
 {
   "openapi": "3.1.1",
   "info": {
-    "title": "Domain Reputation API - Real-Time Risk Verdict, Trust Score, DGA Detection, and Threat Intelligence for Any Domain",
+    "title": "Domain Reputation API - Risk Verdict, Trust Score and Evidence for Any Domain",
     "version": "1.0.0",
-    "description": "Assess any domain and get a synthesized risk verdict, a weighted trust score, DGA detection, threat intelligence matches, and a full email deliverability check in one call. Every score carries the evidence behind it, and partial data is called out in errors rather than silently dropped. Built for fraud screening, phishing triage, email vetting, brand protection, and threat intel enrichment.",
+    "description": "Assess a domain and get a risk verdict, a trust score from 0 to 100 with every signal behind it, threat matches, a check for generated names, a mail setup check and a recommended action in one response. A lookup that fails is left out of the score and named in errors.",
     "contact": {
       "name": "APIFreaks Support",
       "url": "https://apifreaks.com/contact",
@@ -19,9 +19,11 @@
   "paths": {
     "/domain/reputation": {
       "get": {
-        "tags": ["Domain APIs"],
-        "summary": "Get a real-time risk verdict, trust score, and threat intelligence for any domain.",
-        "description": "The Domain Reputation API assesses a domain and returns a risk verdict, trust score, DGA detection results, threat intelligence matches, email deliverability analysis, and evidence summary. Partial data is flagged in the errors array rather than silently dropped.",
+        "tags": [
+          "Domain APIs"
+        ],
+        "summary": "Get the risk verdict, trust score and evidence for a domain.",
+        "description": "The Domain Reputation API assesses one domain per request. It returns a verdict and a recommended action, the trust score with each signal and its weight, matches with known threats, a check for generated names, the mail setup, registration status and backlinks. An unregistered domain is assessed too, on its past registrations, backlinks and threat matches. Every 200 response is charged, whatever the verdict.",
         "parameters": [
           {
             "name": "format",
@@ -29,10 +31,13 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["json", "xml"],
+              "enum": [
+                "json",
+                "xml"
+              ],
               "default": "json"
             },
-            "description": "Format of the response."
+            "description": "Format of the response. Any other value returns 406."
           },
           {
             "name": "domainName",
@@ -41,7 +46,8 @@
             "schema": {
               "type": "string"
             },
-            "description": "The domain name to assess (e.g. example.com). Must contain at least one dot and be at most 253 characters. Automatically lowercased."
+            "description": "Domain to assess, such as berkeley.edu. A URL, an email address or a trailing dot is reduced to its host. A host name is assessed as given: threat and mail checks use the host, registration age uses its parent domain. Send internationalised names in Punycode, or the page and certificate checks are skipped. IP addresses, unrecognized TLDs, single labels and names over 253 characters return 400.",
+            "example": "berkeley.edu"
           }
         ],
         "responses": {
@@ -53,15 +59,15 @@
                   "$ref": "#/components/schemas/DomainReputationResponse"
                 },
                 "examples": {
-                  "success": {
-                    "summary": "Safe domain (apple.com)",
+                  "safe": {
+                    "summary": "Safe domain: berkeley.edu",
                     "value": {
                       "input": {
-                        "domain": "apple.com"
+                        "domain": "berkeley.edu"
                       },
-                      "assessed_at": "2026-09-08T08:36:23.820181075Z",
+                      "assessed_at": "2026-12-24T07:12:33.579467638Z",
                       "version": "1.0.0",
-                      "processing_time_ms": 1739,
+                      "processing_time_ms": 1130,
                       "risk_category": {
                         "verdict": "safe",
                         "confidence": 0.8,
@@ -76,18 +82,18 @@
                         "is_dga": false,
                         "model": "deterministic_features_v1",
                         "features": {
-                          "domain_length": 5,
-                          "vowel_consonant_ratio": 0.6666666666666666,
-                          "ngram_perplexity": -8.83,
-                          "shannon_entropy": 1.9219280948873623,
+                          "domain_length": 8,
+                          "vowel_consonant_ratio": 0.6,
+                          "ngram_perplexity": -7.918571428571428,
+                          "shannon_entropy": 2.4056390622295662,
                           "digit_letter_ratio": 0.0,
-                          "consonant_streak_max": 3,
+                          "consonant_streak_max": 2,
                           "tld_in_known_dga_set": false
                         },
                         "interpretation": "human_readable"
                       },
                       "trust_signals": {
-                        "trust_score": 72,
+                        "trust_score": 92,
                         "trust_band": "high",
                         "signals": {
                           "positive": [
@@ -108,6 +114,14 @@
                               "confidence": 1.0
                             },
                             {
+                              "code": "dmarc_enforced",
+                              "weight": 5,
+                              "polarity": "positive",
+                              "category": "email_security",
+                              "evidence": "DMARC policy: reject",
+                              "confidence": 1.0
+                            },
+                            {
                               "code": "established_domain",
                               "weight": 10,
                               "polarity": "positive",
@@ -124,13 +138,233 @@
                               "confidence": 1.0
                             },
                             {
-                              "code": "paid_ssl",
-                              "weight": 5,
+                              "code": "valid_ssl",
+                              "weight": 3,
                               "polarity": "positive",
                               "category": "ssl_certificate",
-                              "evidence": "Uses paid SSL certificate",
-                              "confidence": 0.9
+                              "evidence": "Valid SSL certificate",
+                              "confidence": 1.0
                             },
+                            {
+                              "code": "strong_backlink_profile",
+                              "weight": 10,
+                              "polarity": "positive",
+                              "category": "backlinks",
+                              "evidence": "85,717 backlinks from 16,413 referring domains",
+                              "confidence": 0.9
+                            }
+                          ],
+                          "negative": [
+                            {
+                              "code": "free_ssl",
+                              "weight": 1,
+                              "polarity": "negative",
+                              "category": "ssl_certificate",
+                              "evidence": "Uses free SSL certificate",
+                              "confidence": 0.8
+                            }
+                          ],
+                          "neutral": []
+                        },
+                        "indicators": {
+                          "is_newly_registered": false,
+                          "uses_free_extension": false,
+                          "uses_free_ssl": true,
+                          "has_privacy_whois": false,
+                          "ssl_age_days": 15,
+                          "has_dmarc": true,
+                          "has_spf": true,
+                          "redirects_externally": false,
+                          "javascript_obfuscated": false,
+                          "domain_age_days": 15219,
+                          "registrar": null
+                        }
+                      },
+                      "email_deliverability": {
+                        "score": 100,
+                        "grade": "excellent",
+                        "can_receive_email": true,
+                        "authentication": {
+                          "spf": {
+                            "present": true,
+                            "policy": "~all",
+                            "record": "v=spf1 include:_spf.berkeley.edu include:_spf2.berkeley.edu include:_spf.google.com include:_spf.qualtrics.com include:servers.mcsv.net include:spf.mailjet.com a:c.spf.service-now.com ~all"
+                          },
+                          "dkim": {
+                            "found": true,
+                            "selectors_found": [
+                              "google",
+                              "s1",
+                              "s2",
+                              "mailpoet1",
+                              "mailpoet2",
+                              "ngpweb3",
+                              "mail",
+                              "hs1",
+                              "em",
+                              "brevo1",
+                              "mailjet",
+                              "zendesk1",
+                              "zendesk2",
+                              "cm",
+                              "k2",
+                              "k3",
+                              "api",
+                              "sm",
+                              "k1"
+                            ],
+                            "providers_detected": [
+                              "Google Workspace / Gmail",
+                              "Mailpoet",
+                              "Bonterra Tech",
+                              "HubSpot",
+                              "Emercury",
+                              "Brevo (ex SendinBlue)",
+                              "Mailjet",
+                              "Zendesk",
+                              "Campaign Monitor",
+                              "MailChimp",
+                              "Elastic Email",
+                              "SALESmanago"
+                            ],
+                            "note": "Only common selectors are probed; a domain may use a custom selector"
+                          },
+                          "dmarc": {
+                            "present": true,
+                            "policy": "reject",
+                            "reporting_configured": true
+                          }
+                        },
+                        "infrastructure": {
+                          "mx_count": 5,
+                          "mx_records": [
+                            "alt3.aspmx.l.google.com.",
+                            "alt4.aspmx.l.google.com.",
+                            "alt2.aspmx.l.google.com.",
+                            "alt1.aspmx.l.google.com.",
+                            "aspmx.l.google.com."
+                          ],
+                          "mx_provider": "google_workspace",
+                          "null_mx": false
+                        },
+                        "reputation": {
+                          "spam_blacklisted": false,
+                          "newly_registered": false,
+                          "domain_age_days": 15219
+                        },
+                        "issues": [
+                          {
+                            "code": "spf_softfail",
+                            "severity": "low",
+                            "message": "The SPF policy '~all' only soft-fails unauthorized senders",
+                            "recommendation": "Move to '-all' once all legitimate sending sources are listed"
+                          }
+                        ]
+                      },
+                      "registration": {
+                        "status": "registered"
+                      },
+                      "backlinks": {
+                        "found": true,
+                        "matched_domain": "berkeley.edu",
+                        "backlink_count": 85717,
+                        "referring_domains": 16413,
+                        "referrer_link_density": 5.222506549686225
+                      },
+                      "intelligence": {
+                        "ioc_type": "domain",
+                        "ioc_value": "berkeley.edu",
+                        "related_iocs": [
+                          {
+                            "type": "ipv4",
+                            "value": "141.193.213.21",
+                            "confidence": 0.9
+                          },
+                          {
+                            "type": "ipv4",
+                            "value": "141.193.213.20",
+                            "confidence": 0.9
+                          }
+                        ],
+                        "feed_tags": [
+                          "verdict:safe",
+                          "severity:none",
+                          "ns:adns2.berkeley.edu.",
+                          "ns:adns1.berkeley.edu.",
+                          "ns:adns3.berkeley.edu.",
+                          "mx:alt3.aspmx.l.google.com.",
+                          "mx:alt4.aspmx.l.google.com.",
+                          "mx:alt2.aspmx.l.google.com.",
+                          "mx:alt1.aspmx.l.google.com.",
+                          "mx:aspmx.l.google.com."
+                        ],
+                        "stix_pattern": "[domain-name:value = 'berkeley.edu' OR ipv4-addr:value = '141.193.213.21' OR ipv4-addr:value = '141.193.213.20']",
+                        "recommended_action": "allow",
+                        "first_seen": null,
+                        "last_seen": null
+                      },
+                      "evidence_summary": {
+                        "why_flagged": []
+                      },
+                      "errors": []
+                    }
+                  },
+                  "malicious": {
+                    "summary": "Domain listed as phishing: track-icloud.info",
+                    "value": {
+                      "input": {
+                        "domain": "track-icloud.info"
+                      },
+                      "assessed_at": "2026-12-24T07:11:36.360357117Z",
+                      "version": "1.0.0",
+                      "processing_time_ms": 1127,
+                      "risk_category": {
+                        "verdict": "malicious",
+                        "confidence": 1.0,
+                        "primary_threat": "phishing",
+                        "severity": "high",
+                        "threat_types": [
+                          "phishing"
+                        ],
+                        "sources": [
+                          {
+                            "source": "seed_threat_data",
+                            "indicator": "track-icloud.info",
+                            "threat_type": "phishing",
+                            "confidence": 1.0,
+                            "first_seen": "2026-12-24T00:17:57.246422Z",
+                            "last_seen": "2026-12-24T00:17:57.246422Z"
+                          }
+                        ],
+                        "pivot_matches": [
+                          {
+                            "pivot": "mx.all-harmless.domains.track-icloud.info.",
+                            "pivot_type": "mx",
+                            "total_related_threats": 1,
+                            "confidence": 0.6
+                          }
+                        ]
+                      },
+                      "dga_score": {
+                        "score": 0.2,
+                        "is_dga": false,
+                        "model": "deterministic_features_v1",
+                        "features": {
+                          "domain_length": 12,
+                          "vowel_consonant_ratio": 0.5714285714285714,
+                          "ngram_perplexity": -8.763636363636364,
+                          "shannon_entropy": 3.418295834054489,
+                          "digit_letter_ratio": 0.0,
+                          "consonant_streak_max": 2,
+                          "tld_in_known_dga_set": true
+                        },
+                        "interpretation": "human_readable"
+                      },
+                      "trust_signals": {
+                        "trust_score": 0,
+                        "trust_band": "low",
+                        "signals": {
+                          "positive": [
                             {
                               "code": "valid_ssl",
                               "weight": 3,
@@ -142,118 +376,371 @@
                           ],
                           "negative": [
                             {
-                              "code": "privacy_whois",
-                              "weight": 1,
+                              "code": "spf_missing",
+                              "weight": 5,
                               "polarity": "negative",
-                              "category": "whois_privacy",
-                              "evidence": "WHOIS information is privacy-protected",
-                              "confidence": 0.9
+                              "category": "email_security",
+                              "evidence": "No SPF record",
+                              "confidence": 1.0
                             },
                             {
-                              "code": "external_redirect",
-                              "weight": 10,
+                              "code": "dmarc_missing",
+                              "weight": 5,
                               "polarity": "negative",
-                              "category": "content_analysis",
-                              "evidence": "Site redirects visitors to an external domain",
+                              "category": "email_security",
+                              "evidence": "No DMARC record",
+                              "confidence": 1.0
+                            },
+                            {
+                              "code": "newly_registered",
+                              "weight": 15,
+                              "polarity": "negative",
+                              "category": "domain_age",
+                              "evidence": "Domain registered less than 30 days ago",
+                              "confidence": 1.0
+                            },
+                            {
+                              "code": "free_ssl",
+                              "weight": 1,
+                              "polarity": "negative",
+                              "category": "ssl_certificate",
+                              "evidence": "Uses free SSL certificate",
+                              "confidence": 0.8
+                            },
+                            {
+                              "code": "seed_threat_match",
+                              "weight": 30,
+                              "polarity": "negative",
+                              "category": "threat_intel",
+                              "evidence": "Direct match in threat intelligence feeds",
+                              "confidence": 1.0
+                            },
+                            {
+                              "code": "pivot_association",
+                              "weight": 15,
+                              "polarity": "negative",
+                              "category": "threat_intel",
+                              "evidence": "Associated with known threat pivots",
                               "confidence": 0.8
                             }
                           ],
-                          "neutral": []
+                          "neutral": [
+                            {
+                              "code": "no_backlinks",
+                              "weight": 0,
+                              "polarity": "neutral",
+                              "category": "backlinks",
+                              "evidence": "No known backlinks to this domain",
+                              "confidence": 0.5
+                            }
+                          ]
                         },
                         "indicators": {
-                          "is_newly_registered": false,
+                          "is_newly_registered": true,
                           "uses_free_extension": false,
-                          "uses_free_ssl": false,
-                          "has_privacy_whois": true,
-                          "ssl_age_days": 26,
-                          "has_dmarc": true,
-                          "has_spf": true,
-                          "redirects_externally": true,
+                          "uses_free_ssl": true,
+                          "has_privacy_whois": false,
+                          "ssl_age_days": 1,
+                          "has_dmarc": false,
+                          "has_spf": false,
+                          "redirects_externally": false,
                           "javascript_obfuscated": false,
-                          "domain_age_days": 14446,
-                          "registrar": "NOM-IQ Ltd dba Com Laude"
+                          "domain_age_days": 1,
+                          "registrar": "Sav.com, LLC"
                         }
                       },
                       "email_deliverability": {
-                        "score": 95,
-                        "grade": "excellent",
+                        "score": 7,
+                        "grade": "poor",
                         "can_receive_email": true,
                         "authentication": {
                           "spf": {
-                            "present": true,
-                            "policy": "~all",
-                            "record": "v=spf1 include:_spf.apple.com include:_spf-txn.apple.com ~all"
+                            "present": false,
+                            "policy": null,
+                            "record": null
                           },
                           "dkim": {
-                            "found": true,
-                            "selectors_found": ["selector1", "selector2"],
+                            "found": false,
+                            "selectors_found": [],
                             "providers_detected": [],
                             "note": "Only common selectors are probed; a domain may use a custom selector"
                           },
                           "dmarc": {
-                            "present": true,
-                            "policy": "quarantine",
-                            "reporting_configured": true
+                            "present": false,
+                            "policy": null,
+                            "reporting_configured": false
                           }
                         },
                         "infrastructure": {
-                          "mx_count": 6,
-                          "mx_records": [
-                            "mx-in-ma.apple.com.",
-                            "mx-in.g.apple.com.",
-                            "mx-in-rn.apple.com.",
-                            "mx-in-sg.apple.com.",
-                            "mx-in-hfd.apple.com.",
-                            "mx-in-vib.apple.com."
-                          ],
-                          "mx_provider": "self_hosted",
+                          "mx_count": 0,
+                          "mx_records": [],
+                          "mx_provider": null,
                           "null_mx": false
                         },
                         "reputation": {
                           "spam_blacklisted": false,
-                          "newly_registered": false,
-                          "domain_age_days": 14446
+                          "newly_registered": true,
+                          "domain_age_days": 1
                         },
                         "issues": [
                           {
-                            "code": "spf_softfail",
+                            "code": "spf_missing",
+                            "severity": "high",
+                            "message": "No SPF record found — receivers cannot verify which servers may send for this domain",
+                            "recommendation": "Publish a TXT record such as 'v=spf1 include:<your-provider> -all'"
+                          },
+                          {
+                            "code": "dmarc_missing",
+                            "severity": "high",
+                            "message": "No DMARC record found — the domain can be spoofed without consequence",
+                            "recommendation": "Publish '_dmarc.track-icloud.info' TXT 'v=DMARC1; p=none; rua=mailto:...' and tighten the policy over time"
+                          },
+                          {
+                            "code": "dkim_not_found",
                             "severity": "low",
-                            "message": "The SPF policy '~all' only soft-fails unauthorized senders",
-                            "recommendation": "Move to '-all' once all legitimate sending sources are listed"
+                            "message": "No DKIM key found under the common selectors (the domain may use a custom selector)",
+                            "recommendation": "Ensure outgoing mail is DKIM-signed and the public key is published under the selector in use"
+                          },
+                          {
+                            "code": "no_mx_records",
+                            "severity": "high",
+                            "message": "No MX records — mail delivery falls back to the A record, which most senders distrust",
+                            "recommendation": "Publish MX records pointing at the domain's mail servers"
+                          },
+                          {
+                            "code": "newly_registered_domain",
+                            "severity": "medium",
+                            "message": "The domain is less than 30 days old — major providers throttle or distrust new senders",
+                            "recommendation": "Warm the domain up gradually with low volume before bulk sending"
                           }
                         ]
                       },
+                      "registration": {
+                        "status": "registered"
+                      },
+                      "backlinks": {
+                        "found": false,
+                        "matched_domain": null,
+                        "backlink_count": null,
+                        "referring_domains": null,
+                        "referrer_link_density": null
+                      },
                       "intelligence": {
                         "ioc_type": "domain",
-                        "ioc_value": "apple.com",
+                        "ioc_value": "track-icloud.info",
                         "related_iocs": [
                           {
                             "type": "ipv4",
-                            "value": "17.253.144.10",
+                            "value": "172.67.152.14",
+                            "confidence": 0.9
+                          },
+                          {
+                            "type": "ipv4",
+                            "value": "104.21.33.250",
                             "confidence": 0.9
                           },
                           {
                             "type": "ipv6",
-                            "value": "2620:149:af0:0:0:0:0:10",
+                            "value": "2606:4700:3035:0:0:0:6815:21fa",
                             "confidence": 0.9
+                          },
+                          {
+                            "type": "ipv6",
+                            "value": "2606:4700:3031:0:0:0:ac43:980e",
+                            "confidence": 0.9
+                          },
+                          {
+                            "type": "mx",
+                            "value": "mx.all-harmless.domains.track-icloud.info.",
+                            "confidence": 0.6
                           }
                         ],
                         "feed_tags": [
-                          "verdict:safe",
-                          "severity:none",
-                          "ns:d.ns.apple.com.",
-                          "ns:b.ns.apple.com.",
-                          "ns:c.ns.apple.com.",
-                          "ns:a.ns.apple.com.",
-                          "mx:mx-in-ma.apple.com.",
-                          "mx:mx-in.g.apple.com.",
-                          "mx:mx-in-rn.apple.com.",
-                          "mx:mx-in-sg.apple.com.",
-                          "mx:mx-in-hfd.apple.com.",
-                          "mx:mx-in-vib.apple.com."
+                          "verdict:malicious",
+                          "severity:high",
+                          "ns:vera.ns.cloudflare.com.",
+                          "ns:art.ns.cloudflare.com."
                         ],
-                        "stix_pattern": "[domain-name:value = 'apple.com' OR ipv4-addr:value = '17.253.144.10' OR ipv6-addr:value = '2620:149:af0:0:0:0:0:10']",
-                        "recommended_action": "allow",
+                        "stix_pattern": "[domain-name:value = 'track-icloud.info' OR ipv4-addr:value = '172.67.152.14' OR ipv4-addr:value = '104.21.33.250' OR ipv6-addr:value = '2606:4700:3035:0:0:0:6815:21fa' OR ipv6-addr:value = '2606:4700:3031:0:0:0:ac43:980e']",
+                        "recommended_action": "block",
+                        "first_seen": "2026-12-24T00:17:57.246422Z",
+                        "last_seen": "2026-12-24T00:17:57.246422Z"
+                      },
+                      "evidence_summary": {
+                        "why_flagged": [
+                          "Direct match in threat feeds as phishing",
+                          "Pivot mx.all-harmless.domains.track-icloud.info. (mx) linked to 1 malicious domains",
+                          "Low trust score (0/100)"
+                        ]
+                      },
+                      "errors": []
+                    }
+                  },
+                  "notRegistered": {
+                    "summary": "Unregistered domain with a past registration: example.tk",
+                    "value": {
+                      "input": {
+                        "domain": "example.tk"
+                      },
+                      "assessed_at": "2026-12-24T07:12:31.410192602Z",
+                      "version": "1.0.0",
+                      "processing_time_ms": 296,
+                      "risk_category": {
+                        "verdict": "unknown",
+                        "confidence": 0.5,
+                        "primary_threat": null,
+                        "severity": "low",
+                        "threat_types": [],
+                        "sources": [],
+                        "pivot_matches": []
+                      },
+                      "dga_score": {
+                        "score": 0.0,
+                        "is_dga": false,
+                        "model": "deterministic_features_v1",
+                        "features": {
+                          "domain_length": 7,
+                          "vowel_consonant_ratio": 0.75,
+                          "ngram_perplexity": -9.22,
+                          "shannon_entropy": 2.5216406363433186,
+                          "digit_letter_ratio": 0.0,
+                          "consonant_streak_max": 3,
+                          "tld_in_known_dga_set": false
+                        },
+                        "interpretation": "human_readable"
+                      },
+                      "trust_signals": {
+                        "trust_score": 55,
+                        "trust_band": "medium",
+                        "signals": {
+                          "positive": [
+                            {
+                              "code": "previous_lifetime",
+                              "weight": 5,
+                              "polarity": "positive",
+                              "category": "registration_history",
+                              "evidence": "Held for over 2 years: longest past registration lasted 1,095 days",
+                              "confidence": 0.7
+                            }
+                          ],
+                          "negative": [],
+                          "neutral": [
+                            {
+                              "code": "domain_not_registered",
+                              "weight": 0,
+                              "polarity": "neutral",
+                              "category": "registration_history",
+                              "evidence": "Domain is not registered — DNS, SSL and content signals do not apply",
+                              "confidence": 1.0
+                            },
+                            {
+                              "code": "unregistered_domain_with_backlinks",
+                              "weight": 0,
+                              "polarity": "neutral",
+                              "category": "backlinks",
+                              "evidence": "Unregistered with 7 backlinks from 7 referring domains",
+                              "confidence": 0.5
+                            }
+                          ]
+                        },
+                        "indicators": {
+                          "is_newly_registered": null,
+                          "uses_free_extension": true,
+                          "uses_free_ssl": null,
+                          "has_privacy_whois": false,
+                          "ssl_age_days": null,
+                          "has_dmarc": null,
+                          "has_spf": null,
+                          "redirects_externally": false,
+                          "javascript_obfuscated": false,
+                          "domain_age_days": null,
+                          "registrar": null
+                        }
+                      },
+                      "email_deliverability": {
+                        "score": 17,
+                        "grade": "poor",
+                        "can_receive_email": false,
+                        "authentication": {
+                          "spf": {
+                            "present": false,
+                            "policy": null,
+                            "record": null
+                          },
+                          "dkim": {
+                            "found": false,
+                            "selectors_found": [],
+                            "providers_detected": [],
+                            "note": "Only common selectors are probed; a domain may use a custom selector"
+                          },
+                          "dmarc": {
+                            "present": false,
+                            "policy": null,
+                            "reporting_configured": false
+                          }
+                        },
+                        "infrastructure": {
+                          "mx_count": 0,
+                          "mx_records": [],
+                          "mx_provider": null,
+                          "null_mx": false
+                        },
+                        "reputation": {
+                          "spam_blacklisted": false,
+                          "newly_registered": null,
+                          "domain_age_days": null
+                        },
+                        "issues": [
+                          {
+                            "code": "spf_missing",
+                            "severity": "high",
+                            "message": "No SPF record found — receivers cannot verify which servers may send for this domain",
+                            "recommendation": "Publish a TXT record such as 'v=spf1 include:<your-provider> -all'"
+                          },
+                          {
+                            "code": "dmarc_missing",
+                            "severity": "high",
+                            "message": "No DMARC record found — the domain can be spoofed without consequence",
+                            "recommendation": "Publish '_dmarc.example.tk' TXT 'v=DMARC1; p=none; rua=mailto:...' and tighten the policy over time"
+                          },
+                          {
+                            "code": "dkim_not_found",
+                            "severity": "low",
+                            "message": "No DKIM key found under the common selectors (the domain may use a custom selector)",
+                            "recommendation": "Ensure outgoing mail is DKIM-signed and the public key is published under the selector in use"
+                          },
+                          {
+                            "code": "no_mx_records",
+                            "severity": "high",
+                            "message": "No MX records and no fallback A record — this domain cannot receive email",
+                            "recommendation": "Publish MX records pointing at the domain's mail servers"
+                          }
+                        ]
+                      },
+                      "registration": {
+                        "status": "not_registered",
+                        "past_registrations": 1,
+                        "first_registered": "2021-01-01",
+                        "last_registration_ended": "2024-01-01",
+                        "longest_registration_days": 1095
+                      },
+                      "backlinks": {
+                        "found": true,
+                        "matched_domain": "example.tk",
+                        "backlink_count": 7,
+                        "referring_domains": 7,
+                        "referrer_link_density": 1.0
+                      },
+                      "intelligence": {
+                        "ioc_type": "domain",
+                        "ioc_value": "example.tk",
+                        "related_iocs": [],
+                        "feed_tags": [
+                          "verdict:unknown",
+                          "severity:low"
+                        ],
+                        "stix_pattern": "[domain-name:value = 'example.tk']",
+                        "recommended_action": "monitor",
                         "first_seen": null,
                         "last_seen": null
                       },
@@ -263,29 +750,232 @@
                       "errors": []
                     }
                   },
-                  "partialData": {
-                    "summary": "Partial data (WHOIS lookup failed)",
+                  "partial": {
+                    "summary": "One lookup failed and is named in errors: usps.gov",
                     "value": {
                       "input": {
-                        "domain": "apifreaks.com"
+                        "domain": "usps.gov"
                       },
+                      "assessed_at": "2026-12-24T08:25:15.226070693Z",
+                      "version": "1.0.0",
+                      "processing_time_ms": 3287,
                       "risk_category": {
                         "verdict": "safe",
-                        "confidence": 0.7,
-                        "severity": "none"
+                        "confidence": 0.8,
+                        "primary_threat": null,
+                        "severity": "none",
+                        "threat_types": [],
+                        "sources": [],
+                        "pivot_matches": []
+                      },
+                      "dga_score": {
+                        "score": 0.15,
+                        "is_dga": false,
+                        "model": "deterministic_features_v1",
+                        "features": {
+                          "domain_length": 4,
+                          "vowel_consonant_ratio": 0.3333333333333333,
+                          "ngram_perplexity": -10.0,
+                          "shannon_entropy": 1.5,
+                          "digit_letter_ratio": 0.0,
+                          "consonant_streak_max": 3,
+                          "tld_in_known_dga_set": false
+                        },
+                        "interpretation": "human_readable"
                       },
                       "trust_signals": {
-                        "trust_score": 70,
+                        "trust_score": 79,
                         "trust_band": "high",
+                        "signals": {
+                          "positive": [
+                            {
+                              "code": "spf_configured",
+                              "weight": 5,
+                              "polarity": "positive",
+                              "category": "email_security",
+                              "evidence": "SPF record found",
+                              "confidence": 1.0
+                            },
+                            {
+                              "code": "spf_strict",
+                              "weight": 3,
+                              "polarity": "positive",
+                              "category": "email_security",
+                              "evidence": "SPF policy: -all",
+                              "confidence": 1.0
+                            },
+                            {
+                              "code": "dmarc_present",
+                              "weight": 5,
+                              "polarity": "positive",
+                              "category": "email_security",
+                              "evidence": "DMARC record present",
+                              "confidence": 1.0
+                            },
+                            {
+                              "code": "dmarc_enforced",
+                              "weight": 5,
+                              "polarity": "positive",
+                              "category": "email_security",
+                              "evidence": "DMARC policy: reject",
+                              "confidence": 1.0
+                            },
+                            {
+                              "code": "established_domain",
+                              "weight": 10,
+                              "polarity": "positive",
+                              "category": "domain_age",
+                              "evidence": "Domain age > 2 years",
+                              "confidence": 1.0
+                            },
+                            {
+                              "code": "mature_domain",
+                              "weight": 5,
+                              "polarity": "positive",
+                              "category": "domain_age",
+                              "evidence": "Domain age > 5 years",
+                              "confidence": 1.0
+                            },
+                            {
+                              "code": "established_backlink_profile",
+                              "weight": 7,
+                              "polarity": "positive",
+                              "category": "backlinks",
+                              "evidence": "11,392 backlinks from 2,068 referring domains",
+                              "confidence": 0.8
+                            }
+                          ],
+                          "negative": [
+                            {
+                              "code": "no_ssl",
+                              "weight": 10,
+                              "polarity": "negative",
+                              "category": "ssl_certificate",
+                              "evidence": "No SSL certificate",
+                              "confidence": 1.0
+                            },
+                            {
+                              "code": "privacy_whois",
+                              "weight": 1,
+                              "polarity": "negative",
+                              "category": "whois_privacy",
+                              "evidence": "WHOIS information is privacy-protected",
+                              "confidence": 0.9
+                            }
+                          ],
+                          "neutral": [
+                            {
+                              "code": "content_unavailable",
+                              "weight": 0,
+                              "polarity": "neutral",
+                              "category": "content_analysis",
+                              "evidence": "Content fetch failed — redirect/JavaScript signals skipped",
+                              "confidence": 0.0
+                            }
+                          ]
+                        },
                         "indicators": {
-                          "is_newly_registered": null,
-                          "has_privacy_whois": null,
-                          "domain_age_days": null,
-                          "registrar": null
+                          "is_newly_registered": false,
+                          "uses_free_extension": false,
+                          "uses_free_ssl": null,
+                          "has_privacy_whois": true,
+                          "ssl_age_days": null,
+                          "has_dmarc": true,
+                          "has_spf": true,
+                          "redirects_externally": false,
+                          "javascript_obfuscated": false,
+                          "domain_age_days": 10675,
+                          "registrar": "get.gov"
                         }
                       },
-                      "errors": ["WHOIS lookup failed"]
+                      "email_deliverability": {
+                        "score": 100,
+                        "grade": "excellent",
+                        "can_receive_email": true,
+                        "authentication": {
+                          "spf": {
+                            "present": true,
+                            "policy": "-all",
+                            "record": "v=spf1 ip4:56.0.84.0/24 ip4:56.0.103.0/24 ip4:56.0.143.0/24 ip4:56.0.146.0/24 ip4:56.0.86.0/24 include:spf.protection.outlook.com -all"
+                          },
+                          "dkim": {
+                            "found": true,
+                            "selectors_found": [
+                              "k2",
+                              "k3"
+                            ],
+                            "providers_detected": [
+                              "MailChimp"
+                            ],
+                            "note": "Only common selectors are probed; a domain may use a custom selector"
+                          },
+                          "dmarc": {
+                            "present": true,
+                            "policy": "reject",
+                            "reporting_configured": true
+                          }
+                        },
+                        "infrastructure": {
+                          "mx_count": 2,
+                          "mx_records": [
+                            "mxb-0038fd02.gslb.gpphosted.com.",
+                            "mxa-0038fd02.gslb.gpphosted.com."
+                          ],
+                          "mx_provider": "other",
+                          "null_mx": false
+                        },
+                        "reputation": {
+                          "spam_blacklisted": false,
+                          "newly_registered": false,
+                          "domain_age_days": 10675
+                        },
+                        "issues": []
+                      },
+                      "registration": {
+                        "status": "registered"
+                      },
+                      "backlinks": {
+                        "found": true,
+                        "matched_domain": "usps.gov",
+                        "backlink_count": 11392,
+                        "referring_domains": 2068,
+                        "referrer_link_density": 5.508704061895552
+                      },
+                      "intelligence": {
+                        "ioc_type": "domain",
+                        "ioc_value": "usps.gov",
+                        "related_iocs": [],
+                        "feed_tags": [
+                          "verdict:safe",
+                          "severity:none",
+                          "ns:dns141.usps.com.",
+                          "ns:dns082.usps.com.",
+                          "mx:mxb-0038fd02.gslb.gpphosted.com.",
+                          "mx:mxa-0038fd02.gslb.gpphosted.com."
+                        ],
+                        "stix_pattern": "[domain-name:value = 'usps.gov']",
+                        "recommended_action": "allow",
+                        "first_seen": null,
+                        "last_seen": null
+                      },
+                      "evidence_summary": {
+                        "why_flagged": []
+                      },
+                      "errors": [
+                        "Content lookup failed"
+                      ]
                     }
+                  }
+                }
+              },
+              "application/xml": {
+                "schema": {
+                  "$ref": "#/components/schemas/DomainReputationResponse"
+                },
+                "examples": {
+                  "malicious": {
+                    "summary": "format=xml",
+                    "value": "<domain_reputation><input><domain>furestaq.com</domain></input><assessed_at>2026-12-24T07:12:37.425299038Z</assessed_at><version>1.0.0</version><processing_time_ms>1413</processing_time_ms><risk_category><verdict>malicious</verdict><confidence>1.0</confidence><primary_threat>phishing</primary_threat><severity>high</severity><threat_types><threat_types>phishing</threat_types></threat_types><sources><sources><source>seed_threat_data</source><indicator>furestaq.com</indicator><threat_type>phishing</threat_type><confidence>1.0</confidence><first_seen>2026-08-31T00:15:31.346917Z</first_seen><last_seen>2026-12-24T00:18:06.894974Z</last_seen></sources></sources><pivot_matches/></risk_category><dga_score><score>0.0</score><is_dga>false</is_dga><model>deterministic_features_v1</model><features><domain_length>8</domain_length><vowel_consonant_ratio>0.6</vowel_consonant_ratio><ngram_perplexity>-7.192857142857143</ngram_perplexity><shannon_entropy>3.0</shannon_entropy><digit_letter_ratio>0.0</digit_letter_ratio><consonant_streak_max>2</consonant_streak_max><tld_in_known_dga_set>false</tld_in_known_dga_set></features><interpretation>human_readable</interpretation></dga_score><trust_signals><trust_score>11</trust_score><trust_band>low</trust_band><signals><positive><positive><code>valid_ssl</code><weight>3</weight><polarity>positive</polarity><category>ssl_certificate</category><evidence>Valid SSL certificate</evidence><confidence>1.0</confidence></positive></positive><negative><negative><code>spf_missing</code><weight>5</weight><polarity>negative</polarity><category>email_security</category><evidence>No SPF record</evidence><confidence>1.0</confidence></negative><negative><code>dmarc_missing</code><weight>5</weight><polarity>negative</polarity><category>email_security</category><evidence>No DMARC record</evidence><confidence>1.0</confidence></negative><negative><code>free_ssl</code><weight>1</weight><polarity>negative</polarity><category>ssl_certificate</category><evidence>Uses free SSL certificate</evidence><confidence>0.8</confidence></negative><negative><code>privacy_whois</code><weight>1</weight><polarity>negative</polarity><category>whois_privacy</category><evidence>WHOIS information is privacy-protected</evidence><confidence>0.9</confidence></negative><negative><code>seed_threat_match</code><weight>30</weight><polarity>negative</polarity><category>threat_intel</category><evidence>Direct match in threat intelligence feeds</evidence><confidence>1.0</confidence></negative></negative><neutral><neutral><code>no_backlinks</code><weight>0</weight><polarity>neutral</polarity><category>backlinks</category><evidence>No known backlinks to this domain</evidence><confidence>0.5</confidence></neutral></neutral></signals><indicators><is_newly_registered>false</is_newly_registered><uses_free_extension>false</uses_free_extension><uses_free_ssl>true</uses_free_ssl><has_privacy_whois>true</has_privacy_whois><ssl_age_days>1</ssl_age_days><has_dmarc>false</has_dmarc><has_spf>false</has_spf><redirects_externally>false</redirects_externally><javascript_obfuscated>false</javascript_obfuscated><domain_age_days>116</domain_age_days><registrar>DYNADOT LLC</registrar></indicators></trust_signals><email_deliverability><score>17</score><grade>poor</grade><can_receive_email>true</can_receive_email><authentication><spf><present>false</present><policy/><record/></spf><dkim><found>false</found><selectors_found/><providers_detected/><note>Only common selectors are probed; a domain may use a custom selector</note></dkim><dmarc><present>false</present><policy/><reporting_configured>false</reporting_configured></dmarc></authentication><infrastructure><mx_count>0</mx_count><mx_records/><mx_provider/><null_mx>false</null_mx></infrastructure><reputation><spam_blacklisted>false</spam_blacklisted><newly_registered>false</newly_registered><domain_age_days>116</domain_age_days></reputation><issues><issues><code>spf_missing</code><severity>high</severity><message>No SPF record found — receivers cannot verify which servers may send for this domain</message><recommendation>Publish a TXT record such as 'v=spf1 include:&lt;your-provider> -all'</recommendation></issues><issues><code>dmarc_missing</code><severity>high</severity><message>No DMARC record found — the domain can be spoofed without consequence</message><recommendation>Publish '_dmarc.furestaq.com' TXT 'v=DMARC1; p=none; rua=mailto:...' and tighten the policy over time</recommendation></issues><issues><code>dkim_not_found</code><severity>low</severity><message>No DKIM key found under the common selectors (the domain may use a custom selector)</message><recommendation>Ensure outgoing mail is DKIM-signed and the public key is published under the selector in use</recommendation></issues><issues><code>no_mx_records</code><severity>high</severity><message>No MX records — mail delivery falls back to the A record, which most senders distrust</message><recommendation>Publish MX records pointing at the domain's mail servers</recommendation></issues></issues></email_deliverability><registration><status>registered</status></registration><backlinks><found>false</found><matched_domain/><backlink_count/><referring_domains/><referrer_link_density/></backlinks><intelligence><ioc_type>domain</ioc_type><ioc_value>furestaq.com</ioc_value><related_iocs><related_iocs><type>ipv4</type><value>198.13.158.16</value><confidence>0.9</confidence></related_iocs></related_iocs><feed_tags><feed_tags>verdict:malicious</feed_tags><feed_tags>severity:high</feed_tags><feed_tags>ns:ns1.dyna-ns.net.</feed_tags><feed_tags>ns:ns2.dyna-ns.net.</feed_tags></feed_tags><stix_pattern>[domain-name:value = 'furestaq.com' OR ipv4-addr:value = '198.13.158.16']</stix_pattern><recommended_action>block</recommended_action><first_seen>2026-08-31T00:15:31.346917Z</first_seen><last_seen>2026-12-24T00:18:06.894974Z</last_seen></intelligence><evidence_summary><why_flagged><why_flagged>Direct match in threat feeds as phishing</why_flagged><why_flagged>Low trust score (11/100)</why_flagged></why_flagged></evidence_summary><errors/></domain_reputation>"
                   }
                 }
               }
@@ -297,32 +987,93 @@
             }
           },
           "400": {
-            "description": "Bad Request – Invalid or missing domainName parameter",
+            "description": "Bad Request: missing API key, or a missing or invalid domainName. No credits are charged.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 },
                 "examples": {
-                  "invalidDomain": {
-                    "summary": "Invalid domain parameter",
+                  "missingApiKey": {
+                    "summary": "No API key in the header or query string",
                     "value": {
-                      "error": "Invalid Domain Exception",
-                      "message": "Please provide a valid domain name in the \"domainName\" parameter.",
+                      "error": "Invalid Param Exception",
+                      "message": "Please provide apiKey",
                       "path": "/v1.0/domain/reputation",
                       "status": 400,
-                      "timestamp": "2026-09-08T12:00:00.000Z"
+                      "timestamp": "2026-12-24T07:08:43.476Z"
                     }
                   },
                   "missingDomain": {
-                    "summary": "Missing domainName parameter",
+                    "summary": "domainName is missing or empty",
                     "value": {
                       "error": "Invalid Param Exception",
-                      "message": "Please provide a valid domain name in the \"domainName\" parameter.",
+                      "message": "please pass correct parameters",
                       "path": "/v1.0/domain/reputation",
                       "status": 400,
-                      "timestamp": "2026-09-08T12:00:00.000Z"
+                      "timestamp": "2026-12-24T07:08:45.592Z"
                     }
+                  },
+                  "blankDomain": {
+                    "summary": "domainName has only spaces",
+                    "value": {
+                      "timestamp": "2026-12-24T09:24:08.115507019Z",
+                      "status": 400,
+                      "error": "Invalid Param Exception",
+                      "message": "domainName parameter is empty. Please pass a registered domain, e.g. domainName=example.com[For Technical Support: support@whoisfreaks.com]",
+                      "path": "/v1/domain/security"
+                    }
+                  },
+                  "invalidDomain": {
+                    "summary": "domainName is a single label",
+                    "value": {
+                      "timestamp": "2026-12-24T07:08:47.007178960Z",
+                      "status": 400,
+                      "error": "Invalid Param Exception",
+                      "message": "'localhost' is not a valid domain name. Please pass a fully qualified domain or URL, e.g. domainName=example.com[For Technical Support: support@whoisfreaks.com]",
+                      "path": "/v1/domain/security"
+                    }
+                  },
+                  "unknownTld": {
+                    "summary": "domainName ends in an unrecognized TLD",
+                    "value": {
+                      "timestamp": "2026-12-24T09:24:07.445830148Z",
+                      "status": 400,
+                      "error": "Invalid Param Exception",
+                      "message": "'notatld' is not a recognized TLD, so 'example.notatld' cannot be a registered domain. Please pass a domain with a valid TLD, e.g. domainName=example.com[For Technical Support: support@whoisfreaks.com]",
+                      "path": "/v1/domain/security"
+                    }
+                  },
+                  "ipAddress": {
+                    "summary": "domainName is an IPv4 address",
+                    "value": {
+                      "timestamp": "2026-12-24T07:09:25.730681873Z",
+                      "status": 400,
+                      "error": "Invalid Param Exception",
+                      "message": "'8' is not a recognized TLD, so '8.8.8.8' cannot be a registered domain. Please pass a domain with a valid TLD, e.g. domainName=example.com[For Technical Support: support@whoisfreaks.com]",
+                      "path": "/v1/domain/security"
+                    }
+                  },
+                  "tooLong": {
+                    "summary": "domainName is over 253 characters",
+                    "value": {
+                      "timestamp": "2026-12-24T07:08:48.407665677Z",
+                      "status": 400,
+                      "error": "Invalid Param Exception",
+                      "message": "domainName is too long (308 characters). A domain name cannot exceed 253 characters[For Technical Support: support@whoisfreaks.com]",
+                      "path": "/v1/domain/security"
+                    }
+                  }
+                }
+              },
+              "application/xml": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "invalidDomain": {
+                    "summary": "domainName is a single label, format=xml",
+                    "value": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><error><timestamp>2026-12-24T07:08:47.759938630Z</timestamp><status>400</status><error>2026-12-24T07:08:47.604Z400Invalid Param Exception&apos;localhost&apos; is not a valid domain name. Please pass a fully qualified domain or URL, e.g. domainName=example.com[For Technical Support: support@whoisfreaks.com]/v1/domain/security</error><message>&apos;localhost&apos; is not a valid domain name. Please pass a fully qualified domain or URL, e.g. domainName=example.com[For Technical Support: support@whoisfreaks.com]</message><path>/v1/domain/security</path></error>"
                   }
                 }
               }
@@ -333,30 +1084,320 @@
               }
             }
           },
-          "503": {
-            "description": "Service Unavailable – The assessment service is temporarily unavailable",
+          "401": {
+            "description": "Unauthorized: the API key is invalid, or the request IP is blocked.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 },
                 "examples": {
-                  "serviceUnavailable": {
-                    "summary": "Service Unavailable",
+                  "invalidApiKey": {
+                    "summary": "API key is invalid",
                     "value": {
-                      "error": "Service Unavailable",
-                      "message": "Service is unavailable. Please try after some time. [For Technical Support email at: support@apifreaks.com]",
+                      "error": "API Access Exception",
+                      "message": "Provided API key is invalid. [For Technical Support: support@apifreaks.com]",
                       "path": "/v1.0/domain/reputation",
-                      "status": 503,
-                      "timestamp": "2026-09-08T12:00:00.000Z"
+                      "status": 401,
+                      "timestamp": "2026-12-24T07:08:44.101Z"
+                    }
+                  },
+                  "ipBlocked": {
+                    "summary": "Request IP is blocked",
+                    "value": {
+                      "message": "The Request IP is blocked to access this API.",
+                      "path": "/v1.0/domain/reputation",
+                      "status": 401,
+                      "timestamp": "2026-12-24T07:08:44.101Z"
+                    }
+                  }
+                }
+              },
+              "application/xml": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "invalidApiKey": {
+                    "summary": "API key is invalid, format=xml",
+                    "value": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><errorResponse><timestamp>2026-12-24T07:08:44.989Z</timestamp><path>/v1.0/domain/reputation</path><status>401</status><error>API Access Exception</error><message>Provided API key is invalid. [For Technical Support: support@apifreaks.com]</message></errorResponse>"
+                  }
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment Required: no credits left, or no active plan. The request is not served.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "oneOffCreditsUsed": {
+                    "summary": "One-off Credits limit reached. Please buy subscription credits or add one-off credits to use APIFreaks.",
+                    "value": {
+                      "error": "API Access Exception",
+                      "message": "One-off Credits limit reached. Please buy subscription credits or add one-off credits to use APIFreaks.",
+                      "path": "/v1.0/domain/reputation",
+                      "status": 402,
+                      "timestamp": "2026-12-23T12:10:28.661Z"
+                    }
+                  },
+                  "subscriptionCreditsUsed": {
+                    "summary": "Subscription credits allowed limit exceeded. Please buy new plan or add one-off credits for using APIFreaks.",
+                    "value": {
+                      "error": "API Access Exception",
+                      "message": "Subscription credits allowed limit exceeded. Please buy new plan or add one-off credits for using APIFreaks.",
+                      "path": "/v1.0/domain/reputation",
+                      "status": 402,
+                      "timestamp": "2026-12-23T12:10:28.661Z"
+                    }
+                  },
+                  "surchargeCreditsUsed": {
+                    "summary": "Subscription surcharge credits limit exceeded. Please buy new plan or add one-off credits for using APIFreaks.",
+                    "value": {
+                      "error": "API Access Exception",
+                      "message": "Subscription surcharge credits limit exceeded. Please buy new plan or add one-off credits for using APIFreaks.",
+                      "path": "/v1.0/domain/reputation",
+                      "status": 402,
+                      "timestamp": "2026-12-23T12:10:28.661Z"
+                    }
+                  },
+                  "subscriptionDeactivated": {
+                    "summary": "Credits subscription is deactivated. Please buy new plan or add one-off credits for using APIFreaks. For technical support, use our contact page.",
+                    "value": {
+                      "message": "Credits subscription is deactivated. Please buy new plan or add one-off credits for using APIFreaks. For technical support, use our contact page.",
+                      "path": "/v1.0/domain/reputation",
+                      "status": 402,
+                      "timestamp": "2026-12-24T07:08:44.101Z"
                     }
                   }
                 }
               }
-            },
-            "headers": {
-              "X-AF-Credits-Cost": {
-                "$ref": "#/components/headers/X-AF-Credits-Cost"
+            }
+          },
+          "403": {
+            "description": "Forbidden: the account, its credits or its role are not allowed to use this endpoint.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "orgRestricted": {
+                    "summary": "Organization admin restricted you to use this API endpoint.",
+                    "value": {
+                      "message": "Organization admin restricted you to use this API endpoint.",
+                      "path": "/v1.0/domain/reputation",
+                      "status": 403,
+                      "timestamp": "2026-12-23T12:10:28.661Z"
+                    }
+                  },
+                  "roleNotAllowed": {
+                    "summary": "Your current account role does not have permission to access this endpoint. Please contact your administrator or support if you believe this is an error.",
+                    "value": {
+                      "message": "Your current account role does not have permission to access this endpoint. Please contact your administrator or support if you believe this is an error.",
+                      "path": "/v1.0/domain/reputation",
+                      "status": 403,
+                      "timestamp": "2026-12-23T12:10:28.661Z"
+                    }
+                  },
+                  "accountInactive": {
+                    "summary": "Your account is not active. For technical support, use our contact page.",
+                    "value": {
+                      "message": "Your account is not active. For technical support, use our contact page.",
+                      "path": "/v1.0/domain/reputation",
+                      "status": 403,
+                      "timestamp": "2026-12-24T07:08:44.101Z"
+                    }
+                  },
+                  "requestBlocked": {
+                    "summary": "Your request has been blocked due to unusual activity. Please contact support through our contact page for assistance.",
+                    "value": {
+                      "message": "Your request has been blocked due to unusual activity. Please contact support through our contact page for assistance.",
+                      "path": "/v1.0/domain/reputation",
+                      "status": 403,
+                      "timestamp": "2026-12-24T07:08:44.101Z"
+                    }
+                  },
+                  "oneOffCreditsInactive": {
+                    "summary": "One-off Credits are not active. Contact support through our contact page.",
+                    "value": {
+                      "message": "One-off Credits are not active. Contact support through our contact page.",
+                      "path": "/v1.0/domain/reputation",
+                      "status": 403,
+                      "timestamp": "2026-12-24T07:08:44.101Z"
+                    }
+                  },
+                  "subscriptionInactive": {
+                    "summary": "Credits subscription is not active. Contact support through our contact page.",
+                    "value": {
+                      "message": "Credits subscription is not active. Contact support through our contact page.",
+                      "path": "/v1.0/domain/reputation",
+                      "status": 403,
+                      "timestamp": "2026-12-24T07:08:44.101Z"
+                    }
+                  },
+                  "surchargeInactive": {
+                    "summary": "Subscription surcharge credits is inactive. Contact support through our contact page.",
+                    "value": {
+                      "message": "Subscription surcharge credits is inactive. Contact support through our contact page.",
+                      "path": "/v1.0/domain/reputation",
+                      "status": 403,
+                      "timestamp": "2026-12-24T07:08:44.101Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found: wrong path or unsupported HTTP method. An unregistered domain returns 200.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "notFound": {
+                    "summary": "Wrong path, version or method",
+                    "value": {
+                      "error": "Resource Not Found",
+                      "message": "The requested resource could not be found. Please verify the URL and try again.",
+                      "path": "/v1.0/domain/reputation",
+                      "status": 404,
+                      "timestamp": "2026-12-24T07:08:48.923Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "406": {
+            "description": "Not Acceptable: unsupported format value.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "unsupportedFormat": {
+                    "summary": "format is not json or xml",
+                    "value": {
+                      "error": "Unsupported Media Type",
+                      "message": "The media type specified in the request is not supported. For more details, please refer to the API documentation.",
+                      "path": "/v1.0/domain/reputation",
+                      "status": 406,
+                      "timestamp": "2026-12-24T07:08:55.179Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests: slow down and retry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "concurrency": {
+                    "summary": "Please slow down. Allowed Maximum concurrent request limit has been reached.",
+                    "value": {
+                      "message": "Please slow down. Allowed Maximum concurrent request limit has been reached.",
+                      "path": "/v1.0/domain/reputation",
+                      "status": 429,
+                      "timestamp": "2026-12-23T12:10:28.661Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error: retry, and contact support if it persists.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "serverError": {
+                    "summary": "Internal Server Error occurred. For technical support, use our contact page.",
+                    "value": {
+                      "message": "Internal Server Error occurred. For technical support, use our contact page.",
+                      "path": "/v1.0/domain/reputation",
+                      "status": 500,
+                      "timestamp": "2026-12-24T07:08:44.101Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Bad Gateway: an upstream service could not be reached. Retry in a moment.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "badGateway": {
+                    "summary": "Bad Gateway. We are having trouble reaching an upstream service. Please try again in a moment.",
+                    "value": {
+                      "message": "Bad Gateway. We are having trouble reaching an upstream service. Please try again in a moment.",
+                      "path": "/v1.0/domain/reputation",
+                      "status": 502,
+                      "timestamp": "2026-12-24T07:08:44.101Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable: retry after some time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "unavailable": {
+                    "summary": "Service is unavailable. Please try after some time or contact support through our contact page.",
+                    "value": {
+                      "message": "Service is unavailable. Please try after some time or contact support through our contact page.",
+                      "path": "/v1.0/domain/reputation",
+                      "status": 503,
+                      "timestamp": "2026-12-24T07:08:44.101Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Gateway Timeout: the request timed out. Retry the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "timeout": {
+                    "summary": "Request is timed-out. Please contact support through our contact page.",
+                    "value": {
+                      "message": "Request is timed-out. Please contact support through our contact page.",
+                      "path": "/v1.0/domain/reputation",
+                      "status": 504,
+                      "timestamp": "2026-12-24T07:08:44.101Z"
+                    }
+                  }
+                }
               }
             }
           }
@@ -392,6 +1433,7 @@
           "dga_score",
           "trust_signals",
           "email_deliverability",
+          "registration",
           "intelligence",
           "evidence_summary",
           "errors"
@@ -399,26 +1441,32 @@
         "properties": {
           "input": {
             "type": "object",
-            "required": ["domain"],
+            "required": [
+              "domain"
+            ],
             "properties": {
               "domain": {
                 "type": "string",
-                "description": "Domain name being analyzed."
+                "example": "berkeley.edu",
+                "description": "Host name taken from domainName, lowercased. A URL or email address is reduced to its host."
               }
             },
-            "description": "Input object containing the analyzed domain."
+            "description": "The domain that was assessed."
           },
           "assessed_at": {
             "type": "string",
-            "description": "Timestamp when the assessment was performed (YYYY-MM-DDTHH:mm:ssZ)."
+            "example": "2026-12-24T07:12:33.579467638Z",
+            "description": "Time of the assessment, in UTC."
           },
           "version": {
             "type": "string",
-            "description": "API / response schema version."
+            "example": "1.0.0",
+            "description": "Version of the assessment."
           },
           "processing_time_ms": {
             "type": "integer",
-            "description": "Time taken to process the request, in milliseconds."
+            "example": 1130,
+            "description": "Time the assessment took, in milliseconds."
           },
           "risk_category": {
             "$ref": "#/components/schemas/RiskCategory"
@@ -432,6 +1480,12 @@
           "email_deliverability": {
             "$ref": "#/components/schemas/EmailDeliverability"
           },
+          "registration": {
+            "$ref": "#/components/schemas/Registration"
+          },
+          "backlinks": {
+            "$ref": "#/components/schemas/Backlinks"
+          },
           "intelligence": {
             "$ref": "#/components/schemas/Intelligence"
           },
@@ -443,10 +1497,13 @@
             "items": {
               "type": "string"
             },
-            "description": "List of errors encountered during processing, if any (e.g. \"WHOIS lookup failed\"). An empty array means every signal resolved."
+            "example": [
+              "Content lookup failed"
+            ],
+            "description": "Lookups that failed, such as Content lookup failed. A failed lookup is left out of the score and the response is still a 200. Empty when every lookup worked."
           }
         },
-        "description": "Full domain reputation assessment response."
+        "description": "Full reputation assessment of one domain."
       },
       "RiskCategory": {
         "type": "object",
@@ -462,46 +1519,67 @@
         "properties": {
           "verdict": {
             "type": "string",
-            "enum": ["safe", "suspicious"],
-            "description": "Final verdict of the risk assessment."
+            "enum": [
+              "safe",
+              "low_risk",
+              "suspicious",
+              "malicious",
+              "unknown"
+            ],
+            "example": "safe",
+            "description": "Overall verdict. Possible values: safe: High trust score and no match with a known threat. low_risk: Medium trust score and no match with a known threat. suspicious: Risky signals or details shared with known threats, without a direct match. Needs a manual look. malicious: The domain itself is listed in the threat data. unknown: Not enough evidence to call it safe, such as an unregistered domain or a low score with no match."
           },
           "confidence": {
             "type": "number",
             "format": "float",
-            "description": "Confidence score for the verdict (0-1)."
+            "example": 0.8,
+            "description": "Confidence in the verdict, from 0 to 1."
           },
           "primary_threat": {
-            "type": ["string", "null"],
-            "description": "Main threat type identified (e.g. phishing). null when no threat was identified."
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "phishing",
+            "description": "Main threat type. null when the domain is not listed. Possible values: phishing: Pages that steal logins or payment details. malware: Hosts or spreads malicious software. c2: Command and control for infected machines. botnet: Part of a botnet. spam: Used to send or advertise spam."
           },
           "severity": {
             "type": "string",
-            "enum": ["none", "low", "medium", "high"],
-            "description": "Severity level of the risk."
+            "enum": [
+              "none",
+              "low",
+              "medium",
+              "high"
+            ],
+            "example": "none",
+            "description": "Severity of the risk. Possible values: none: No risk found. Returned with safe. low: Little evidence of risk. Returned with low_risk and unknown. medium: Moderate risk. high: A direct match with a known threat."
           },
           "threat_types": {
             "type": "array",
             "items": {
               "type": "string"
             },
-            "description": "List of threat types associated with the domain."
+            "example": [
+              "phishing"
+            ],
+            "description": "Every threat type reported for the domain. Empty when there is no match."
           },
           "sources": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ThreatSource"
             },
-            "description": "Threat intelligence sources that flagged the domain. Empty when nothing flagged it."
+            "description": "Direct matches in the threat data. Empty when the domain is not listed."
           },
           "pivot_matches": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PivotMatch"
             },
-            "description": "Related pivots (nameserver, email, etc.) linked to known threats."
+            "description": "Details the domain shares with known malicious domains. Empty when there are none."
           }
         },
-        "description": "Overall risk assessment for the domain."
+        "description": "The verdict and the threat data behind it."
       },
       "ThreatSource": {
         "type": "object",
@@ -516,31 +1594,37 @@
         "properties": {
           "source": {
             "type": "string",
-            "description": "Name of the threat intelligence source (e.g. Spamhaus)."
+            "example": "seed_threat_data",
+            "description": "Name of the threat data set that lists the domain."
           },
           "indicator": {
             "type": "string",
-            "description": "Indicator matched by this source."
+            "example": "track-icloud.info",
+            "description": "The listed name."
           },
           "threat_type": {
             "type": "string",
-            "description": "Threat type reported by this source."
+            "example": "phishing",
+            "description": "Threat type reported for the match. Possible values: phishing: Pages that steal logins or payment details. malware: Hosts or spreads malicious software. c2: Command and control for infected machines. botnet: Part of a botnet. spam: Used to send or advertise spam."
           },
           "confidence": {
             "type": "number",
             "format": "float",
-            "description": "Confidence score from this source (0-1)."
+            "example": 1.0,
+            "description": "Confidence in the match, from 0 to 1."
           },
           "first_seen": {
             "type": "string",
-            "description": "First time this indicator was seen by the source (YYYY-MM-DDTHH:mm:ssZ)."
+            "example": "2026-12-24T00:17:57.246422Z",
+            "description": "When the match was first seen."
           },
           "last_seen": {
             "type": "string",
-            "description": "Last time this indicator was seen by the source (YYYY-MM-DDTHH:mm:ssZ)."
+            "example": "2026-12-24T00:17:57.246422Z",
+            "description": "When the match was last seen."
           }
         },
-        "description": "A threat intelligence source that flagged the domain."
+        "description": "A direct match in the threat data."
       },
       "PivotMatch": {
         "type": "object",
@@ -553,50 +1637,69 @@
         "properties": {
           "pivot": {
             "type": "string",
-            "description": "Pivot value (e.g. a nameserver or email address)."
+            "example": "mx.all-harmless.domains.track-icloud.info.",
+            "description": "The shared value. It can be a registrant email address or phone number, so handle it as personal data."
           },
           "pivot_type": {
             "type": "string",
-            "description": "Type of pivot."
+            "example": "mx",
+            "description": "What is shared. Possible values: email: Registrant email address. phone: Registrant phone number. organization: Registrant organization. ns: Name server. mx: Mail server. cname: CNAME target."
           },
           "total_related_threats": {
             "type": "integer",
-            "description": "Total number of threats related to this pivot."
+            "example": 1,
+            "description": "Known malicious domains tied to the shared value."
           },
           "confidence": {
             "type": "number",
             "format": "float",
-            "description": "Confidence score for the pivot match (0-1)."
+            "example": 0.6,
+            "description": "Confidence in the link, from 0 to 1."
           }
         },
-        "description": "A related pivot linked to known threats."
+        "description": "A detail shared with known malicious domains."
       },
       "DgaScore": {
         "type": "object",
-        "required": ["score", "is_dga", "model", "features", "interpretation"],
+        "required": [
+          "score",
+          "is_dga",
+          "model",
+          "features",
+          "interpretation"
+        ],
         "properties": {
           "score": {
             "type": "number",
             "format": "float",
-            "description": "DGA likelihood score (0-1)."
+            "example": 0.0,
+            "description": "Likelihood that the name was generated, from 0 to 1."
           },
           "is_dga": {
             "type": "boolean",
-            "description": "Indicates whether the domain is likely DGA-generated."
+            "example": false,
+            "description": "true when the name is likely generated."
           },
           "model": {
             "type": "string",
-            "description": "Model used to compute the DGA score."
+            "example": "deterministic_features_v1",
+            "description": "Name of the scoring model."
           },
           "features": {
             "$ref": "#/components/schemas/DgaFeatures"
           },
           "interpretation": {
             "type": "string",
-            "description": "Human-readable interpretation of the DGA score."
+            "enum": [
+              "human_readable",
+              "indeterminate",
+              "likely_dga"
+            ],
+            "example": "human_readable",
+            "description": "The score in words. Possible values: human_readable: Reads like a name a person chose. indeterminate: Not clear either way. likely_dga: Looks generated by an algorithm."
           }
         },
-        "description": "Domain Generation Algorithm (DGA) detection results."
+        "description": "Whether the name looks generated by an algorithm."
       },
       "DgaFeatures": {
         "type": "object",
@@ -612,50 +1715,69 @@
         "properties": {
           "domain_length": {
             "type": "integer",
-            "description": "Length of the domain name."
+            "example": 8,
+            "description": "Characters in the registered name, without the extension. A subdomain is not counted."
           },
           "vowel_consonant_ratio": {
             "type": "number",
             "format": "float",
-            "description": "Ratio of vowels to consonants in the domain."
+            "example": 0.6,
+            "description": "Vowels divided by consonants."
           },
           "ngram_perplexity": {
             "type": "number",
             "format": "float",
-            "description": "N-gram perplexity score of the domain string."
+            "example": -7.918571428571428,
+            "description": "Letter sequence measure used by the model."
           },
           "shannon_entropy": {
             "type": "number",
             "format": "float",
-            "description": "Shannon entropy of the domain string."
+            "example": 2.4056390622295662,
+            "description": "Randomness of the characters."
           },
           "digit_letter_ratio": {
             "type": "number",
             "format": "float",
-            "description": "Ratio of digits to letters in the domain."
+            "example": 0.0,
+            "description": "Digits divided by letters."
           },
           "consonant_streak_max": {
             "type": "integer",
-            "description": "Maximum consecutive consonant streak in the domain."
+            "example": 2,
+            "description": "Longest run of consonants."
           },
           "tld_in_known_dga_set": {
             "type": "boolean",
-            "description": "Indicates if the TLD belongs to a known DGA set."
+            "example": false,
+            "description": "true when the extension is common among generated names."
           }
         },
-        "description": "Underlying lexical / statistical features used in DGA detection."
+        "description": "The measurements behind the score."
       },
       "TrustSignals": {
         "type": "object",
-        "required": ["trust_score", "trust_band", "signals", "indicators"],
+        "required": [
+          "trust_score",
+          "trust_band",
+          "signals",
+          "indicators"
+        ],
         "properties": {
           "trust_score": {
             "type": "integer",
-            "description": "Overall trust score (0-100)."
+            "example": 92,
+            "description": "Trust score from 0 to 100. It starts at 50, adds each positive weight and takes off each negative one."
           },
           "trust_band": {
             "type": "string",
-            "description": "Trust score band / category (e.g. low, medium, high)."
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "example": "high",
+            "description": "Band the score falls in. Possible values: low: Score 0 to 39. medium: Score 40 to 69. high: Score 70 to 100."
           },
           "signals": {
             "$ref": "#/components/schemas/TrustScoreSignals"
@@ -664,35 +1786,39 @@
             "$ref": "#/components/schemas/TrustIndicators"
           }
         },
-        "description": "Trust scoring and supporting signals for the domain."
+        "description": "The trust score and every signal behind it."
       },
       "TrustScoreSignals": {
         "type": "object",
-        "required": ["positive", "negative", "neutral"],
+        "required": [
+          "positive",
+          "negative",
+          "neutral"
+        ],
         "properties": {
           "positive": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/TrustSignalItem"
             },
-            "description": "Signals that positively affect the trust score."
+            "description": "Signals that raise the score."
           },
           "negative": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/TrustSignalItem"
             },
-            "description": "Signals that negatively affect the trust score."
+            "description": "Signals that lower the score."
           },
           "neutral": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/TrustSignalItem"
             },
-            "description": "Signals that are neutral to the trust score."
+            "description": "Checks that were skipped or did not change the score."
           }
         },
-        "description": "Signals contributing to the trust score."
+        "description": "The signals, grouped by direction."
       },
       "TrustSignalItem": {
         "type": "object",
@@ -707,82 +1833,139 @@
         "properties": {
           "code": {
             "type": "string",
-            "description": "Signal code identifier (e.g. valid_ssl, dmarc_missing)."
+            "example": "spf_configured",
+            "description": "Signal code. Possible values: spf_configured: +5. SPF record found. spf_strict: +3. SPF policy is -all. spf_missing: -5. No SPF record. dmarc_present: +5. DMARC record found. dmarc_enforced: +5. DMARC policy is reject. dmarc_missing: -5. No DMARC record. dns_unavailable: 0. DNS lookup failed, so SPF and DMARC were skipped. established_domain: +10. Older than 2 years. mature_domain: +5. Older than 5 years, on top of established_domain. newly_registered: -15. Registered less than 30 days ago. whois_unavailable: 0. WHOIS lookup failed, so age and privacy were skipped. valid_ssl: +3. Valid certificate. paid_ssl: +5. Paid certificate. free_ssl: -1. Free certificate. expired_ssl: -15. Expired certificate. no_ssl: -10. No certificate. ssl_unavailable: 0. Certificate lookup failed. privacy_whois: -1. Registration details are hidden. external_redirect: -10. The site redirects to another domain. obfuscated_javascript: -10. Obfuscated script on the landing page. content_unavailable: 0. The page could not be fetched. seed_threat_match: -30. The domain is listed in the threat data. pivot_association: -15. Shares details with known threats. high_dga_score: -10. The name looks generated. strong_backlink_profile: +10. 10,000 or more referring domains. established_backlink_profile: +7. 100 to 9,999 referring domains. moderate_backlink_profile: +3. 10 to 99 referring domains. weak_backlink_profile: 0. Fewer than 10 referring domains. no_backlinks: 0. No backlinks on record. Not a risk by itself. backlink_concentration_anomaly: -10. Many links from very few domains. backlinks_unavailable: 0. Backlinks could not be read. unregistered_domain_with_backlinks: -5 at 100 or more referring domains, otherwise 0. Unregistered but still linked to. domain_not_registered: 0. DNS, certificate and page checks do not apply. never_registered: 0. No registration on record. long_previous_lifetime: +10. A past registration lasted 5 years or more. previous_lifetime: +5. A past registration lasted 2 to 5 years. short_lived_registrations: -10. No past registration lasted more than 400 days. repeated_registrations: -5. Registered and dropped 3 or more times. whois_history_unavailable: 0. Past registrations could not be read."
           },
           "weight": {
             "type": "integer",
-            "description": "Weight assigned to the signal."
+            "example": 5,
+            "description": "Points the signal adds or takes off. Always positive: polarity gives the direction. 0 for neutral signals."
           },
           "polarity": {
             "type": "string",
-            "enum": ["positive", "negative", "neutral"],
-            "description": "Polarity of the signal."
+            "enum": [
+              "positive",
+              "negative",
+              "neutral"
+            ],
+            "example": "positive",
+            "description": "Direction of the signal. Possible values: positive: Adds its weight to the score. negative: Takes its weight off the score. neutral: Does not change the score."
           },
           "category": {
             "type": "string",
-            "description": "Category the signal belongs to (e.g. ssl_certificate)."
+            "example": "email_security",
+            "description": "Group the signal belongs to. Possible values: email_security: SPF and DMARC. domain_age: Time since registration. ssl_certificate: The site certificate. whois_privacy: Hidden registration details. content_analysis: The landing page. threat_intel: Known threats and generated names. backlinks: Domains that link to it. registration_history: Past registrations of an unregistered domain."
           },
           "evidence": {
             "type": "string",
-            "description": "Evidence supporting the signal."
+            "example": "SPF record found",
+            "description": "The reason in plain words, such as No DMARC record."
           },
           "confidence": {
             "type": "number",
             "format": "float",
-            "description": "Confidence score for the signal (0-1)."
+            "example": 1.0,
+            "description": "Confidence in the signal, from 0 to 1."
           }
         },
-        "description": "A single trust signal contributing to the trust score."
+        "description": "One signal behind the trust score."
       },
       "TrustIndicators": {
         "type": "object",
+        "required": [
+          "is_newly_registered",
+          "uses_free_extension",
+          "uses_free_ssl",
+          "has_privacy_whois",
+          "ssl_age_days",
+          "has_dmarc",
+          "has_spf",
+          "redirects_externally",
+          "javascript_obfuscated",
+          "domain_age_days",
+          "registrar"
+        ],
         "properties": {
           "is_newly_registered": {
-            "type": ["boolean", "null"],
-            "description": "Indicates whether the domain was recently registered. null when WHOIS data is unavailable."
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "example": false,
+            "description": "true when registered less than 30 days ago. null when the registration date is not available."
           },
           "uses_free_extension": {
             "type": "boolean",
-            "description": "Indicates whether the domain uses a free TLD extension."
+            "example": false,
+            "description": "true when the extension has been offered free of charge."
           },
           "uses_free_ssl": {
-            "type": "boolean",
-            "description": "Indicates whether the domain uses a free SSL certificate."
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "example": true,
+            "description": "true when the certificate comes from a free issuer. null when no certificate was read."
           },
           "has_privacy_whois": {
-            "type": ["boolean", "null"],
-            "description": "Indicates whether WHOIS privacy protection is enabled. null when WHOIS data is unavailable."
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "example": false,
+            "description": "true when registration details are hidden. null when WHOIS is not available."
           },
           "ssl_age_days": {
-            "type": ["integer", "null"],
-            "description": "Age of the SSL certificate in days."
+            "type": [
+              "integer",
+              "null"
+            ],
+            "example": 15,
+            "description": "Age of the certificate in days. null when no certificate was read."
           },
           "has_dmarc": {
-            "type": "boolean",
-            "description": "Indicates whether a DMARC record exists."
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "example": true,
+            "description": "true when a DMARC record exists. null for an unregistered domain."
           },
           "has_spf": {
-            "type": "boolean",
-            "description": "Indicates whether an SPF record exists."
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "example": true,
+            "description": "true when an SPF record exists. null for an unregistered domain."
           },
           "redirects_externally": {
             "type": "boolean",
-            "description": "Indicates whether the domain redirects to an external site."
+            "example": false,
+            "description": "true when the site redirects to another domain."
           },
           "javascript_obfuscated": {
             "type": "boolean",
-            "description": "Indicates whether obfuscated JavaScript was detected."
+            "example": false,
+            "description": "true when the landing page has obfuscated script."
           },
           "domain_age_days": {
-            "type": ["integer", "null"],
-            "description": "Age of the domain in days. null when WHOIS data is unavailable."
+            "type": [
+              "integer",
+              "null"
+            ],
+            "example": 15219,
+            "description": "Days since registration. null when the registration date is not available."
           },
           "registrar": {
-            "type": ["string", "null"],
-            "description": "Domain registrar name. null when WHOIS data is unavailable."
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Registrar name. null when it is not available."
           }
         },
-        "description": "Individual trust / risk indicators for the domain."
+        "description": "The facts the signals are based on."
       },
       "EmailDeliverability": {
         "type": "object",
@@ -798,15 +1981,18 @@
         "properties": {
           "score": {
             "type": "integer",
-            "description": "Overall email deliverability score out of 100."
+            "example": 100,
+            "description": "Mail setup score from 0 to 100."
           },
           "grade": {
             "type": "string",
-            "description": "Letter / word grade summarizing the deliverability score."
+            "example": "excellent",
+            "description": "The score in words. Possible values: excellent, good, fair, poor."
           },
           "can_receive_email": {
             "type": "boolean",
-            "description": "Indicates whether the domain is configured to receive email."
+            "example": true,
+            "description": "true when mail can reach the domain. A domain with no MX records can still be true, because mail falls back to its A record."
           },
           "authentication": {
             "$ref": "#/components/schemas/EmailAuthentication"
@@ -822,14 +2008,18 @@
             "items": {
               "$ref": "#/components/schemas/EmailIssue"
             },
-            "description": "List of detected email deliverability issues or misconfigurations."
+            "description": "Problems found in the mail setup. Empty when there are none."
           }
         },
-        "description": "Assessment of the domain's ability to send and receive email reliably."
+        "description": "Mail setup of the domain, scored separately from the trust score."
       },
       "EmailAuthentication": {
         "type": "object",
-        "required": ["spf", "dkim", "dmarc"],
+        "required": [
+          "spf",
+          "dkim",
+          "dmarc"
+        ],
         "properties": {
           "spf": {
             "$ref": "#/components/schemas/SpfRecord"
@@ -841,141 +2031,313 @@
             "$ref": "#/components/schemas/DmarcRecord"
           }
         },
-        "description": "Email authentication mechanisms configured for the domain."
+        "description": "SPF, DKIM and DMARC."
       },
       "SpfRecord": {
         "type": "object",
-        "required": ["present", "policy", "record"],
+        "required": [
+          "present",
+          "policy",
+          "record"
+        ],
         "properties": {
           "present": {
             "type": "boolean",
-            "description": "Indicates whether an SPF record was found."
+            "example": true,
+            "description": "true when an SPF record was found."
           },
           "policy": {
-            "type": "string",
-            "description": "SPF enforcement policy qualifier found in the record (e.g. ~all, -all)."
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "~all",
+            "description": "What the record says about other servers. null when there is no record. Possible values: -all: Mail from any other server should fail. ~all: Mail from any other server is accepted but marked. ?all: No statement about other servers. +all: Any server may send."
           },
           "record": {
-            "type": "string",
-            "description": "Raw SPF DNS TXT record string."
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "v=spf1 include:_spf.berkeley.edu include:_spf2.berkeley.edu include:_spf.google.com include:_spf.qualtrics.com include:servers.mcsv.net include:spf.mailjet.com a:c.spf.service-now.com ~all",
+            "description": "The SPF record as published. null when there is none."
           }
         },
-        "description": "Sender Policy Framework configuration."
+        "description": "Which servers may send mail for the domain."
       },
       "DkimRecord": {
         "type": "object",
-        "required": ["found", "selectors_found", "providers_detected", "note"],
+        "required": [
+          "found",
+          "selectors_found",
+          "providers_detected",
+          "note"
+        ],
         "properties": {
           "found": {
-            "type": "boolean",
-            "description": "Indicates whether a DKIM record was found for any probed selector."
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "example": true,
+            "description": "true when a key was found under a common selector. false does not prove there is none. null when it could not be checked in time."
           },
           "selectors_found": {
             "type": "array",
             "items": {
               "type": "string"
             },
-            "description": "List of DKIM selectors for which a record was found."
+            "example": [
+              "google",
+              "s1",
+              "s2"
+            ],
+            "description": "Selectors with a key."
           },
           "providers_detected": {
             "type": "array",
             "items": {
               "type": "string"
             },
-            "description": "Email service providers inferred from the matched DKIM selectors."
+            "example": [
+              "Google Workspace / Gmail",
+              "Mailpoet",
+              "Bonterra Tech"
+            ],
+            "description": "Mail services suggested by those selectors."
           },
           "note": {
             "type": "string",
-            "description": "Clarifying note about the limitations of DKIM selector probing."
+            "example": "Only common selectors are probed; a domain may use a custom selector",
+            "description": "Reminder that only common selectors are checked."
           }
         },
-        "description": "DomainKeys Identified Mail configuration."
+        "description": "Signing keys found under common selectors."
       },
       "DmarcRecord": {
         "type": "object",
-        "required": ["present", "policy", "reporting_configured"],
+        "required": [
+          "present",
+          "policy",
+          "reporting_configured"
+        ],
         "properties": {
           "present": {
             "type": "boolean",
-            "description": "Indicates whether a DMARC record was found."
+            "example": true,
+            "description": "true when a DMARC record was found."
           },
           "policy": {
-            "type": "string",
-            "description": "DMARC enforcement policy applied to failing messages (e.g. none, quarantine, reject)."
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "reject",
+            "description": "Policy for failing mail. null when there is no record. Possible values: none: Report only. quarantine: Send failing mail to spam. reject: Refuse failing mail."
           },
           "reporting_configured": {
             "type": "boolean",
-            "description": "Indicates whether DMARC aggregate / forensic reporting addresses are configured."
+            "example": true,
+            "description": "true when the record has a reporting address."
           }
         },
-        "description": "Domain-based Message Authentication, Reporting and Conformance configuration."
+        "description": "What receivers should do with mail that fails the checks."
       },
       "EmailInfrastructure": {
         "type": "object",
-        "required": ["mx_count", "mx_records", "mx_provider", "null_mx"],
+        "required": [
+          "mx_count",
+          "mx_records",
+          "mx_provider",
+          "null_mx"
+        ],
         "properties": {
           "mx_count": {
             "type": "integer",
-            "description": "Number of MX records found for the domain."
+            "example": 5,
+            "description": "Number of MX records."
           },
           "mx_records": {
             "type": "array",
             "items": {
               "type": "string"
             },
-            "description": "List of mail exchange server hostnames for the domain."
+            "example": [
+              "alt3.aspmx.l.google.com.",
+              "alt4.aspmx.l.google.com.",
+              "alt2.aspmx.l.google.com."
+            ],
+            "description": "Mail server host names."
           },
           "mx_provider": {
-            "type": "string",
-            "description": "Email hosting provider inferred from the MX records."
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "google_workspace",
+            "description": "Mail provider, such as google_workspace or microsoft_365. other when it is not recognised and null when there are no MX records."
           },
           "null_mx": {
             "type": "boolean",
-            "description": "Indicates whether the domain explicitly declines email via a null MX record."
+            "example": false,
+            "description": "true when the domain declines mail with a null MX record."
           }
         },
-        "description": "Mail server infrastructure backing the domain."
+        "description": "Mail servers."
       },
       "EmailReputation": {
         "type": "object",
-        "required": ["spam_blacklisted", "newly_registered"],
+        "required": [
+          "spam_blacklisted",
+          "newly_registered",
+          "domain_age_days"
+        ],
         "properties": {
           "spam_blacklisted": {
             "type": "boolean",
-            "description": "Indicates whether the domain appears on known spam blacklists."
+            "example": false,
+            "description": "true when the domain is on a known spam blocklist."
           },
           "newly_registered": {
-            "type": "boolean",
-            "description": "Indicates whether the domain was registered recently."
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "example": false,
+            "description": "true when registered less than 30 days ago. null when the registration date is not available."
           },
           "domain_age_days": {
-            "type": ["integer", "null"],
-            "description": "Age of the domain in days since registration."
+            "type": [
+              "integer",
+              "null"
+            ],
+            "example": 15219,
+            "description": "Days since registration. null when the registration date is not available."
           }
         },
-        "description": "Reputation and trust signals related to the domain's email sending history."
+        "description": "Signs that affect how its mail is treated."
       },
       "EmailIssue": {
         "type": "object",
+        "required": [
+          "code",
+          "severity",
+          "message",
+          "recommendation"
+        ],
         "properties": {
           "code": {
             "type": "string",
-            "description": "Machine-readable code identifying the specific deliverability issue."
+            "example": "spf_softfail",
+            "description": "Issue code. Possible values: spf_missing: No SPF record. High severity. spf_policy_weak: SPF ends in +all or ?all. Medium severity. spf_softfail: SPF ends in ~all. Low severity. dmarc_missing: No DMARC record. High severity. dmarc_policy_none: DMARC only monitors. Medium severity. dmarc_no_reporting: DMARC has no reporting address. Low severity. dkim_not_found: No DKIM key under the common selectors. Low severity. dkim_unchecked: DKIM could not be checked in time and is not scored. Info. no_mx_records: No MX records. High severity. null_mx: The domain declines mail with a null MX record. Info. spam_blacklisted: On one or more spam blocklists. Critical severity. newly_registered_domain: Registered less than 30 days ago. Medium severity. dns_unavailable: The DNS lookup could not be completed. Info."
           },
           "severity": {
             "type": "string",
-            "description": "Severity level assigned to the detected issue."
+            "example": "low",
+            "description": "Severity of the issue. Possible values: info, low, medium, high, critical."
           },
           "message": {
             "type": "string",
-            "description": "Human-readable explanation of the issue."
+            "example": "The SPF policy '~all' only soft-fails unauthorized senders",
+            "description": "The problem in plain words."
           },
           "recommendation": {
             "type": "string",
-            "description": "Plain-language description of the exact fix to apply."
+            "example": "Move to '-all' once all legitimate sending sources are listed",
+            "description": "How to fix it."
           }
         },
-        "description": "A detected email deliverability issue or misconfiguration."
+        "description": "A problem found in the mail setup."
+      },
+      "Registration": {
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "registered",
+              "not_registered",
+              "unknown"
+            ],
+            "example": "not_registered",
+            "description": "Registration status. Possible values: registered: Registered now. not_registered: Free to register. Past registrations are returned when known. unknown: Registration could not be confirmed."
+          },
+          "past_registrations": {
+            "type": "integer",
+            "example": 1,
+            "description": "Times the domain was registered before. 0 when never. Only sent when status is not_registered."
+          },
+          "first_registered": {
+            "type": "string",
+            "example": "2021-01-01",
+            "description": "Start of the earliest known registration (yyyy-MM-dd). Only sent when there is a past registration."
+          },
+          "last_registration_ended": {
+            "type": "string",
+            "example": "2024-01-01",
+            "description": "End of the latest registration (yyyy-MM-dd). Only sent when there is a past registration."
+          },
+          "longest_registration_days": {
+            "type": "integer",
+            "example": 1095,
+            "description": "Length of the longest past registration, in days. Only sent when there is a past registration."
+          }
+        },
+        "description": "Whether the domain is registered, with past registrations when it is not."
+      },
+      "Backlinks": {
+        "type": "object",
+        "required": [
+          "found",
+          "matched_domain",
+          "backlink_count",
+          "referring_domains",
+          "referrer_link_density"
+        ],
+        "properties": {
+          "found": {
+            "type": "boolean",
+            "example": true,
+            "description": "true when backlinks are on record."
+          },
+          "matched_domain": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "berkeley.edu",
+            "description": "Name the backlinks were read for: the input without a leading www.. null when found is false."
+          },
+          "backlink_count": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "example": 85717,
+            "description": "Total backlinks. null when found is false."
+          },
+          "referring_domains": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "example": 16413,
+            "description": "Different domains that link to it. null when found is false."
+          },
+          "referrer_link_density": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "float",
+            "example": 5.222506549686225,
+            "description": "Backlinks per referring domain. null when found is false."
+          }
+        },
+        "description": "Domains that link to this one. Left out when backlink data could not be read."
       },
       "Intelligence": {
         "type": "object",
@@ -992,84 +2354,121 @@
         "properties": {
           "ioc_type": {
             "type": "string",
-            "description": "Type of the indicator of compromise (e.g. domain)."
+            "example": "domain",
+            "description": "Type of indicator. domain for this API."
           },
           "ioc_value": {
             "type": "string",
-            "description": "Value of the indicator of compromise."
+            "example": "berkeley.edu",
+            "description": "The domain that was assessed."
           },
           "related_iocs": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/RelatedIoc"
             },
-            "description": "Other IOCs related to this domain."
+            "description": "Addresses, mail servers and contacts tied to the domain."
           },
           "feed_tags": {
             "type": "array",
             "items": {
               "type": "string"
             },
-            "description": "Tags associated with this IOC from threat feeds."
+            "example": [
+              "verdict:safe",
+              "severity:none",
+              "ns:adns2.berkeley.edu."
+            ],
+            "description": "Labels for filtering, such as verdict:safe or severity:none, with the name servers."
           },
           "stix_pattern": {
             "type": "string",
-            "description": "STIX 2.1 pattern representation of the IOC, ready to wrap into an Indicator object."
+            "example": "[domain-name:value = 'berkeley.edu' OR ipv4-addr:value = '141.193.213.21' OR ipv4-addr:value = '141.193.213.20']",
+            "description": "STIX pattern that matches the domain and its addresses."
           },
           "recommended_action": {
             "type": "string",
-            "enum": ["allow", "monitor", "block"],
-            "description": "Recommended action based on the assessment."
+            "enum": [
+              "allow",
+              "monitor",
+              "block"
+            ],
+            "example": "allow",
+            "description": "What to do with the domain. Possible values: allow: Returned with safe. monitor: Returned with low_risk and unknown. block: Returned with malicious."
           },
           "first_seen": {
-            "type": ["string", "null"],
-            "description": "First time this IOC was observed (YYYY-MM-DDTHH:mm:ssZ). null when never observed on a feed."
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "2026-12-24T00:17:57.246422Z",
+            "description": "When the domain was first seen in the threat data. null when it is not listed."
           },
           "last_seen": {
-            "type": ["string", "null"],
-            "description": "Last time this IOC was observed (YYYY-MM-DDTHH:mm:ssZ). null when never observed on a feed."
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "2026-12-24T00:17:57.246422Z",
+            "description": "When the domain was last seen in the threat data. null when it is not listed."
           }
         },
-        "description": "Threat intelligence details for the indicator of compromise (IOC)."
+        "description": "The result in a form a security tool can use."
       },
       "RelatedIoc": {
         "type": "object",
-        "required": ["type", "value", "confidence"],
+        "required": [
+          "type",
+          "value",
+          "confidence"
+        ],
         "properties": {
           "type": {
             "type": "string",
-            "description": "Type of the related IOC (e.g. ipv4, ipv6)."
+            "example": "ipv4",
+            "description": "Type of the related item, such as ipv4, ipv6, mx or email."
           },
           "value": {
             "type": "string",
-            "description": "Value of the related IOC."
+            "example": "141.193.213.21",
+            "description": "The related item. An email value is a registrant contact, so handle it as personal data."
           },
           "confidence": {
             "type": "number",
             "format": "float",
-            "description": "Confidence score for the related IOC (0-1)."
+            "example": 0.9,
+            "description": "Confidence in the link, from 0 to 1."
           }
         },
-        "description": "A related indicator of compromise."
+        "description": "An item tied to the domain."
       },
       "EvidenceSummary": {
         "type": "object",
-        "required": ["why_flagged"],
+        "required": [
+          "why_flagged"
+        ],
         "properties": {
           "why_flagged": {
             "type": "array",
             "items": {
               "type": "string"
             },
-            "description": "List of reasons why the domain was flagged. Empty for a clean domain."
+            "example": [
+              "Direct match in threat feeds as phishing",
+              "Pivot mx.all-harmless.domains.track-icloud.info. (mx) linked to 1 malicious domains",
+              "Low trust score (0/100)"
+            ],
+            "description": "Reasons the domain was flagged, in plain words. Empty when nothing was."
           }
         },
-        "description": "Summary of reasons behind the risk assessment."
+        "description": "Reasons for a flag."
       },
       "ErrorResponse": {
         "type": "object",
         "description": "Standard error envelope returned by the API on failed requests.",
-        "required": ["message"],
+        "required": [
+          "message"
+        ],
         "properties": {
           "error": {
             "type": "string",
