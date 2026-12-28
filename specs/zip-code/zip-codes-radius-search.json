@@ -1,9 +1,9 @@
 {
   "openapi": "3.1.1",
   "info": {
-    "title": "Find All ZIP Codes within a Radius - ZIP Code Radius Search API",
+    "title": "ZIP Code Radius Search API",
     "version": "1.0.0",
-    "description": "Find all ZIP or postal codes within a given radius from a central ZIP code or GPS coordinates. Supports pagination with up to 500 results per page and multiple distance units (km, mi, yd, m, ft, in). The central point can be specified by ZIP code plus country, or by latitude/longitude coordinates. Returns code, region, city, district, and distance for each matching postal code within the radius, sorted nearest-first. Maximum radius is 100 km (or the equivalent in other units).",
+    "description": "List the ZIP or postal codes within a radius of a center, each with its region, city, district and distance. The center is a postal code with its country, or a latitude and longitude. A code is listed when its center point is inside the circle, and distances are straight lines, not driving distances. The radius can be up to 100 miles, or 100 km in the metric units. Results come in pages of up to 500 codes, sorted by distance within each page. The credit cost depends on the number of codes on the page.",
     "contact": {
       "name": "APIFreaks Support",
       "url": "https://apifreaks.com/contact",
@@ -19,22 +19,13 @@
   "paths": {
     "/zipcode/search/radius": {
       "get": {
-        "tags": ["ZIP Code APIs"],
-        "summary": "Find ZIP/postal codes within a radius",
-        "description": "Returns every ZIP/postal code within the given radius of a center point, specified either by code plus country or by latitude/longitude coordinates.",
+        "tags": [
+          "ZIP Code APIs"
+        ],
+        "summary": "Find ZIP codes within a radius",
+        "description": "Returns the postal codes whose center point is within `radius` of the center. Send `code` with `country`, or `lat` with `long`. If all four are sent, `code` and `country` are used. A search from a code stays in that country and leaves the center code out. A search from coordinates can cross borders and includes every code in range.",
         "operationId": "searchZipByRadius",
         "parameters": [
-          {
-            "name": "format",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "enum": ["json", "xml"],
-              "default": "json"
-            },
-            "description": "Format of the response. Possible values: json, xml."
-          },
           {
             "name": "code",
             "in": "query",
@@ -42,27 +33,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Postal/ZIP code to use as the center point for the search. Requires country to be set. Alternative to lat/long."
-          },
-          {
-            "name": "lat",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "number",
-              "format": "float"
-            },
-            "description": "Latitude coordinate for the center point. Alternative to code/country."
-          },
-          {
-            "name": "long",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "number",
-              "format": "float"
-            },
-            "description": "Longitude coordinate for the center point. Alternative to code/country."
+            "description": "The ZIP or postal code at the center of the search. Needs `country`. Case does not matter, and the space in a UK postcode can be left out. The code itself is not in the results. Some US codes that start with 0 are on record without the zero: if 02108 returns a 404, send 2108."
           },
           {
             "name": "country",
@@ -71,7 +42,31 @@
             "schema": {
               "type": "string"
             },
-            "description": "Country code in ISO 3166-1 alpha-2 format. Required only when using the code parameter."
+            "description": "Two-letter ISO 3166-1 alpha-2 code of the country `code` belongs to, in either case. Required with `code`. Results stay in this country. Do not send it with `lat` and `long` alone: that returns a 400."
+          },
+          {
+            "name": "lat",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number",
+              "format": "float",
+              "minimum": -90,
+              "maximum": 90
+            },
+            "description": "Latitude of the center, from -90 to 90. Send it with `long`, in place of `code` and `country`."
+          },
+          {
+            "name": "long",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number",
+              "format": "float",
+              "minimum": -180,
+              "maximum": 180
+            },
+            "description": "Longitude of the center, from -180 to 180. Send it with `lat`."
           },
           {
             "name": "radius",
@@ -79,9 +74,10 @@
             "required": true,
             "schema": {
               "type": "number",
-              "format": "float"
+              "format": "float",
+              "exclusiveMinimum": 0
             },
-            "description": "Search radius for the query. The maximum allowed values are: 100 km, 100 mi, 109361 yd, 100000 m, 328084 ft, 3937007.75 in."
+            "description": "Distance from the center, above 0, in the unit set by `unit`. Decimals are accepted. The maximum is 100 km, 100 mi, 100000 m, 109361 yd, 328084 ft or 3937007.75 in. A larger value returns a 400."
           },
           {
             "name": "unit",
@@ -90,9 +86,16 @@
             "schema": {
               "type": "string",
               "default": "km",
-              "enum": ["m", "km", "mi", "ft", "yd", "in"]
+              "enum": [
+                "km",
+                "mi",
+                "m",
+                "yd",
+                "ft",
+                "in"
+              ]
             },
-            "description": "Unit for the radius and returned distance values. Supported distance units are m, km, mi, ft, yd, in."
+            "description": "Unit of `radius` and of every `distance` in the response, in either case. 100 mi reaches farther than the maximum in any other unit, which is about 100 km."
           },
           {
             "name": "page",
@@ -103,44 +106,130 @@
               "default": 1,
               "minimum": 1
             },
-            "description": "Page number to retrieve. Each page returns up to 500 results."
+            "description": "Page to return, from 1. Each page holds up to 500 codes. A page past the last one returns a 404."
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "json",
+                "xml"
+              ],
+              "default": "json"
+            },
+            "description": "Response format: json or xml. Any other value returns a 406. An `Accept: application/xml` header also returns XML."
           }
         ],
         "responses": {
           "200": {
-            "description": "ZIP/postal codes found within the specified radius",
+            "description": "Success. A search with no codes in range is also a 200, with `total_results` 0 and an empty `results`.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ZipcodeSearchRadiusResponse"
                 },
                 "examples": {
-                  "success": {
-                    "summary": "Codes within radius, nearest first",
+                  "codeCenter": {
+                    "summary": "Within 10 miles of 59715, Bozeman",
                     "value": {
-                      "total_results": 64,
+                      "total_results": 4,
                       "total_pages": 1,
                       "current_page": 1,
-                      "current_page_size": 64,
+                      "current_page_size": 4,
                       "results": [
                         {
-                          "code": "90077",
-                          "region": "California",
-                          "region_code": "CA",
-                          "city": "Los Angeles",
-                          "district": "Los Angeles (Los Angeles)",
-                          "distance": 3.335
+                          "code": "59771",
+                          "region": "Montana",
+                          "region_code": "MT",
+                          "city": "Gallatin",
+                          "district": "Bozeman (Bozeman)",
+                          "distance": 5.602
                         },
                         {
-                          "code": "90069",
-                          "region": "California",
-                          "region_code": "CA",
-                          "city": "Los Angeles",
-                          "district": "West Hollywood (West Hollywood)",
-                          "distance": 3.403
+                          "code": "59772",
+                          "region": "Montana",
+                          "region_code": "MT",
+                          "city": "Bozeman",
+                          "district": "Bozeman",
+                          "distance": 5.602
+                        },
+                        {
+                          "code": "59717",
+                          "region": "Montana",
+                          "region_code": "MT",
+                          "city": "Gallatin",
+                          "district": "Bozeman (Bozeman)",
+                          "distance": 6.073
+                        },
+                        {
+                          "code": "59719",
+                          "region": "Montana",
+                          "region_code": "MT",
+                          "city": "Bozeman",
+                          "district": "Bozeman",
+                          "distance": 6.099
                         }
                       ]
                     }
+                  },
+                  "emptyFields": {
+                    "summary": "Codes with no region on record",
+                    "value": {
+                      "total_results": 3,
+                      "total_pages": 1,
+                      "current_page": 1,
+                      "current_page_size": 3,
+                      "results": [
+                        {
+                          "code": "47893",
+                          "region": null,
+                          "region_code": null,
+                          "city": "Cailungo",
+                          "district": "Borgo Maggiore",
+                          "distance": 0.528
+                        },
+                        {
+                          "code": "47895",
+                          "region": null,
+                          "region_code": null,
+                          "city": "Domagnano",
+                          "district": "Domagnano",
+                          "distance": 1.691
+                        },
+                        {
+                          "code": "47890",
+                          "region": null,
+                          "region_code": null,
+                          "city": "Casole",
+                          "district": "City of San Marino",
+                          "distance": 1.703
+                        }
+                      ]
+                    }
+                  },
+                  "noResults": {
+                    "summary": "No codes in range",
+                    "value": {
+                      "total_results": 0,
+                      "total_pages": 1,
+                      "current_page": 1,
+                      "current_page_size": 0,
+                      "results": []
+                    }
+                  }
+                }
+              },
+              "application/xml": {
+                "schema": {
+                  "$ref": "#/components/schemas/ZipcodeSearchRadiusResponse"
+                },
+                "examples": {
+                  "xml": {
+                    "summary": "The same fields in XML",
+                    "value": "<CodeRadius><total_results>1</total_results><total_pages>1</total_pages><current_page>1</current_page><current_page_size>1</current_page_size><results><code_radius><code>81612</code><region>Colorado</region><region_code>CO</region_code><city>Aspen</city><district>Aspen</district><distance>4.119</distance></code_radius></results></CodeRadius>"
                   }
                 }
               }
@@ -158,52 +247,123 @@
             }
           },
           "400": {
-            "description": "Bad Request — Missing/invalid radius, coordinates, or country code",
+            "description": "Bad Request: a missing API key, or a missing or invalid parameter.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 },
                 "examples": {
-                  "MissingRadius": {
-                    "summary": "Missing required radius parameter",
+                  "missingApiKey": {
+                    "summary": "No API key",
+                    "value": {
+                      "error": "Invalid Param Exception",
+                      "message": "Please provide apiKey",
+                      "path": "/v1.0/zipcode/search/radius",
+                      "status": 400,
+                      "timestamp": "2026-12-28T04:53:37.258Z"
+                    }
+                  },
+                  "missingParameter": {
+                    "summary": "No radius, code without country, one coordinate without the other, or country with coordinates",
                     "value": {
                       "error": "Invalid Param Exception",
                       "message": "please pass correct parameters",
                       "path": "/v1.0/zipcode/search/radius",
                       "status": 400,
-                      "timestamp": "2026-07-27T11:19:37.382Z"
+                      "timestamp": "2026-12-28T04:53:18.517Z"
                     }
                   },
-                  "InvalidRadius": {
-                    "summary": "radius exceeds the maximum allowed for the given unit",
+                  "missingCenter": {
+                    "summary": "No code and no coordinates",
                     "value": {
-                      "timestamp": "2026-07-27T11:19:46.342Z",
+                      "timestamp": "2026-12-28T04:53:19.039Z",
+                      "path": "/v1.0/zipcode/search/radius",
+                      "status": 400,
+                      "error": "Base Location Missing",
+                      "message": "Please provide either a postal/zip code or latitude and longitude as the base location."
+                    }
+                  },
+                  "invalidRadius": {
+                    "summary": "radius is over the maximum for its unit",
+                    "value": {
+                      "timestamp": "2026-12-28T04:53:55.084Z",
                       "path": "/v1.0/zipcode/search/radius",
                       "status": 400,
                       "error": "Invalid Radius Range",
                       "message": "The specified radius is out of the acceptable range. Please check the documentation for valid radius limits."
                     }
                   },
-                  "BadLat": {
+                  "invalidLatitude": {
                     "summary": "lat is outside -90 to 90",
                     "value": {
-                      "timestamp": "2026-07-27T11:19:46.876Z",
+                      "timestamp": "2026-12-28T04:53:27.361Z",
                       "path": "/v1.0/zipcode/search/radius",
                       "status": 400,
                       "error": "Invalid Latitude",
                       "message": "Latitude must be between -90 and 90."
                     }
                   },
-                  "BadCountry": {
-                    "summary": "country is not a valid ISO 3166-1 alpha-2 code",
+                  "invalidLongitude": {
+                    "summary": "long is outside -180 to 180",
                     "value": {
-                      "timestamp": "2026-07-27T11:19:47.407Z",
+                      "timestamp": "2026-12-28T04:53:27.882Z",
+                      "path": "/v1.0/zipcode/search/radius",
+                      "status": 400,
+                      "error": "Invalid Longitude",
+                      "message": "Longitude must be between -180 and 180."
+                    }
+                  },
+                  "invalidValue": {
+                    "summary": "A number was expected, for example radius=abc",
+                    "value": {
+                      "timestamp": "2026-12-28T04:53:24.699Z",
+                      "path": "/v1.0/zipcode/search/radius",
+                      "status": 400,
+                      "error": "Invalid Parameter",
+                      "message": "Invalid parameter value provided for 'radius'."
+                    }
+                  },
+                  "invalidUnit": {
+                    "summary": "unit is not one of the six units",
+                    "value": {
+                      "timestamp": "2026-12-28T04:53:25.719Z",
+                      "path": "/v1.0/zipcode/search/radius",
+                      "status": 400,
+                      "error": "Invalid Unit Symbol",
+                      "message": "The provided unit symbol is invalid. Please refer to the documentation for supported units."
+                    }
+                  },
+                  "invalidCountryCode": {
+                    "summary": "country is not a two-letter ISO 3166-1 code",
+                    "value": {
+                      "timestamp": "2026-12-28T04:53:28.873Z",
                       "path": "/v1.0/zipcode/search/radius",
                       "status": 400,
                       "error": "Invalid Country Code Provided",
                       "message": "Only ISO 3166-1 alpha-2 codes country codes are supported."
                     }
+                  },
+                  "invalidPage": {
+                    "summary": "page is below 1",
+                    "value": {
+                      "timestamp": "2026-12-28T04:53:32.449Z",
+                      "path": "/v1.0/zipcode/search/radius",
+                      "status": 400,
+                      "error": "Invalid Page Number",
+                      "message": "The page number must be greater than 0."
+                    }
+                  }
+                }
+              },
+              "application/xml": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "invalidRadiusXml": {
+                    "summary": "radius is over the maximum, in XML",
+                    "value": "<APIExceptionResponse><timestamp>2026-12-28T05:06:36.496Z</timestamp><path>/v1.0/zipcode/search/radius</path><status>400</status><error>Invalid Radius Range</error><message>The specified radius is out of the acceptable range. Please check the documentation for valid radius limits.</message></APIExceptionResponse>"
                   }
                 }
               }
@@ -211,31 +371,34 @@
             "headers": {
               "X-AF-Credits-Cost": {
                 "$ref": "#/components/headers/X-AF-Credits-Cost"
-              },
-              "X-Concurrent-Threads": {
-                "$ref": "#/components/headers/X-Concurrent-Threads"
-              },
-              "X-Concurrent-Threads-Active": {
-                "$ref": "#/components/headers/X-Concurrent-Threads-Active"
               }
             }
           },
-          "404": {
-            "description": "Not Found — Base ZIP/postal code does not exist",
+          "401": {
+            "description": "Unauthorized: the API key is invalid, or the request IP is blocked.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 },
                 "examples": {
-                  "BaseNotFound": {
-                    "summary": "code is not a recognized postal/ZIP code",
+                  "invalidApiKey": {
+                    "summary": "The API key is invalid",
                     "value": {
-                      "timestamp": "2026-07-27T11:19:47.940Z",
+                      "error": "API Access Exception",
+                      "message": "Provided API key is invalid. [For Technical Support: support@apifreaks.com]",
                       "path": "/v1.0/zipcode/search/radius",
-                      "status": 404,
-                      "error": "Base Postal/Zip Code Not Found",
-                      "message": "The provided base postal/zip code does not exist in our database."
+                      "status": 401,
+                      "timestamp": "2026-12-28T04:53:37.851Z"
+                    }
+                  },
+                  "ipBlocked": {
+                    "summary": "Request IP is blocked",
+                    "value": {
+                      "message": "The Request IP is blocked to access this API.",
+                      "path": "/v1.0/zipcode/search/radius",
+                      "status": 401,
+                      "timestamp": "2026-12-24T07:08:44.101Z"
                     }
                   }
                 }
@@ -244,12 +407,337 @@
             "headers": {
               "X-AF-Credits-Cost": {
                 "$ref": "#/components/headers/X-AF-Credits-Cost"
+              }
+            }
+          },
+          "402": {
+            "description": "Payment Required: no credits left, or no active plan. The request is not served.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "oneOffCreditsUsed": {
+                    "summary": "One-off Credits limit reached. Please buy subscription credits or add one-off credits to use APIFreaks.",
+                    "value": {
+                      "error": "API Access Exception",
+                      "message": "One-off Credits limit reached. Please buy subscription credits or add one-off credits to use APIFreaks.",
+                      "path": "/v1.0/zipcode/search/radius",
+                      "status": 402,
+                      "timestamp": "2026-12-23T12:10:28.661Z"
+                    }
+                  },
+                  "subscriptionCreditsUsed": {
+                    "summary": "Subscription credits allowed limit exceeded. Please buy new plan or add one-off credits for using APIFreaks.",
+                    "value": {
+                      "error": "API Access Exception",
+                      "message": "Subscription credits allowed limit exceeded. Please buy new plan or add one-off credits for using APIFreaks.",
+                      "path": "/v1.0/zipcode/search/radius",
+                      "status": 402,
+                      "timestamp": "2026-12-23T12:10:28.661Z"
+                    }
+                  },
+                  "surchargeCreditsUsed": {
+                    "summary": "Subscription surcharge credits limit exceeded. Please buy new plan or add one-off credits for using APIFreaks.",
+                    "value": {
+                      "error": "API Access Exception",
+                      "message": "Subscription surcharge credits limit exceeded. Please buy new plan or add one-off credits for using APIFreaks.",
+                      "path": "/v1.0/zipcode/search/radius",
+                      "status": 402,
+                      "timestamp": "2026-12-23T12:10:28.661Z"
+                    }
+                  },
+                  "subscriptionDeactivated": {
+                    "summary": "Credits subscription is deactivated. Please buy new plan or add one-off credits for using APIFreaks. For technical support, use our contact page.",
+                    "value": {
+                      "message": "Credits subscription is deactivated. Please buy new plan or add one-off credits for using APIFreaks. For technical support, use our contact page.",
+                      "path": "/v1.0/zipcode/search/radius",
+                      "status": 402,
+                      "timestamp": "2026-12-24T07:08:44.101Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: the account, its credits or its role are not allowed to use this endpoint.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "orgRestricted": {
+                    "summary": "Organization admin restricted you to use this API endpoint.",
+                    "value": {
+                      "message": "Organization admin restricted you to use this API endpoint.",
+                      "path": "/v1.0/zipcode/search/radius",
+                      "status": 403,
+                      "timestamp": "2026-12-23T12:10:28.661Z"
+                    }
+                  },
+                  "roleNotAllowed": {
+                    "summary": "Your current account role does not have permission to access this endpoint. Please contact your administrator or support if you believe this is an error.",
+                    "value": {
+                      "message": "Your current account role does not have permission to access this endpoint. Please contact your administrator or support if you believe this is an error.",
+                      "path": "/v1.0/zipcode/search/radius",
+                      "status": 403,
+                      "timestamp": "2026-12-23T12:10:28.661Z"
+                    }
+                  },
+                  "accountInactive": {
+                    "summary": "Your account is not active. For technical support, use our contact page.",
+                    "value": {
+                      "message": "Your account is not active. For technical support, use our contact page.",
+                      "path": "/v1.0/zipcode/search/radius",
+                      "status": 403,
+                      "timestamp": "2026-12-24T07:08:44.101Z"
+                    }
+                  },
+                  "requestBlocked": {
+                    "summary": "Your request has been blocked due to unusual activity. Please contact support through our contact page for assistance.",
+                    "value": {
+                      "message": "Your request has been blocked due to unusual activity. Please contact support through our contact page for assistance.",
+                      "path": "/v1.0/zipcode/search/radius",
+                      "status": 403,
+                      "timestamp": "2026-12-24T07:08:44.101Z"
+                    }
+                  },
+                  "oneOffCreditsInactive": {
+                    "summary": "One-off Credits are not active. Contact support through our contact page.",
+                    "value": {
+                      "message": "One-off Credits are not active. Contact support through our contact page.",
+                      "path": "/v1.0/zipcode/search/radius",
+                      "status": 403,
+                      "timestamp": "2026-12-24T07:08:44.101Z"
+                    }
+                  },
+                  "subscriptionInactive": {
+                    "summary": "Credits subscription is not active. Contact support through our contact page.",
+                    "value": {
+                      "message": "Credits subscription is not active. Contact support through our contact page.",
+                      "path": "/v1.0/zipcode/search/radius",
+                      "status": 403,
+                      "timestamp": "2026-12-24T07:08:44.101Z"
+                    }
+                  },
+                  "surchargeInactive": {
+                    "summary": "Subscription surcharge credits is inactive. Contact support through our contact page.",
+                    "value": {
+                      "message": "Subscription surcharge credits is inactive. Contact support through our contact page.",
+                      "path": "/v1.0/zipcode/search/radius",
+                      "status": 403,
+                      "timestamp": "2026-12-24T07:08:44.101Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found: the center code is not on record, or the page is past the last one. A wrong path or an unsupported HTTP method also returns a 404.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "codeNotFound": {
+                    "summary": "The center code is not on record",
+                    "value": {
+                      "timestamp": "2026-12-28T04:53:30.620Z",
+                      "path": "/v1.0/zipcode/search/radius",
+                      "status": 404,
+                      "error": "Base Postal/Zip Code Not Found",
+                      "message": "The provided base postal/zip code does not exist in our database."
+                    }
+                  },
+                  "pageNotFound": {
+                    "summary": "page is past the last page",
+                    "value": {
+                      "timestamp": "2026-12-28T04:53:31.868Z",
+                      "path": "/v1.0/zipcode/search/radius",
+                      "status": 404,
+                      "error": "Page Not Found",
+                      "message": "The requested page exceeds the available page range."
+                    }
+                  },
+                  "wrongPathOrMethod": {
+                    "summary": "Wrong path or unsupported HTTP method",
+                    "value": {
+                      "error": "Resource Not Found",
+                      "message": "The requested resource could not be found. Please verify the URL and try again.",
+                      "path": "/v1.0/zipcode/search/radius",
+                      "status": 404,
+                      "timestamp": "2026-12-28T04:53:39.056Z"
+                    }
+                  }
+                }
               },
-              "X-Concurrent-Threads": {
-                "$ref": "#/components/headers/X-Concurrent-Threads"
-              },
-              "X-Concurrent-Threads-Active": {
-                "$ref": "#/components/headers/X-Concurrent-Threads-Active"
+              "application/xml": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "codeNotFoundXml": {
+                    "summary": "The center code is not on record, in XML",
+                    "value": "<APIExceptionResponse><timestamp>2026-12-28T05:06:36.498Z</timestamp><path>/v1.0/zipcode/search/radius</path><status>404</status><error>Base Postal/Zip Code Not Found</error><message>The provided base postal/zip code does not exist in our database.</message></APIExceptionResponse>"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-AF-Credits-Cost": {
+                "$ref": "#/components/headers/X-AF-Credits-Cost"
+              }
+            }
+          },
+          "406": {
+            "description": "Not Acceptable: unsupported format value.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "badFormat": {
+                    "summary": "format is not json or xml",
+                    "value": {
+                      "error": "Unsupported Media Type",
+                      "message": "The media type specified in the request is not supported. For more details, please refer to the API documentation.",
+                      "path": "/v1.0/zipcode/search/radius",
+                      "status": 406,
+                      "timestamp": "2026-12-28T04:53:36.162Z"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-AF-Credits-Cost": {
+                "$ref": "#/components/headers/X-AF-Credits-Cost"
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests: slow down and retry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "concurrency": {
+                    "summary": "Please slow down. Allowed Maximum concurrent request limit has been reached.",
+                    "value": {
+                      "message": "Please slow down. Allowed Maximum concurrent request limit has been reached.",
+                      "path": "/v1.0/zipcode/search/radius",
+                      "status": 429,
+                      "timestamp": "2026-12-23T12:10:28.661Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error. A `radius` of 0, a negative one or NaN also returns a 500: send a number above 0. Otherwise retry, and contact support if it persists.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "radiusNotPositive": {
+                    "summary": "radius is 0, negative or NaN",
+                    "value": {
+                      "timestamp": "2026-12-28T04:53:23.667Z",
+                      "path": "/v1.0/zipcode/search/radius",
+                      "status": 500,
+                      "error": "Internal Server Error",
+                      "message": "Internal Server Error Occurred."
+                    }
+                  },
+                  "serverError": {
+                    "summary": "Internal Server Error occurred. For technical support, use our contact page.",
+                    "value": {
+                      "message": "Internal Server Error occurred. For technical support, use our contact page.",
+                      "path": "/v1.0/zipcode/search/radius",
+                      "status": 500,
+                      "timestamp": "2026-12-24T07:08:44.101Z"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-AF-Credits-Cost": {
+                "$ref": "#/components/headers/X-AF-Credits-Cost"
+              }
+            }
+          },
+          "502": {
+            "description": "Bad Gateway: an upstream service could not be reached. Retry in a moment.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "badGateway": {
+                    "summary": "Bad Gateway. We are having trouble reaching an upstream service. Please try again in a moment.",
+                    "value": {
+                      "message": "Bad Gateway. We are having trouble reaching an upstream service. Please try again in a moment.",
+                      "path": "/v1.0/zipcode/search/radius",
+                      "status": 502,
+                      "timestamp": "2026-12-24T07:08:44.101Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable: retry after some time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "unavailable": {
+                    "summary": "Service is unavailable. Please try after some time or contact support through our contact page.",
+                    "value": {
+                      "message": "Service is unavailable. Please try after some time or contact support through our contact page.",
+                      "path": "/v1.0/zipcode/search/radius",
+                      "status": 503,
+                      "timestamp": "2026-12-24T07:08:44.101Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Gateway Timeout: the request timed out. Retry the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "timeout": {
+                    "summary": "Request is timed-out. Please contact support through our contact page.",
+                    "value": {
+                      "message": "Request is timed-out. Please contact support through our contact page.",
+                      "path": "/v1.0/zipcode/search/radius",
+                      "status": 504,
+                      "timestamp": "2026-12-24T07:08:44.101Z"
+                    }
+                  }
+                }
               }
             }
           }
@@ -275,7 +763,7 @@
     "schemas": {
       "ZipcodeSearchRadiusResponse": {
         "type": "object",
-        "description": "ZIP code radius search result with pagination metadata and an array of matching codes within the specified radius.",
+        "description": "One page of the codes in range, with the totals for the whole search.",
         "required": [
           "total_results",
           "total_pages",
@@ -286,23 +774,23 @@
         "properties": {
           "total_results": {
             "type": "integer",
-            "description": "Total number of ZIP/postal codes found within the radius, across all pages."
+            "description": "Codes in range, across all pages. 0 when there are none."
           },
           "total_pages": {
             "type": "integer",
-            "description": "Total number of pages available."
+            "description": "Pages in the search. 1 when there are no results."
           },
           "current_page": {
             "type": "integer",
-            "description": "Current page number."
+            "description": "The page returned."
           },
           "current_page_size": {
             "type": "integer",
-            "description": "Number of ZIP/postal codes returned on the current page (up to 500)."
+            "description": "Codes on this page, up to 500."
           },
           "results": {
             "type": "array",
-            "description": "Array of matching ZIP/postal codes for the current page, sorted nearest-first by distance.",
+            "description": "The codes on this page, nearest first. The order starts again on each page, so for the nearest codes in a search with several pages, read them all and sort by `distance`.",
             "items": {
               "$ref": "#/components/schemas/ZipRadiusResultItem"
             }
@@ -311,40 +799,58 @@
       },
       "ZipRadiusResultItem": {
         "type": "object",
-        "description": "A ZIP code result within the search radius, including distance from the center point.",
-        "required": ["code", "region", "region_code", "city", "distance"],
+        "description": "One code in range. The country is not included.",
+        "required": [
+          "code",
+          "region",
+          "region_code",
+          "city",
+          "district",
+          "distance"
+        ],
         "properties": {
           "code": {
             "type": "string",
-            "description": "Postal/ZIP code of the matched location."
+            "description": "The postal code. Some US codes that start with 0 are returned without it, such as 7030 for 07030, so pad US codes to five digits."
           },
           "region": {
-            "type": "string",
-            "description": "Region, state, or province associated with the postal code."
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "State, province or region. null when it is not on record."
           },
           "region_code": {
-            "type": "string",
-            "description": "Region code or abbreviation."
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Short code of the region, such as CA. null when it is not on record."
           },
           "city": {
             "type": "string",
-            "description": "City associated with the postal code."
+            "description": "City on record for the code. For some US codes this is the county."
           },
           "district": {
-            "type": "string",
-            "description": "District or neighborhood associated with the postal code. Can be an empty string when no district-level data exists."
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "District, neighborhood or smaller place. null when it is not on record."
           },
           "distance": {
             "type": "number",
             "format": "float",
-            "description": "Distance from the center point to this postal code, in the unit specified by the unit parameter."
+            "description": "Straight-line distance from the center, in the unit sent, to three decimals."
           }
         }
       },
       "ErrorResponse": {
         "type": "object",
         "description": "Standard error envelope returned by the API on failed requests.",
-        "required": ["message"],
+        "required": [
+          "message"
+        ],
         "properties": {
           "error": {
             "type": "string",

@@ -3,6 +3,21 @@
 All notable changes to the `@apifreaks/openapi-specs` package are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Changed: ZIP Code Radius Search API matches the live API
+
+- **Title**: now "ZIP Code Radius Search API", the name used on the site.
+- **Order**: results are sorted by distance within each page. The order starts again on the next page, so the claim that the whole search is sorted nearest first is removed.
+- **Maximum radius**: 100 miles is its own limit, about 161 km, and not the equivalent of 100 km. `radius` must be above 0: 0, a negative number or NaN returns a 500.
+- **Center**: which parameters go together, which pair wins when both are sent, that a search from a code stays in its country and leaves the center code out, and that a search from coordinates crosses borders and includes it.
+- **Nullable fields**: `region`, `region_code` and `district` can be `null`. `district` was documented as an empty string, and is always present.
+- **Leading zeros**: some US codes that start with 0 are matched and returned without the zero.
+- **Empty search**: a 200 with a total of 0.
+- **Response**: examples are live responses, plus the XML success and error bodies.
+- **Errors listed, as returned live**: every 400, including a missing API key, a missing center, an invalid number, unit, longitude and page. 401 for an invalid key, 404 for an unknown code, a page past the end and a wrong path or method, 406, and the 500 above.
+- **Errors listed, from the platform error table**: 401 for a blocked IP, every 402 credit error, the 403 account, credit and role errors, 429, the general 500, 502, 503 and 504, each with an example body. These were not reproduced.
+
 ## [0.6.4] - 2026-12-24
 
 ### Changed: ZIP Code API and Bulk ZIP Code Lookup API match the live API
