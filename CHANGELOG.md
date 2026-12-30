@@ -5,6 +5,19 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed: Screenshot API moves to v2.0 and is now a POST with a JSON body
+
+- **Endpoint**: `POST /v2.0/screenshot`. Every option goes in the JSON body. Only the API key can still go in the query. The Bulk Screenshot API stays on v1.0 and is unchanged.
+- **Removed**: `ttl` and `enable_caching`, which v2.0 ignores, and `format`, since the response is always JSON.
+- **Renamed**: `destroy_screenshot` is now `zero_retention`.
+- **Nested objects**: `clip` and `pdf_options` are objects, and `sizes` is an array of `id`, `width` and `height`.
+- **`fresh`**: defaults to `false`, so a repeated request can return the stored capture.
+- **`proxy`**: a proxy URL such as `http://user:pass@host:8000`, not a JSON string. **`headers`**: `Name: value` pairs, not `name=value`.
+- **Limits and defaults**: `duration` up to 100 seconds, `height` default 876, `click_recursion` 0 to 50 with a default of 0, `scroll_delay` 0 to 30000, `image_quality` 1 to 100. `file_type` accepts `jpg`, and `wait_for_event` accepts `networkidle`.
+- **Response**: no `format` or `ttl`. Options are repeated with the type they were sent in. With `multiple_scrolling`, `screenshot` is an object with one link per size. Examples are live responses.
+- **Errors listed, as returned live**: new codes for a blocked URL, PDF options, sizes, scroll speed, wait event, a private proxy and a page that is too large, plus the platform errors for the API key, path and body.
+- **Errors listed, not reproduced**: the target site, browser, captcha solver and platform errors taken from v1.0 and the platform error table. `ERR_CONNECTION_REFUSED` is now a 502. `invalid_proxy` is replaced by `INVALID_PROXY_FORMAT`.
+
 ### Changed: Email Checker, Bulk Email Validation and both Disposable Email Checker APIs match the live API
 
 - **Risk score**: `riskScore` (0 to 100) and `riskLevel` (`low`, `medium`, `high`) added to the Email Checker and Bulk Email Validation responses. Both are left out when `success` is `false`.
