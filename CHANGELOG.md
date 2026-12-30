@@ -3,7 +3,7 @@
 All notable changes to the `@apifreaks/openapi-specs` package are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [0.6.6] - 2026-12-30
 
 ### Changed: Screenshot API moves to v2.0 and is now a POST with a JSON body
 
