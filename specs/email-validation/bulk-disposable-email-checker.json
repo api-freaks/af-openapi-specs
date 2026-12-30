@@ -2,8 +2,8 @@
   "openapi": "3.1.1",
   "info": {
     "title": "Bulk Disposable Email Checker API - Check Multiple Emails for Disposable Domains",
-    "version": "1.0.0",
-    "description": "Check up to 100 email addresses in a single POST request for disposable/temporary domains, free webmail providers, spam-listed domains, and role-based accounts. Each entry can include an optional ip to also get its geolocation and security signals. Each entry is processed independently and returned in the same order as the request. The whole request is rejected with a 400 if emailData is empty/missing or contains a null entry or an entry without a valid email. Maximum 100 entries per request.",
+    "version": "2.0.0",
+    "description": "Check up to 100 email addresses in one request for disposable, free-provider, spam-listed and role-based addresses. Each entry can include an IP address to also get its geolocation and security data. Results come back in the same order as the request. A malformed address never fails the batch, but a null entry or an entry without an email rejects the whole request.",
     "contact": {
       "name": "APIFreaks Support",
       "url": "https://apifreaks.com/contact",
@@ -19,9 +19,12 @@
   "paths": {
     "/email/disposable-check/bulk": {
       "post": {
-        "tags": ["Email Validation APIs"],
-        "summary": "Check multiple emails for disposable/temporary domains",
-        "description": "Checks a bulk of email addresses (each with an optional ip) and returns a disposable email check result for each, in the same order as the request. Maximum `100` entries per request.",
+        "tags": [
+          "Email Validation APIs"
+        ],
+        "summary": "Check multiple emails for disposable domains",
+        "description": "Checks up to `100` email addresses, each with an optional `ip`, and returns one result for each, in the same order as the request.",
+        "operationId": "bulkCheckDisposableEmail",
         "parameters": [
           {
             "name": "format",
@@ -29,10 +32,13 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["json", "xml"],
+              "enum": [
+                "json",
+                "xml"
+              ],
               "default": "json"
             },
-            "description": "Format of the response."
+            "description": "Response format: json or xml. Any other value returns a 406."
           }
         ],
         "requestBody": {
@@ -44,6 +50,7 @@
               },
               "examples": {
                 "bulkRequest": {
+                  "summary": "Three addresses, one with an ip",
                   "value": {
                     "emailData": [
                       {
@@ -65,7 +72,7 @@
         },
         "responses": {
           "200": {
-            "description": "Successful response. Each item corresponds to one requested email, in the same order as the request.",
+            "description": "Success. One result per entry, in the same order as the request. A malformed address never fails the batch.",
             "content": {
               "application/json": {
                 "schema": {
@@ -73,7 +80,7 @@
                 },
                 "examples": {
                   "mixedResults": {
-                    "summary": "Mix of syntactically invalid, clean (with ip), and disposable results",
+                    "summary": "Malformed, genuine (with ip) and disposable results",
                     "value": {
                       "disposableEmailResponse": [
                         {
@@ -98,35 +105,37 @@
                             "role": false
                           },
                           "dns": {
-                            "mxRecord": ["microsoft-com.mail.protection.outlook.com."]
+                            "mxRecord": [
+                              "microsoft-com.mail.protection.outlook.com."
+                            ]
                           },
                           "ip": "8.8.8.8",
                           "address": {
-                            "validIpAddress": true,
                             "location": {
                               "city": "Mountain View",
-                              "district": "Santa Clara",
-                              "zipcode": "94043-1351",
-                              "state_prov": "California",
-                              "country_name": "United States",
-                              "continent_name": "North America",
                               "continent_code": "NA",
+                              "continent_name": "North America",
                               "country_code2": "US",
                               "country_code3": "USA",
+                              "country_name": "United States",
                               "country_name_official": "United States of America",
-                              "is_eu": false
+                              "district": "Santa Clara County",
+                              "is_eu": false,
+                              "state_prov": "California",
+                              "zipcode": "94043-1351"
                             },
                             "security": {
-                              "threat_score": 5,
-                              "is_tor": false,
-                              "is_proxy": false,
+                              "cloud_provider": "Google LLC",
                               "is_anonymous": false,
-                              "is_known_attacker": false,
-                              "is_spam": false,
                               "is_bot": false,
                               "is_cloud_provider": true,
-                              "cloud_provider": "Google LLC"
-                            }
+                              "is_known_attacker": false,
+                              "is_proxy": false,
+                              "is_spam": false,
+                              "is_tor": false,
+                              "threat_score": 5
+                            },
+                            "validIpAddress": true
                           }
                         },
                         {
@@ -140,13 +149,85 @@
                             "validDomain": true
                           },
                           "account": {
-                            "role": false
+                            "role": true
                           },
                           "dns": {
-                            "mxRecord": ["mail.mailinator.com.", "mail2.mailinator.com."]
+                            "mxRecord": [
+                              "mail.mailinator.com.",
+                              "mail2.mailinator.com."
+                            ]
                           }
                         }
                       ]
+                    }
+                  }
+                }
+              },
+              "application/xml": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulkDisposableEmailCheckResponse"
+                },
+                "example": "<BulkDisposableEmailResponse><disposableEmailResponses><disposableEmailResponse><email>user@@x.com</email><validSyntax>false</validSyntax><domain><disposable>false</disposable><free>false</free><name>x.com</name><spam>false</spam><validDomain>true</validDomain></domain></disposableEmailResponse></disposableEmailResponses></BulkDisposableEmailResponse>"
+              }
+            },
+            "headers": {
+              "X-AF-Credits-Cost": {
+                "$ref": "#/components/headers/X-AF-Credits-Cost"
+              },
+              "X-Concurrent-Threads": {
+                "$ref": "#/components/headers/X-Concurrent-Threads"
+              },
+              "X-Concurrent-Threads-Active": {
+                "$ref": "#/components/headers/X-Concurrent-Threads-Active"
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request: missing API key or invalid request body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "missingApiKey": {
+                    "summary": "No API key",
+                    "value": {
+                      "error": "Invalid Param Exception",
+                      "message": "Please provide apiKey",
+                      "path": "/v2.0/email/disposable-check/bulk",
+                      "status": 400,
+                      "timestamp": "2026-12-30T05:25:52.083Z"
+                    }
+                  },
+                  "invalidBody": {
+                    "summary": "emailData is missing or empty, or the body is not valid JSON",
+                    "value": {
+                      "error": "Invalid request body Exception",
+                      "message": "Please provide data in required format in request body",
+                      "path": "/v2.0/email/disposable-check/bulk",
+                      "status": 400,
+                      "timestamp": "2026-12-30T05:25:49.451Z"
+                    }
+                  },
+                  "duplicateKey": {
+                    "summary": "emailData is repeated in the body",
+                    "value": {
+                      "error": "Invalid request body Exception",
+                      "message": "Please provide data in required format in request body",
+                      "path": "/v2.0/email/disposable-check/bulk",
+                      "status": 400,
+                      "timestamp": "2026-12-30T05:25:50.121Z"
+                    }
+                  },
+                  "nullOrBlankEntry": {
+                    "summary": "An entry is null, or its email is missing or blank. The whole request is rejected.",
+                    "value": {
+                      "timestamp": "2026-12-30T05:25:49.758Z",
+                      "path": "/v2/email/disposable-check/bulk",
+                      "status": 400,
+                      "error": "Missing or Invalid Parameters",
+                      "message": "'emailData' must not contain null entries or entries without a valid 'email'."
                     }
                   }
                 }
@@ -164,42 +245,31 @@
               }
             }
           },
-          "400": {
-            "description": "Bad Request – Invalid request body, empty/missing emailData, or a null entry / entry without a valid email",
+          "401": {
+            "description": "Unauthorized: the API key is invalid, or the request IP is blocked.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 },
                 "examples": {
-                  "emptyEmailData": {
-                    "summary": "emailData missing or empty",
+                  "invalidApiKey": {
+                    "summary": "The API key is invalid",
                     "value": {
-                      "error": "Missing or Invalid Parameters",
-                      "message": "Please pass at least one entry in 'emailData'.",
+                      "error": "API Access Exception",
+                      "message": "Provided API key is invalid. [For Technical Support: support@apifreaks.com]",
                       "path": "/v2.0/email/disposable-check/bulk",
-                      "status": 400,
-                      "timestamp": "2026-10-13T10:39:42.887Z"
+                      "status": 401,
+                      "timestamp": "2026-12-30T05:25:52.231Z"
                     }
                   },
-                  "nullOrBlankEntry": {
-                    "summary": "emailData contains a null entry or an entry with a blank/missing email — whole request rejected",
+                  "ipBlocked": {
+                    "summary": "Request IP is blocked",
                     "value": {
-                      "error": "Missing or Invalid Parameters",
-                      "message": "'emailData' must not contain null entries or entries without a valid 'email'.",
+                      "message": "The Request IP is blocked to access this API.",
                       "path": "/v2.0/email/disposable-check/bulk",
-                      "status": 400,
-                      "timestamp": "2026-10-13T10:39:44.002Z"
-                    }
-                  },
-                  "missingApiKey": {
-                    "summary": "apiKey not supplied",
-                    "value": {
-                      "error": "Invalid Param Exception",
-                      "message": "Please provide apiKey",
-                      "path": "/v2.0/email/disposable-check/bulk",
-                      "status": 400,
-                      "timestamp": "2026-10-13T10:40:02.684Z"
+                      "status": 401,
+                      "timestamp": "2026-12-24T07:08:44.101Z"
                     }
                   }
                 }
@@ -211,21 +281,126 @@
               }
             }
           },
-          "401": {
-            "description": "Unauthorized – Invalid API key",
+          "402": {
+            "description": "Payment Required: no credits left, or no active plan. The request is not served.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 },
                 "examples": {
-                  "invalidApiKey": {
+                  "oneOffCreditsUsed": {
+                    "summary": "One-off credits used up",
                     "value": {
                       "error": "API Access Exception",
-                      "message": "Provided API key is invalid. [For Technical Support: support@apifreaks.com]",
+                      "message": "One-off Credits limit reached. Please buy subscription credits or add one-off credits to use APIFreaks.",
                       "path": "/v2.0/email/disposable-check/bulk",
-                      "status": 401,
-                      "timestamp": "2026-10-13T10:40:03.166Z"
+                      "status": 402,
+                      "timestamp": "2026-12-23T12:10:28.661Z"
+                    }
+                  },
+                  "subscriptionCreditsUsed": {
+                    "summary": "Subscription credits used up",
+                    "value": {
+                      "error": "API Access Exception",
+                      "message": "Subscription credits allowed limit exceeded. Please buy new plan or add one-off credits for using APIFreaks.",
+                      "path": "/v2.0/email/disposable-check/bulk",
+                      "status": 402,
+                      "timestamp": "2026-12-23T12:10:28.661Z"
+                    }
+                  },
+                  "surchargeCreditsUsed": {
+                    "summary": "Surcharge credits used up",
+                    "value": {
+                      "error": "API Access Exception",
+                      "message": "Subscription surcharge credits limit exceeded. Please buy new plan or add one-off credits for using APIFreaks.",
+                      "path": "/v2.0/email/disposable-check/bulk",
+                      "status": 402,
+                      "timestamp": "2026-12-23T12:10:28.661Z"
+                    }
+                  },
+                  "subscriptionDeactivated": {
+                    "summary": "Subscription is deactivated",
+                    "value": {
+                      "message": "Credits subscription is deactivated. Please buy new plan or add one-off credits for using APIFreaks. For technical support, use our contact page.",
+                      "path": "/v2.0/email/disposable-check/bulk",
+                      "status": 402,
+                      "timestamp": "2026-12-24T07:08:44.101Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: the account, its credits or its role are not allowed to use this endpoint.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "orgRestricted": {
+                    "summary": "Restricted by the organization admin",
+                    "value": {
+                      "message": "Organization admin restricted you to use this API endpoint.",
+                      "path": "/v2.0/email/disposable-check/bulk",
+                      "status": 403,
+                      "timestamp": "2026-12-23T12:10:28.661Z"
+                    }
+                  },
+                  "roleNotAllowed": {
+                    "summary": "Account role has no access",
+                    "value": {
+                      "message": "Your current account role does not have permission to access this endpoint. Please contact your administrator or support if you believe this is an error.",
+                      "path": "/v2.0/email/disposable-check/bulk",
+                      "status": 403,
+                      "timestamp": "2026-12-23T12:10:28.661Z"
+                    }
+                  },
+                  "accountInactive": {
+                    "summary": "Account is not active",
+                    "value": {
+                      "message": "Your account is not active. For technical support, use our contact page.",
+                      "path": "/v2.0/email/disposable-check/bulk",
+                      "status": 403,
+                      "timestamp": "2026-12-24T07:08:44.101Z"
+                    }
+                  },
+                  "requestBlocked": {
+                    "summary": "Blocked for unusual activity",
+                    "value": {
+                      "message": "Your request has been blocked due to unusual activity. Please contact support through our contact page for assistance.",
+                      "path": "/v2.0/email/disposable-check/bulk",
+                      "status": 403,
+                      "timestamp": "2026-12-24T07:08:44.101Z"
+                    }
+                  },
+                  "oneOffCreditsInactive": {
+                    "summary": "One-off credits are not active",
+                    "value": {
+                      "message": "One-off Credits are not active. Contact support through our contact page.",
+                      "path": "/v2.0/email/disposable-check/bulk",
+                      "status": 403,
+                      "timestamp": "2026-12-24T07:08:44.101Z"
+                    }
+                  },
+                  "subscriptionInactive": {
+                    "summary": "Subscription is not active",
+                    "value": {
+                      "message": "Credits subscription is not active. Contact support through our contact page.",
+                      "path": "/v2.0/email/disposable-check/bulk",
+                      "status": 403,
+                      "timestamp": "2026-12-24T07:08:44.101Z"
+                    }
+                  },
+                  "surchargeInactive": {
+                    "summary": "Surcharge credits are not active",
+                    "value": {
+                      "message": "Subscription surcharge credits is inactive. Contact support through our contact page.",
+                      "path": "/v2.0/email/disposable-check/bulk",
+                      "status": 403,
+                      "timestamp": "2026-12-24T07:08:44.101Z"
                     }
                   }
                 }
@@ -233,20 +408,75 @@
             }
           },
           "404": {
-            "description": "Not Found – The requested resource could not be found",
+            "description": "Not Found: wrong path or unsupported HTTP method.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 },
                 "examples": {
-                  "Resource Not Found": {
+                  "wrongPathOrMethod": {
+                    "summary": "Wrong path or unsupported HTTP method",
                     "value": {
                       "error": "Resource Not Found",
                       "message": "The requested resource could not be found. Please verify the URL and try again.",
-                      "path": "/v2.0/email/disposable-check/bulkx",
+                      "path": "/v2.0/email/disposable-check/bulk",
                       "status": 404,
-                      "timestamp": "2026-10-13T11:00:08.337Z"
+                      "timestamp": "2026-12-30T05:25:52.369Z"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-AF-Credits-Cost": {
+                "$ref": "#/components/headers/X-AF-Credits-Cost"
+              }
+            }
+          },
+          "406": {
+            "description": "Not Acceptable: unsupported format value.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "badFormat": {
+                    "summary": "format is not json or xml",
+                    "value": {
+                      "error": "Unsupported Media Type",
+                      "message": "The media type specified in the request is not supported. For more details, please refer to the API documentation.",
+                      "path": "/v2.0/email/disposable-check/bulk",
+                      "status": 406,
+                      "timestamp": "2026-12-30T05:25:51.772Z"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-AF-Credits-Cost": {
+                "$ref": "#/components/headers/X-AF-Credits-Cost"
+              }
+            }
+          },
+          "408": {
+            "description": "Request Timeout: the request took too long. Retry the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "requestTimeout": {
+                    "summary": "Request timed out",
+                    "value": {
+                      "error": "Request Timeout",
+                      "message": "Timed out while connecting to the remote URL.",
+                      "path": "/v2.0/email/disposable-check/bulk",
+                      "status": 408,
+                      "timestamp": "2026-06-06T13:00:00.000Z"
                     }
                   }
                 }
@@ -259,20 +489,31 @@
             }
           },
           "413": {
-            "description": "Payload Too Large – emailData exceeds the maximum of 100 entries per request",
+            "description": "Payload Too Large: more than 100 entries, or a request body larger than 3 MB.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 },
                 "examples": {
-                  "Payload Too Large": {
+                  "tooManyEntries": {
+                    "summary": "More than 100 entries in emailData",
                     "value": {
                       "error": "Payload too large Exception",
                       "message": "Maximum request body size limit exceeded",
                       "path": "/v2.0/email/disposable-check/bulk",
                       "status": 413,
-                      "timestamp": "2026-10-13T10:39:58.052Z"
+                      "timestamp": "2026-12-30T05:25:50.275Z"
+                    }
+                  },
+                  "bodyTooLarge": {
+                    "summary": "Request body larger than 3 MB",
+                    "value": {
+                      "error": "Payload too large Exception",
+                      "message": "Maximum request body size limit exceeded",
+                      "path": "/v2.0/email/disposable-check/bulk",
+                      "status": 413,
+                      "timestamp": "2026-12-30T05:25:51.476Z"
                     }
                   }
                 }
@@ -283,9 +524,149 @@
                 "$ref": "#/components/headers/X-AF-Credits-Cost"
               }
             }
+          },
+          "429": {
+            "description": "Too Many Requests: slow down and retry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "concurrency": {
+                    "summary": "Concurrent request limit reached",
+                    "value": {
+                      "message": "Please slow down. Allowed Maximum concurrent request limit has been reached.",
+                      "path": "/v2.0/email/disposable-check/bulk",
+                      "status": 429,
+                      "timestamp": "2026-12-23T12:10:28.661Z"
+                    }
+                  },
+                  "rateLimit": {
+                    "summary": "Rate limit exceeded",
+                    "value": {
+                      "error": "Too Many Requests",
+                      "message": "API rate limit exceeded.",
+                      "path": "/v2.0/email/disposable-check/bulk",
+                      "status": 429,
+                      "timestamp": "2026-06-06T13:00:00.000Z"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-AF-Credits-Cost": {
+                "$ref": "#/components/headers/X-AF-Credits-Cost"
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error: the body is not sent as application/json, or the server failed. Check the request, then retry, and contact support if it persists.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "unreadableBody": {
+                    "summary": "Content-Type is not application/json",
+                    "value": {
+                      "timestamp": "2026-12-30T05:25:51.941Z",
+                      "path": "/v2/email/disposable-check/bulk",
+                      "status": 500,
+                      "error": "Internal Server Error",
+                      "message": "Internal Server Error Occurred."
+                    }
+                  },
+                  "serverError": {
+                    "summary": "General server error",
+                    "value": {
+                      "message": "Internal Server Error occurred. For technical support, use our contact page.",
+                      "path": "/v2.0/email/disposable-check/bulk",
+                      "status": 500,
+                      "timestamp": "2026-12-24T07:08:44.101Z"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-AF-Credits-Cost": {
+                "$ref": "#/components/headers/X-AF-Credits-Cost"
+              },
+              "X-Concurrent-Threads": {
+                "$ref": "#/components/headers/X-Concurrent-Threads"
+              },
+              "X-Concurrent-Threads-Active": {
+                "$ref": "#/components/headers/X-Concurrent-Threads-Active"
+              }
+            }
+          },
+          "502": {
+            "description": "Bad Gateway: an upstream service could not be reached. Retry in a moment.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "badGateway": {
+                    "summary": "Upstream service not reachable",
+                    "value": {
+                      "message": "Bad Gateway. We are having trouble reaching an upstream service. Please try again in a moment.",
+                      "path": "/v2.0/email/disposable-check/bulk",
+                      "status": 502,
+                      "timestamp": "2026-12-24T07:08:44.101Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable: retry after some time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "unavailable": {
+                    "summary": "Service is unavailable",
+                    "value": {
+                      "message": "Service is unavailable. Please try after some time or contact support through our contact page.",
+                      "path": "/v2.0/email/disposable-check/bulk",
+                      "status": 503,
+                      "timestamp": "2026-12-24T07:08:44.101Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Gateway Timeout: the request timed out. Retry the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "timeout": {
+                    "summary": "Request timed out",
+                    "value": {
+                      "message": "Request is timed-out. Please contact support through our contact page.",
+                      "path": "/v2.0/email/disposable-check/bulk",
+                      "status": 504,
+                      "timestamp": "2026-12-24T07:08:44.101Z"
+                    }
+                  }
+                }
+              }
+            }
           }
-        },
-        "operationId": "bulkCheckDisposableEmail"
+        }
       }
     }
   },
@@ -305,121 +686,16 @@
       }
     },
     "schemas": {
-      "BulkDisposableEmailCheckResponse": {
-        "type": "object",
-        "description": "Wrapper containing the per-email results array.",
-        "required": ["disposableEmailResponse"],
-        "properties": {
-          "disposableEmailResponse": {
-            "type": "array",
-            "description": "Array of per-email results, one entry per requested email, in the same order as the request.",
-            "items": {
-              "$ref": "#/components/schemas/DisposableEmailCheckResult"
-            }
-          }
-        }
-      },
-      "DisposableEmailCheckResult": {
-        "type": "object",
-        "required": ["email", "validSyntax", "domain"],
-        "properties": {
-          "email": {
-            "type": "string",
-            "description": "The email address submitted for the check."
-          },
-          "validSyntax": {
-            "type": "boolean",
-            "description": "Validates email address format compliance with RFC 5322 standards. When false, domain only contains name/validDomain and account/dns are omitted entirely."
-          },
-          "domain": {
-            "$ref": "#/components/schemas/DisposableDomainObject"
-          },
-          "account": {
-            "$ref": "#/components/schemas/DisposableAccountObject"
-          },
-          "dns": {
-            "$ref": "#/components/schemas/DisposableDnsObject"
-          },
-          "ip": {
-            "description": "The IP address that was looked up.",
-            "anyOf": [
-              { "type": "string", "format": "ipv4" },
-              { "type": "string", "format": "ipv6" }
-            ]
-          },
-          "address": {
-            "$ref": "#/components/schemas/AddressObject"
-          }
-        },
-        "description": "Disposable email check result for a single item in the bulk request."
-      },
-      "DisposableDomainObject": {
-        "type": "object",
-        "required": ["name", "validDomain"],
-        "properties": {
-          "name": {
-            "type": "string",
-            "description": "Extracted domain component from the email address."
-          },
-          "validDomain": {
-            "type": "boolean",
-            "description": "Domain validation status confirming DNS resolution capability."
-          },
-          "disposable": {
-            "type": "boolean",
-            "description": "Classification flag identifying domains from temporary/throwaway email service providers. Omitted when validSyntax is false or the domain could not be resolved."
-          },
-          "free": {
-            "type": "boolean",
-            "description": "Classification indicating free or consumer-grade email service providers. Omitted when validSyntax is false or the domain could not be resolved."
-          },
-          "spam": {
-            "type": "boolean",
-            "description": "Reputation indicator flagging domains on spam databases. Omitted when validSyntax is false or the domain could not be resolved."
-          }
-        },
-        "description": "Domain-level disposable/spam/free classification for the email address."
-      },
-      "DisposableAccountObject": {
-        "type": "object",
-        "required": ["role"],
-        "properties": {
-          "role": {
-            "type": "boolean",
-            "description": "Detection flag identifying role-based email addresses (e.g., admin@, support@)."
-          }
-        },
-        "description": "Account-level detection details. Omitted entirely when validSyntax is false."
-      },
-      "DisposableDnsObject": {
-        "type": "object",
-        "required": [],
-        "properties": {
-          "mxRecord": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "Every MX hostname at the domain's lowest preference (not just one). [\".\"]  means the domain publishes a null MX and accepts no mail at all. Absent entirely when the domain has no MX record of any kind — check aRecord in that case."
-          },
-          "aRecord": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "Collection of A (Address) records for the domain. Present when the domain has no MX record but does resolve to a web server or other host."
-          }
-        },
-        "description": "DNS records for the email domain. Omitted entirely when validSyntax is false or the domain does not exist (NXDOMAIN)."
-      },
       "BulkDisposableEmailRequest": {
         "type": "object",
-        "description": "Request body for bulk disposable email check.",
-        "required": ["emailData"],
+        "description": "Request body for the bulk disposable email check.",
+        "required": [
+          "emailData"
+        ],
         "properties": {
           "emailData": {
             "type": "array",
-            "description": "Entries to check. Maximum 100 per request. Must not be empty, and must not contain null entries or entries without a valid email.",
+            "description": "Entries to check, from 1 to 100 per request. A null entry, or an entry with a missing or blank `email`, rejects the whole request with a 400.",
             "minItems": 1,
             "maxItems": 100,
             "items": {
@@ -428,10 +704,311 @@
           }
         }
       },
+      "DisposableEmailEntry": {
+        "type": "object",
+        "description": "One email entry in the bulk request.",
+        "required": [
+          "email"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "The email address to check. A malformed address is not an error: it returns a 200 with `validSyntax` set to `false`."
+          },
+          "ip": {
+            "description": "Optional IP address, IPv4 or IPv6, to look up for location and security data, such as the IP the signup came from.",
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "ipv4"
+              },
+              {
+                "type": "string",
+                "format": "ipv6"
+              }
+            ]
+          }
+        }
+      },
+      "BulkDisposableEmailCheckResponse": {
+        "type": "object",
+        "description": "Wrapper with one result per entry.",
+        "required": [
+          "disposableEmailResponse"
+        ],
+        "properties": {
+          "disposableEmailResponse": {
+            "type": "array",
+            "description": "Array of results, one per entry, in the same order as the request. Each has the same fields as the Disposable Email Checker API response.",
+            "items": {
+              "$ref": "#/components/schemas/DisposableEmailCheckResult"
+            }
+          }
+        }
+      },
+      "DisposableEmailCheckResult": {
+        "type": "object",
+        "description": "Disposable email check result for one email address.",
+        "required": [
+          "email",
+          "validSyntax"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "The email address that was checked, as sent."
+          },
+          "validSyntax": {
+            "type": "boolean",
+            "description": "Whether the address is well-formed (RFC 5322). When `false`, `account` and `dns` are left out."
+          },
+          "domain": {
+            "$ref": "#/components/schemas/DisposableDomainObject",
+            "description": "Domain of the email address, with its disposable, free and spam flags. Left out in the rare case that the domain lookup itself fails."
+          },
+          "account": {
+            "$ref": "#/components/schemas/DisposableAccountObject"
+          },
+          "dns": {
+            "$ref": "#/components/schemas/DisposableDnsObject"
+          },
+          "ip": {
+            "description": "The IP address that was looked up. Returned only when an `ip` was sent.",
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "ipv4"
+              },
+              {
+                "type": "string",
+                "format": "ipv6"
+              }
+            ]
+          },
+          "address": {
+            "$ref": "#/components/schemas/AddressObject",
+            "description": "Geolocation and security data for the IP address. Returned only when an `ip` was sent. If the IP lookup fails, it is left out and the disposable result is unaffected."
+          }
+        }
+      },
+      "DisposableDomainObject": {
+        "type": "object",
+        "description": "Domain of the email address, with its disposable, free and spam flags.",
+        "required": [
+          "name",
+          "validDomain"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Domain part of the email address."
+          },
+          "validDomain": {
+            "type": "boolean",
+            "description": "Whether the domain resolves and is set up for mail. `false` for a domain that does not exist."
+          },
+          "disposable": {
+            "type": "boolean",
+            "description": "Whether the domain belongs to a known throwaway or temp-mail provider. The list is updated daily. Alias services that forward to a real inbox, such as duck.com, are not counted as disposable. Left out when no domain can be read from the address."
+          },
+          "free": {
+            "type": "boolean",
+            "description": "Whether the domain is a consumer provider such as Gmail or Outlook. Independent of `disposable`. Left out when no domain can be read from the address."
+          },
+          "spam": {
+            "type": "boolean",
+            "description": "Whether the domain is listed in spam databases. Left out when no domain can be read from the address."
+          }
+        }
+      },
+      "DisposableAccountObject": {
+        "type": "object",
+        "description": "Mailbox-level signals. Left out when `validSyntax` is `false`.",
+        "required": [
+          "role"
+        ],
+        "properties": {
+          "role": {
+            "type": "boolean",
+            "description": "Whether the address is a shared inbox read by a team rather than a person, for example `support@`, `admin@` or `info@`."
+          }
+        }
+      },
+      "DisposableDnsObject": {
+        "type": "object",
+        "description": "DNS records of the email domain. Left out when the domain publishes neither an MX nor an A record, and for a malformed address.",
+        "required": [],
+        "properties": {
+          "mxRecord": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Every mail host at the domain's lowest MX preference, not just one. Hostnames keep their trailing dot. `[\".\"]` means the domain publishes a null MX and accepts no mail at all. Left out when the domain has no MX record: check `aRecord` in that case."
+          },
+          "aRecord": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "IPv4 addresses from the A records of the domain. Returned when the domain has no MX record but does resolve."
+          }
+        }
+      },
+      "AddressObject": {
+        "type": "object",
+        "description": "Geolocation and security data for the IP address. Returned only when an `ip` was sent. An invalid or reserved IP returns only `validIpAddress`, set to `false`.",
+        "required": [],
+        "properties": {
+          "validIpAddress": {
+            "type": "boolean",
+            "description": "Whether the IP address was recognized by the geolocation provider. `false` for an invalid or reserved IP, which is still a 200 response."
+          },
+          "location": {
+            "$ref": "#/components/schemas/EmailLocation"
+          },
+          "security": {
+            "$ref": "#/components/schemas/EmailSecurity"
+          }
+        }
+      },
+      "EmailLocation": {
+        "type": "object",
+        "description": "Geolocation data for the IP address.",
+        "required": [
+          "city",
+          "zipcode",
+          "state_prov",
+          "country_name",
+          "country_name_official",
+          "country_code2",
+          "country_code3",
+          "continent_name",
+          "continent_code",
+          "is_eu"
+        ],
+        "properties": {
+          "city": {
+            "type": "string",
+            "description": "City or municipality of the IP address."
+          },
+          "district": {
+            "type": "string",
+            "description": "District, neighborhood or sub-municipal division. Not included for every IP."
+          },
+          "zipcode": {
+            "type": "string",
+            "description": "Postal or ZIP code of the location."
+          },
+          "state_prov": {
+            "type": "string",
+            "description": "State, province or first-level administrative division."
+          },
+          "country_name": {
+            "type": "string",
+            "description": "Common country name in English."
+          },
+          "country_name_official": {
+            "type": "string",
+            "description": "Official country name."
+          },
+          "country_code2": {
+            "type": "string",
+            "description": "Two-letter country code (ISO 3166-1 alpha-2)."
+          },
+          "country_code3": {
+            "type": "string",
+            "description": "Three-letter country code (ISO 3166-1 alpha-3)."
+          },
+          "continent_name": {
+            "type": "string",
+            "description": "Continent name."
+          },
+          "continent_code": {
+            "type": "string",
+            "description": "Two-letter continent code."
+          },
+          "accuracy_radius": {
+            "type": "string",
+            "description": "Precision radius of the geolocation. Not included for every IP."
+          },
+          "confidence": {
+            "type": "string",
+            "description": "Confidence in the geolocation accuracy. Not included for every IP."
+          },
+          "is_eu": {
+            "type": "boolean",
+            "description": "Whether the country is a member of the European Union."
+          }
+        }
+      },
+      "EmailSecurity": {
+        "type": "object",
+        "description": "Threat and anonymity profile of the IP address.",
+        "required": [
+          "threat_score",
+          "is_tor",
+          "is_proxy",
+          "is_anonymous",
+          "is_known_attacker",
+          "is_spam",
+          "is_bot",
+          "is_cloud_provider",
+          "cloud_provider"
+        ],
+        "properties": {
+          "threat_score": {
+            "type": "integer",
+            "description": "Risk score of the IP address. Higher values mean higher security risk."
+          },
+          "is_tor": {
+            "type": "boolean",
+            "description": "Whether the IP address is routed through the Tor network."
+          },
+          "is_proxy": {
+            "type": "boolean",
+            "description": "Whether the IP address operates as a proxy server."
+          },
+          "proxy_type": {
+            "type": "string",
+            "description": "Type of proxy, for example `VPN`, `HTTP` or `SOCKS`. Included only when `is_proxy` is `true`, and not for every proxy."
+          },
+          "proxy_provider": {
+            "type": "string",
+            "description": "Service operating the proxy. Included only when `is_proxy` is `true`."
+          },
+          "is_anonymous": {
+            "type": "boolean",
+            "description": "Whether the IP address hides the identity of its user."
+          },
+          "is_known_attacker": {
+            "type": "boolean",
+            "description": "Whether the IP address is a confirmed malicious source."
+          },
+          "is_spam": {
+            "type": "boolean",
+            "description": "Whether the IP address is associated with sending spam."
+          },
+          "is_bot": {
+            "type": "boolean",
+            "description": "Whether the IP address belongs to a bot network."
+          },
+          "is_cloud_provider": {
+            "type": "boolean",
+            "description": "Whether the IP address belongs to a cloud provider."
+          },
+          "cloud_provider": {
+            "type": "string",
+            "description": "Name of the cloud or hosting provider. An empty string when there is none."
+          }
+        }
+      },
       "ErrorResponse": {
         "type": "object",
         "description": "Standard error envelope returned by the API on failed requests.",
-        "required": ["message"],
+        "required": [
+          "message"
+        ],
         "properties": {
           "error": {
             "type": "string",
@@ -453,160 +1030,6 @@
             "type": "string",
             "format": "date-time",
             "description": "Timestamp when the error occurred (ISO 8601)."
-          }
-        }
-      },
-      "DisposableEmailEntry": {
-        "type": "object",
-        "required": ["email"],
-        "properties": {
-          "email": {
-            "type": "string",
-            "description": "The email address to check."
-          },
-          "ip": {
-            "description": "Optional IP address to look up for location and security data, such as the IP the signup came from.",
-            "anyOf": [
-              { "type": "string", "format": "ipv4" },
-              { "type": "string", "format": "ipv6" }
-            ]
-          }
-        }
-      },
-      "AddressObject": {
-        "type": "object",
-        "properties": {
-          "validIpAddress": {
-            "type": "boolean",
-            "description": "IP recognized/reachable by the geolocation provider."
-          },
-          "location": {
-            "$ref": "#/components/schemas/EmailLocation"
-          },
-          "security": {
-            "$ref": "#/components/schemas/EmailSecurity"
-          }
-        },
-        "description": "Geolocation and security enrichment data for the IP address.",
-        "required": []
-      },
-      "EmailLocation": {
-        "type": "object",
-        "description": "Geolocation data derived from the IP address.",
-        "properties": {
-          "city": {
-            "type": "string",
-            "description": "Municipal or city name."
-          },
-          "district": {
-            "type": "string",
-            "description": "District or neighborhood."
-          },
-          "zipcode": {
-            "type": "string",
-            "description": "Postal or ZIP code."
-          },
-          "state_prov": {
-            "type": "string",
-            "description": "State or province."
-          },
-          "country_name": {
-            "type": "string",
-            "description": "Common country name."
-          },
-          "country_name_official": {
-            "type": "string",
-            "description": "Official country name."
-          },
-          "country_code2": {
-            "type": "string",
-            "description": "Two-character ISO country code."
-          },
-          "country_code3": {
-            "type": "string",
-            "description": "Three-character ISO country code."
-          },
-          "continent_name": {
-            "type": "string",
-            "description": "Continental region name."
-          },
-          "continent_code": {
-            "type": "string",
-            "description": "Continental region identifier."
-          },
-          "accuracy_radius": {
-            "type": "string",
-            "description": "Geolocation precision radius. Not included for every IP."
-          },
-          "confidence": {
-            "type": "string",
-            "description": "Confidence score for geolocation accuracy. Not included for every IP."
-          },
-          "is_eu": {
-            "type": "boolean",
-            "description": "European Union membership status."
-          }
-        },
-        "required": []
-      },
-      "EmailSecurity": {
-        "type": "object",
-        "description": "Threat and anonymity profile for the IP address.",
-        "required": [
-          "threat_score",
-          "is_tor",
-          "is_proxy",
-          "is_anonymous",
-          "is_known_attacker",
-          "is_spam",
-          "is_bot",
-          "is_cloud_provider",
-          "cloud_provider"
-        ],
-        "properties": {
-          "threat_score": {
-            "type": "integer",
-            "description": "Quantitative risk assessment score. Higher values indicate elevated security risk."
-          },
-          "is_tor": {
-            "type": "boolean",
-            "description": "Detection flag for IP addresses routed through the Tor anonymity network."
-          },
-          "is_proxy": {
-            "type": "boolean",
-            "description": "Detection flag identifying IP addresses operating as proxy servers."
-          },
-          "proxy_type": {
-            "type": "string",
-            "description": "Classification of detected proxy infrastructure type (e.g. VPN, HTTP, SOCKS). Included only when is_proxy is true."
-          },
-          "proxy_provider": {
-            "type": "string",
-            "description": "Identified service provider operating the proxy infrastructure. Included only when is_proxy is true."
-          },
-          "is_anonymous": {
-            "type": "boolean",
-            "description": "Anonymization detection flag for IP addresses using identity obfuscation techniques."
-          },
-          "is_known_attacker": {
-            "type": "boolean",
-            "description": "Threat intelligence flag for IP addresses documented as confirmed malicious sources."
-          },
-          "is_spam": {
-            "type": "boolean",
-            "description": "Reputation flag for IP addresses associated with spam transmission."
-          },
-          "is_bot": {
-            "type": "boolean",
-            "description": "Automated traffic detection flag for IP addresses from bot networks."
-          },
-          "is_cloud_provider": {
-            "type": "boolean",
-            "description": "Infrastructure classification flag for IP addresses from cloud computing providers."
-          },
-          "cloud_provider": {
-            "type": "string",
-            "description": "Identified cloud infrastructure or hosting service provider name."
           }
         }
       }

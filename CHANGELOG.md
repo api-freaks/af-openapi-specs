@@ -3,6 +3,22 @@
 All notable changes to the `@apifreaks/openapi-specs` package are documented here.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Changed: Email Checker, Bulk Email Validation and both Disposable Email Checker APIs match the live API
+
+- **Risk score**: `riskScore` (0 to 100) and `riskLevel` (`low`, `medium`, `high`) added to the Email Checker and Bulk Email Validation responses. Both are left out when `success` is `false`.
+- **Alias services**: `domain.alias` and `domain.aliasType` (`free`, `premium`) added.
+- **`reason`**: `timeout` added, with status `unknown` or `accept_all`.
+- **`success`**: can be `false` on a 200 when a check could not finish. The bulk spec said it was always `true`.
+- **`domain`**: no longer required. A timed out check returns none, and the Disposable Email Checker leaves it out when the domain lookup fails.
+- **Malformed addresses**: the domain flags are returned when a domain can be read from the address, and left out only when there is none.
+- **Request**: `email` no longer has the `email` format, since a malformed address is a valid request. `ip` is an IPv4 or IPv6 address in every email spec. `format` defaults to json, and request examples are added.
+- **IP data**: required and optional location fields marked, `cloud_provider` can be an empty string, and an invalid IP returns only `validIpAddress`.
+- **Response**: examples are live responses, plus the XML success bodies. The greylisted, full mailbox and timeout examples come from the reference page and were not reproduced.
+- **Errors listed, as returned live**: 400 for a missing API key, a missing email, an empty or malformed list, a repeated `emailData` and a null or blank entry. 401 for an invalid key, 404, 406, 413 for more than 100 entries and for a body over 3 MB, and 500 for a body that cannot be read.
+- **Errors listed, not reproduced**: 408 and the 429 rate limit from the reference page. From the platform error table, 401 for a blocked IP, every 402 credit error, the 403 account, credit and role errors, the 429 concurrency limit, the general 500, 502, 503 and 504.
+
 ## [0.6.5] - 2026-12-28
 
 ### Changed: ZIP Code Radius Search API matches the live API
