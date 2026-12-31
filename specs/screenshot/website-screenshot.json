@@ -23,7 +23,7 @@
           "Screenshot APIs"
         ],
         "summary": "Capture a web page",
-        "description": "Capture a web page, HTML or Markdown as an image, a PDF or a recording. Send every option in the JSON body.",
+        "description": "Capture full-page screenshots and videos of websites with advanced options like device simulation, custom code injection, cookie banner blocking, and scrollable content recording. Pass parameters as a JSON object in the request body.\nSupports multiple output formats including JSON, image, PDF, GIF, MP4, and WebM.",
         "operationId": "websiteScreenshot",
         "requestBody": {
           "required": true,
@@ -1625,7 +1625,7 @@
     "schemas": {
       "ScreenshotRequest": {
         "type": "object",
-        "description": "Options for one capture. Send `url`, `custom_html` or `markdown`; every other field is optional.",
+        "description": "Screenshot parameters. Only `url` is required, or `custom_html` or `markdown` in its place.",
         "anyOf": [
           {
             "required": [
@@ -1646,7 +1646,7 @@
         "properties": {
           "url": {
             "type": "string",
-            "description": "Absolute http or https URL of the page to capture, sent as one string. Required unless `custom_html` or `markdown` is sent. A missing, malformed or private address returns 400."
+            "description": "URL of the website to be rendered as a screenshot or other format. Not needed when `custom_html` or `markdown` is sent."
           },
           "output": {
             "type": "string",
@@ -1655,7 +1655,7 @@
               "image"
             ],
             "default": "json",
-            "description": "Shape of the response. `json` (default) returns a JSON object whose `screenshot` field links to the hosted file. `image` returns the file itself. `extract_text`, `extract_html`, `extract_markdown` and `get_image_urls` need `json`, and recordings do not support `image`."
+            "description": "Set the output format. `json` returns metadata with a hosted file URL. `image` streams the raw file bytes directly."
           },
           "file_type": {
             "type": "string",
@@ -1670,68 +1670,68 @@
               "webm"
             ],
             "default": "png",
-            "description": "File type of the capture, in lower or upper case. Still captures: `png` (default, supports transparency), `jpeg` or `jpg`, `webp`, `pdf`. Recordings (`scrolling_screenshot` or `video`): `mp4` (default for scrolling), `gif`, `webm`. A still type sent with a scrolling capture returns 400 `invalid_scrolling_file_type`. A JPEG can be at most 65,500 pixels and a WebP 16,383 pixels on a side; a page far above that returns 400 `screenshot_too_large`."
+            "description": "Output format. Static captures: `png` (lossless, transparency), `jpeg` or `jpg` (compressed, smaller size), `webp` (modern, efficient), `pdf` (document). Scrolling captures: `mp4`, `gif`, `webm`."
           },
           "image_quality": {
             "type": "integer",
             "default": 80,
-            "description": "JPEG compression quality from 1 to 100; higher is better quality and a larger file. Default 80. Applies only to `jpeg` and `jpg`.",
+            "description": "Compression level for JPEG output (1-100). Lower = smaller file, higher = better quality. Only applies to JPEG.",
             "minimum": 1,
             "maximum": 100
           },
           "omit_background": {
             "type": "boolean",
             "default": false,
-            "description": "When `true`, the default white page background becomes transparent. A page that sets its own background color keeps it. Applies only to `png`. Default `false`."
+            "description": "Replaces simple white/plain backgrounds with transparency for a cut-out effect. Only works with PNG output."
           },
           "pdf_options": {
             "$ref": "#/components/schemas/PdfOptions"
           },
           "result_file_name": {
             "type": "string",
-            "description": "Name for the hosted file, without the extension. When omitted, a name is generated from the URL."
+            "description": "Custom name for the output file, without the extension. Helps with organized storage and retrieval. Note: non-unique names may overwrite existing files."
           },
           "fresh": {
             "type": "boolean",
             "default": false,
-            "description": "When `true`, the page is captured again. When `false` (default), a stored capture made earlier with the same options can be returned. Default `false`."
+            "description": "If `true`, captures a fresh render of the page. If `false`, returns a stored capture when available."
           },
           "zero_retention": {
             "type": "boolean",
             "default": false,
-            "description": "When `true`, only a temporary copy of the file is kept, so download it as soon as you get the response. When `false` (default), the file stays available for 90 days."
+            "description": "If `true`, only a temporary copy of the file is kept and it must be downloaded immediately. Otherwise the file is available for 90 days."
           },
           "fail_on_error": {
             "type": "boolean",
             "default": false,
-            "description": "When `true`, the request returns an error if the target page answers with a 4xx or 5xx status, instead of capturing the error page. Default `false`."
+            "description": "If `true`, returns an error when the target page responds with 4xx or 5xx status."
           },
           "width": {
             "type": "integer",
             "default": 1680,
-            "description": "Viewport width in pixels. Default 1680. A value above 7680 is lowered to 7680.",
+            "description": "Viewport width in pixels. Simulates device screen sizes. Max: 7680.",
             "minimum": 0
           },
           "height": {
             "type": "integer",
             "default": 876,
-            "description": "Viewport height in pixels. Default 876. A value above 4320 is lowered to 4320. With `full_page` set to `true` the capture is taller than this.",
+            "description": "Viewport height in pixels. Controls how much vertical area is visible. Max: 4320.",
             "minimum": 0
           },
           "full_page": {
             "type": "boolean",
             "default": false,
-            "description": "When `true`, captures the whole page from top to bottom, including content below the viewport. Add `lazy_load` for pages that load images on scroll. Not used for recordings. Default `false`."
+            "description": "Captures the entire webpage from top to bottom, including scrollable content outside the viewport. Ideal for long-form pages."
           },
           "thumbnail_width": {
             "type": "integer",
-            "description": "Resizes the capture to fit a box this many pixels wide and high, keeping the aspect ratio. The resized image replaces the full-size one. Not applied to PDF, recordings or a `selector` capture.",
+            "description": "Resizes the screenshot to fit a box of this width and height in pixels, keeping the aspect ratio. Not applied with `selector`, PDF or video.",
             "minimum": 1
           },
           "retina": {
             "type": "boolean",
             "default": false,
-            "description": "When `true`, renders at 2x pixel density, giving a sharper image and a larger file. Default `false`."
+            "description": "Captures at 2x resolution for sharper, high-DPI output. Increases file size."
           },
           "clip": {
             "$ref": "#/components/schemas/ClipRect"
@@ -1739,7 +1739,7 @@
           "adjust_top": {
             "type": "integer",
             "default": 0,
-            "description": "Pixels to scroll down before capturing. Default 0. No effect with `full_page` or on a PDF. Do not combine it with `lazy_load` or `scroll_to_element`, which reset the scroll position."
+            "description": "Initial vertical scroll position in pixels before capture. Use to position mid-page content in viewport. Not supported for PDF."
           },
           "wait_for_event": {
             "type": "string",
@@ -1751,281 +1751,281 @@
               "networkidle2"
             ],
             "default": "load",
-            "description": "Page event to wait for before capturing. `load` (default): all resources loaded. `domcontentloaded`: HTML parsed. `networkidle0`: no network requests for 500 ms. `networkidle`: works as `networkidle0`. `networkidle2`: at most 2 active requests for 500 ms; use it when a page keeps one or two requests open, such as polling. Use lowercase exactly as listed."
+            "description": "Controls when rendering starts based on the page load lifecycle. `load` waits for all resources, `domcontentloaded` waits for the HTML to be parsed, `networkidle0` waits until there are no network requests for 500 ms, `networkidle2` waits until no more than 2 requests are active for 500 ms. `networkidle` works as `networkidle0`."
           },
           "delay": {
             "type": "integer",
             "default": 0,
-            "description": "Extra wait in milliseconds after the page event and before capture. Default 0. A value above 30000 is lowered to 30000."
+            "description": "Wait period in milliseconds before capture. Allows animations, API responses, and dynamic elements to finish rendering. Max: 30000."
           },
           "lazy_load": {
             "type": "boolean",
             "default": false,
-            "description": "When `true`, scrolls the page to load lazy images and components before capture. Default `false`. Pair with `full_page` set to `true` for long pages."
+            "description": "Automatically scrolls the page to trigger lazy-loaded images and components. Ensures complete content capture."
           },
           "scroll_delay": {
             "type": "integer",
             "default": 500,
-            "description": "Milliseconds to wait between scroll steps when `lazy_load` is `true`, from 0 to 30000. Default 500.",
+            "description": "Delay in milliseconds between scroll steps when `lazy_load` is enabled (0-30000). Use higher values for heavy pages.",
             "minimum": 0,
             "maximum": 30000
           },
           "timeout": {
             "type": "integer",
             "default": 100000,
-            "description": "Maximum time in milliseconds to wait for the page to load, up to 100000 (default). A higher value returns 403 `feature_not_on_plan`. Other waits, such as `delay`, are added on top. Not used for recordings.",
+            "description": "Maximum wait in milliseconds for page load before aborting. Adjust for slow/heavy pages. Max: 100000 (100s).",
             "maximum": 100000
           },
           "selector": {
             "type": "string",
-            "description": "CSS selector of one element to capture instead of the whole page. If the element is on the page but not visible, the request returns 400 `invalid_parameter`. If it does not appear within 10 seconds, the request returns 408 `timeout_error`."
+            "description": "CSS selector to capture a specific element. Only that element is rendered. The request fails if the element is not found."
           },
           "scroll_to_element": {
             "type": "string",
-            "description": "CSS selector of an element to scroll into view before a viewport capture. If it is not found, the capture continues without scrolling. Use `selector` to capture only the element."
+            "description": "Scrolls the page to bring the specified CSS selector into view before capture. Ideal for below-the-fold content."
           },
           "selector_to_click": {
             "type": "string",
-            "description": "CSS selector of an element to click before capture, for example to open a menu or dismiss a dialog. The first match is clicked. If it does not appear within 30 seconds, the capture continues without the click. Repeat count is set by `click_recursion`."
+            "description": "CSS selector for an element to click before capturing the screenshot. Useful for opening dropdowns, modals, or triggering content."
           },
           "click_recursion": {
             "type": "integer",
             "default": 0,
-            "description": "Number of times to click `selector_to_click`, from 0 to 50. Default 0, which is a single click.",
+            "description": "Number of times to repeat the click on `selector_to_click` (0-50).",
             "minimum": 0,
             "maximum": 50
           },
           "blur_selector": {
             "type": "string",
-            "description": "CSS selector of elements to blur before capture, for example to hide personal data. Separate several selectors with commas."
+            "description": "CSS selectors to blur before capture. Masks sensitive data like emails, payments, or personal info. Multiple selectors supported."
           },
           "remove_selector": {
             "type": "string",
-            "description": "CSS selector of elements to hide before capture, for example banners or sidebars. Separate several selectors with commas. A selector with no match is ignored."
+            "description": "CSS selectors to remove before capture. Ideal for cleaning ads, popups, sidebars. Multiple selectors supported."
           },
           "css": {
             "type": "string",
-            "description": "CSS code injected into the page before capture."
+            "description": "Allows injecting custom CSS code into the page before rendering. Pass the CSS code directly as a string."
           },
           "css_url": {
             "type": "string",
-            "description": "URL of a stylesheet to load into the page before capture. If it cannot be loaded, the capture is still made."
+            "description": "Allows loading external CSS into the page. Provide a URL pointing to the CSS file."
           },
           "js": {
             "type": "string",
-            "description": "JavaScript code run in the page before capture. If it fails, the capture is still made."
+            "description": "Allows injecting custom JavaScript code into the page before rendering. Pass the JavaScript code directly as a string."
           },
           "js_url": {
             "type": "string",
-            "description": "URL of a script to load into the page before capture. If it cannot be loaded, the capture is still made."
+            "description": "Allows loading external JavaScript into the page. Provide a URL pointing to the script file."
           },
           "custom_html": {
             "type": "string",
-            "description": "HTML markup rendered instead of a live page. Send it without `url`."
+            "description": "Custom HTML to render instead of loading a URL. Use for capturing specific HTML structures or dynamic content."
           },
           "markdown": {
             "type": "string",
-            "description": "Markdown text rendered as a page instead of a live page. Send it without `url`."
+            "description": "Markdown to render instead of loading a URL. Works like `custom_html`, so you can capture a README or notes without hosting a page."
           },
           "user_agent": {
             "type": "string",
-            "description": "Value of the `User-Agent` header the browser sends. When omitted, a current desktop browser value is used."
+            "description": "Custom User-Agent string sent in the request headers. A recent desktop browser string is used by default."
           },
           "accept_languages": {
             "type": "string",
             "default": "en-US,en;q=0.8",
-            "description": "Value of the `Accept-Language` header. Default `en-US,en;q=0.8`."
+            "description": "Sets the accepted languages for the HTTP request. This is sent as the Accept-Language header."
           },
           "dark_mode": {
             "type": "boolean",
             "default": false,
-            "description": "When `true`, sets `prefers-color-scheme: dark`, so pages that support dark mode render dark. Default `false`."
+            "description": "When set to `true`, websites that support prefers-color-scheme: dark will render in dark mode."
           },
           "grayscale": {
             "type": "integer",
             "default": 0,
-            "description": "Grayscale filter strength as an integer from 0 (none) to 100 (fully gray). Default 0.",
+            "description": "Applies a grayscale filter to the screenshot. Requires a value from 0 (no effect) to 100 (fully grayscale).",
             "minimum": 0,
             "maximum": 100
           },
           "enable_incognito": {
             "type": "boolean",
             "default": false,
-            "description": "When `true`, the render uses a private browser context. Default `false`."
+            "description": "Enables private/incognito browsing. Each render starts with a clean slate - no cookies, cache, or session data persisted."
           },
           "headers": {
             "type": "string",
-            "description": "Custom request headers as `Name: value` pairs separated by semicolons, for example `X-Header: value; X-Other: value`."
+            "description": "Custom HTTP headers to include as `Name: value` pairs. Use a semicolon to separate multiple headers (e.g., `X-Header: value; X-Other: value;`)."
           },
           "cookies": {
             "type": "string",
-            "description": "Cookies sent with the request, as `name` set to `value` pairs separated by semicolons, for example `session=abc; theme=dark`."
+            "description": "Cookies to include in the request before rendering. Supports single or multiple cookies. Example: `cookie=value; otherCookie=otherValue;`."
           },
           "longitude": {
             "type": "number",
-            "description": "Longitude in decimal degrees reported to the page by the browser geolocation API, from -180 to 180. Send together with `latitude`.",
+            "description": "Specify longitude for the browser Geolocation API (-180 to 180).",
             "minimum": -180,
             "maximum": 180
           },
           "latitude": {
             "type": "number",
-            "description": "Latitude in decimal degrees reported to the page by the browser geolocation API, from -90 to 90. Send together with `longitude`.",
+            "description": "Specify latitude for the browser Geolocation API (-90 to 90).",
             "minimum": -90,
             "maximum": 90
           },
           "timezone": {
             "type": "string",
-            "description": "IANA time zone ID the browser uses, for example `Europe/London` or `Asia/Karachi`. An unknown ID returns 400 `invalid_parameters`."
+            "description": "IANA timezone the browser uses while rendering, such as Europe/London or America/New_York. Useful for clocks and localized dates."
           },
           "block_ads": {
             "type": "boolean",
             "default": false,
-            "description": "When `true`, blocks requests to known ad networks. Default `false`."
+            "description": "Blocks requests to known ad networks for cleaner, distraction-free screenshots."
           },
           "block_chat_widgets": {
             "type": "boolean",
             "default": false,
-            "description": "When `true`, hides live chat and support widgets. Default `false`."
+            "description": "Blocks live chat popups, support bubbles, and messaging interfaces."
           },
           "block_tracking": {
             "type": "boolean",
             "default": false,
-            "description": "When `true`, blocks tracking and analytics scripts. Default `false`."
+            "description": "Blocks tracking scripts and analytics services for cleaner, privacy-oriented renders."
           },
           "no_cookie_banners": {
             "type": "boolean",
             "default": false,
-            "description": "When `true`, hides cookie consent banners and pop-ups before capture. Default `false`."
+            "description": "Hides or blocks cookie consent banners and popups before capture."
           },
           "block_js": {
             "type": "boolean",
             "default": false,
-            "description": "When `true`, blocks all JavaScript, so the page renders as static HTML. Pages that build content with scripts can come out empty. Default `false`."
+            "description": "Disables all JavaScript execution. Renders a static version of the page. Speeds up capture but may break dynamic content."
           },
           "block_stylesheets": {
             "type": "boolean",
             "default": false,
-            "description": "When `true`, blocks all stylesheets, so the page renders unstyled. Default `false`."
+            "description": "Blocks all stylesheets - page renders as raw HTML without visual formatting."
           },
           "block_images": {
             "type": "boolean",
             "default": false,
-            "description": "When `true`, blocks all images. Default `false`."
+            "description": "Blocks all image resources (jpg, png, gif, webp, svg, etc.) for faster rendering."
           },
           "block_media": {
             "type": "boolean",
             "default": false,
-            "description": "When `true`, blocks audio and video. Default `false`."
+            "description": "Blocks audio and video resources (mp3, mp4, webm, etc.) from loading."
           },
           "block_font": {
             "type": "boolean",
             "default": false,
-            "description": "When `true`, blocks web fonts (woff, woff2, ttf, otf, eot), so the browser falls back to system fonts. Default `false`."
+            "description": "Blocks external font files - page falls back to system defaults. Supported: woff, woff2, ttf, otf, eot."
           },
           "block_text_track": {
             "type": "boolean",
             "default": false,
-            "description": "When `true`, blocks subtitle and caption tracks. Default `false`."
+            "description": "Blocks subtitles and caption overlays from loading."
           },
           "block_xhr": {
             "type": "boolean",
             "default": false,
-            "description": "When `true`, blocks XMLHttpRequest calls, so content loaded through them does not appear. Default `false`."
+            "description": "Blocks all XMLHttpRequest (AJAX) calls - prevents dynamic API-driven content."
           },
           "block_fetch": {
             "type": "boolean",
             "default": false,
-            "description": "When `true`, blocks Fetch API requests, so content loaded through them does not appear. Default `false`."
+            "description": "Blocks all Fetch API requests - stops async data loading."
           },
           "block_event_source": {
             "type": "boolean",
             "default": false,
-            "description": "When `true`, blocks EventSource (server-sent events) connections. Default `false`."
+            "description": "Blocks EventSource (SSE) connections - prevents real-time data streams."
           },
           "block_web_socket": {
             "type": "boolean",
             "default": false,
-            "description": "When `true`, blocks WebSocket connections. Default `false`."
+            "description": "Blocks WebSocket connections - prevents real-time bidirectional communication."
           },
           "block_manifest": {
             "type": "boolean",
             "default": false,
-            "description": "When `true`, blocks web app manifest files. Default `false`."
+            "description": "Blocks manifest files (.json, .webmanifest) - disables PWA-related functionality."
           },
           "block_specific_requests": {
             "type": "string",
-            "description": "Request URLs to block. Separate rules with commas, spaces or newlines. A rule without `*` must equal the full request URL, including scheme and path; a bare domain does not match. A rule with `*` is a wildcard: each `*` matches any characters, including dots and slashes, the whole URL must match, and matching ignores case. Example: `https://*.example.com:*/*`."
+            "description": "Blocks specific requests by URL. Separate rules by comma, space, or newline. A rule without `*` must match the full request URL; use `*` as a wildcard, for example `*://*.example.com/*`."
           },
           "extract_text": {
             "type": "boolean",
             "default": false,
-            "description": "When `true`, also returns the visible page text as a `.txt` file, linked in `extracted_text`. Requires `output` set to `json`. Not available for recordings. Default `false`."
+            "description": "Strips all HTML and returns visible text as a .txt file. Ideal for text analysis, indexing, or AI pipelines. Only with `output` set to `json`."
           },
           "extract_html": {
             "type": "boolean",
             "default": false,
-            "description": "When `true`, also returns the rendered HTML, after scripts ran, as a `.html` file, linked in `extracted_html`. Requires `output` set to `json`. Not available for recordings. Default `false`."
+            "description": "Returns rendered HTML as a .html file (includes JS-executed DOM). Only with `output` set to `json`."
           },
           "extract_markdown": {
             "type": "boolean",
             "default": false,
-            "description": "When `true`, also returns the page content as a `.md` file, without headers, footers and navigation, linked in `markdown_file`. Requires `output` set to `json`. Not available for recordings or PDF. Default `false`."
+            "description": "Extracts rendered page content as a structured .md (Markdown) file. Preserves headings, lists, links. Only with `output` set to `json`. Not available for PDF."
           },
           "get_image_urls": {
             "type": "boolean",
             "default": false,
-            "description": "When `true`, also returns the image URLs found in the rendered page, in `imagesUrl`. Requires `output` set to `json`. Not available for recordings. Default `false`."
+            "description": "Extracts all image URLs from the rendered DOM and returns them in structured format. Only with `output` set to `json`."
           },
           "stealth": {
             "type": "boolean",
             "default": false,
-            "description": "When `true`, makes the browser look like a regular visitor, for pages that block automated traffic. Adds no credits. Default `false`."
+            "description": "Makes the browser look like a regular visitor for pages that block automated traffic. No extra credits."
           },
           "gpu": {
             "type": "boolean",
             "default": false,
-            "description": "When `true`, renders with a GPU, so WebGL and canvas content draws. Adds 20 credits. Default `false`."
+            "description": "Renders the page with a GPU, including WebGL and canvas content. Adds 20 credits per request."
           },
           "proxy": {
             "type": "string",
-            "description": "Your own proxy as an http or https URL with a port, for example `http://user:pass@host:8000`. When set, `classic_proxy`, `premium_proxy` and `country` are ignored. An invalid value returns 400 `INVALID_PROXY_FORMAT`."
+            "description": "Your own HTTP or HTTPS proxy URL, for example `http://user:pass@host:8000`. The port is required."
           },
           "classic_proxy": {
             "type": "boolean",
             "default": false,
-            "description": "When `true`, loads the page through a datacenter proxy. Adds 20 credits. Ignored when `premium_proxy` or `proxy` is set. Default `false`."
+            "description": "Loads the page through a datacenter proxy. Adds 20 credits per request. Ignored when `premium_proxy` is `true` or a custom proxy is set."
           },
           "premium_proxy": {
             "type": "boolean",
             "default": false,
-            "description": "When `true`, loads the page through a residential proxy. Adds 200 credits and is used instead of `classic_proxy`. Default `false`."
+            "description": "Loads the page through a residential proxy. Adds 200 credits per request. Used instead of `classic_proxy`."
           },
           "country": {
             "type": "string",
-            "description": "Two-letter country code for the proxy exit address, for example `US` or `DE`. Applies to `classic_proxy` and `premium_proxy`; ignored when `proxy` is set. Any two-letter code is sent. Classic proxy countries: BG, GE, DE, HN, MD, UA, GB, US. Premium proxy countries are listed in the documentation.",
+            "description": "Two-letter country code, such as US or DE, for the exit address of `classic_proxy` or `premium_proxy`. Ignored when you send your own proxy.",
             "minLength": 2,
             "maxLength": 2
           },
           "solve_captcha": {
             "type": "boolean",
             "default": false,
-            "description": "When `true`, solves a captcha made of text drawn in a picture, then captures. Requires `captcha_image` and `captcha_input`. Checkbox and pick-the-pictures challenges are not supported. Adds 20 credits. Default `false`."
+            "description": "Solves a captcha made of text drawn in a picture, then takes the screenshot. Requires `captcha_image` and `captcha_input`. Adds 20 credits per request."
           },
           "captcha_image": {
             "type": "string",
-            "description": "CSS selector of the captcha picture, for example `#captcha-img`. Required when `solve_captcha` is `true`. The solver waits up to 30 seconds for it."
+            "description": "CSS selector of the captcha picture, for example `#captcha-img`. Required with `solve_captcha`."
           },
           "captcha_input": {
             "type": "string",
-            "description": "CSS selector of the field the answer is typed into. Required when `solve_captcha` is `true`."
+            "description": "CSS selector of the box the answer is typed into. Required with `solve_captcha`."
           },
           "captcha_submit": {
             "type": "string",
-            "description": "CSS selector of the button to click after the answer is typed. Without it the answer is only typed."
+            "description": "CSS selector of the button to click after the answer is typed."
           },
           "captcha_error": {
             "type": "string",
-            "description": "CSS selector of the message the page shows for a wrong answer. While it is visible the solver tries again. Without it the solver makes one try."
+            "description": "CSS selector of the message shown for a wrong answer. While it is visible, the solver tries again."
           },
           "captcha_refresh": {
             "type": "string",
@@ -2036,7 +2036,7 @@
             "minimum": 1,
             "maximum": 5,
             "default": 3,
-            "description": "Number of guesses the solver makes, from 1 to 5. Default 3. When every guess is rejected, the request returns 422 `captcha_solve_failed`."
+            "description": "Number of guesses the solver makes, from 1 to 5. When every guess is rejected, the request fails."
           },
           "ocr_model": {
             "type": "string",
@@ -2045,17 +2045,17 @@
               "ocr-v1"
             ],
             "default": "mini-ocr-v1",
-            "description": "Text recognition model for the captcha solver: `mini-ocr-v1` (default) or `ocr-v1`."
+            "description": "Recognition model used by the captcha solver: `mini-ocr-v1` or `ocr-v1`."
           },
           "scrolling_screenshot": {
             "type": "boolean",
             "default": false,
-            "description": "When `true`, records a scrolling video of the page instead of a still image, as `mp4` (default), `gif` or `webm`. Adds 20 credits. Recordings use the viewport size, `delay`, `no_cookie_banners`, `block_chat_widgets`, `stealth`, `gpu` and the proxy options; the other page options are not applied. Default `false`."
+            "description": "Enables scrolling screenshot mode to capture a video (webm, gif, mp4) of the webpage. Adds 20 credits per request."
           },
           "video": {
             "type": "boolean",
             "default": false,
-            "description": "When `true`, records the visible viewport without scrolling, for `duration` seconds. Send `duration` and a recording `file_type` with it. Cannot be combined with `scrolling_screenshot`. Adds 20 credits. Default `false`."
+            "description": "Records visible viewport only for a specified duration. Use with the `duration` parameter. Ideal for dashboards and animations."
           },
           "scroll_speed": {
             "type": "string",
@@ -2065,22 +2065,22 @@
               "slow"
             ],
             "default": "normal",
-            "description": "Scroll speed of a scrolling capture: `slow`, `normal` (default) or `fast`."
+            "description": "Scrolling speed: `fast`, `normal` or `slow`. Affects render time and output pacing."
           },
           "scroll_back": {
             "type": "boolean",
             "default": false,
-            "description": "When `true`, the recording scrolls to the bottom and back to the top, so it can loop. Applies only to scrolling captures. Default `false`."
+            "description": "If `true`, scrolls to bottom then back to top, creating a seamless loop."
           },
           "start_immediately": {
             "type": "boolean",
             "default": false,
-            "description": "When `true`, recording starts without waiting for the page to finish loading. Applies only to scrolling captures. Default `false`."
+            "description": "Starts recording immediately without waiting for full page load."
           },
           "multiple_scrolling": {
             "type": "boolean",
             "default": false,
-            "description": "When `true`, records one scrolling capture for each entry in `sizes`. Each one is charged as a capture. Requires `sizes`. Default `false`."
+            "description": "Captures multiple scrolling screenshots at different viewport sizes in one request. Requires the `sizes` parameter."
           },
           "sizes": {
             "type": "array",
@@ -2089,18 +2089,18 @@
             "items": {
               "$ref": "#/components/schemas/ScreenshotSize"
             },
-            "description": "Viewport sizes for `multiple_scrolling`, one recording each, at most 10. Required when `multiple_scrolling` is `true`, and rejected without it."
+            "description": "List of screen sizes, one video per size. Max: 10. Required when `multiple_scrolling` is `true`."
           },
           "duration": {
             "type": "integer",
             "minimum": 0,
-            "description": "Length in seconds, up to 100; a longer value is cut to 100. With `video`, how long to record. With `scrolling_screenshot`, a time limit; when omitted, the page scrolls to the bottom."
+            "description": "Duration of the recording in seconds. Max: 100. Required with `video`. For scrolling captures, the full page is scrolled when it is not set."
           }
         }
       },
       "ClipRect": {
         "type": "object",
-        "description": "Rectangle of the page to capture, in pixels. Send all four values, otherwise `clip` is ignored.",
+        "description": "Area of the page to capture, sent as an object. All four values are required.",
         "required": [
           "x",
           "y",
@@ -2110,25 +2110,25 @@
         "properties": {
           "x": {
             "type": "integer",
-            "description": "Left edge of the rectangle."
+            "description": "X coordinate (in pixels) for the top-left corner of the clip area."
           },
           "y": {
             "type": "integer",
-            "description": "Top edge of the rectangle."
+            "description": "Y coordinate (in pixels) for the top-left corner of the clip area."
           },
           "width": {
             "type": "integer",
-            "description": "Width of the rectangle. Must be greater than 0."
+            "description": "Width of the clip area in pixels."
           },
           "height": {
             "type": "integer",
-            "description": "Height of the rectangle. Must be greater than 0."
+            "description": "Height of the clip area in pixels."
           }
         }
       },
       "PdfOptions": {
         "type": "object",
-        "description": "PDF settings. Applies only when `file_type` is `pdf`.",
+        "description": "PDF settings, sent as an object. Applies when `file_type` is `pdf`.",
         "properties": {
           "format": {
             "type": "string",
@@ -2145,16 +2145,16 @@
               "Tabloid",
               "Ledger"
             ],
-            "description": "Paper size: `A0` to `A6`, `Letter`, `Legal`, `Tabloid` or `Ledger`, in lower or upper case. When omitted, `width` and `height` are used if set, otherwise Letter. Ignored with `full_page`, which gives one tall page."
+            "description": "Paper size of the PDF: `A0` to `A6`, `Letter`, `Legal`, `Tabloid` or `Ledger`. Ignored with `full_page`."
           },
           "landscape": {
             "type": "boolean",
             "default": false,
-            "description": "When `true`, swaps the width and height of the paper size. Default `false`."
+            "description": "Renders the PDF in landscape orientation."
           },
           "page_range": {
             "type": "string",
-            "description": "Pages to keep, for example `1-3`, `3` or `1-3, 5`. Ignored with `full_page`."
+            "description": "Pages to keep in the PDF, for example `1-3`, `3` or `1-3, 5`. Ignored with `full_page`."
           },
           "media": {
             "type": "string",
@@ -2162,19 +2162,19 @@
               "print",
               "screen"
             ],
-            "description": "CSS media type used to render the PDF: `print` (default) or `screen`.",
+            "description": "CSS media type used to render the PDF: `print` or `screen`.",
             "default": "print"
           },
           "print_background": {
             "type": "boolean",
             "default": false,
-            "description": "When `true`, background colors and images are included. Default `false`."
+            "description": "Includes background colors and images in the PDF."
           }
         }
       },
       "ScreenshotSize": {
         "type": "object",
-        "description": "One viewport size for `multiple_scrolling`.",
+        "description": "Screen size for one scrolling capture.",
         "required": [
           "id",
           "width",
@@ -2186,7 +2186,7 @@
               "string",
               "integer"
             ],
-            "description": "Label for the size: letters, digits, `_` and `-`, up to 64 characters."
+            "description": "Identifier of the size. Letters, digits, `_` and `-`, up to 64 characters."
           },
           "width": {
             "type": "integer",
@@ -2200,7 +2200,7 @@
       },
       "ScreenshotResponse": {
         "type": "object",
-        "description": "Link to the captured file, with the options that were sent repeated as they were sent.",
+        "description": "Screenshot metadata. The core fields are always present; any request parameter passed is echoed back.",
         "required": [
           "screenshot",
           "url",
@@ -2209,7 +2209,7 @@
         ],
         "properties": {
           "screenshot": {
-            "description": "Link to the captured file: an image, a PDF or a recording. With `multiple_scrolling`, an object with one link per size, in the order of `sizes`.",
+            "description": "URL of the captured file. With `multiple_scrolling`, an object with one URL per size: `url_size_1`, `url_size_2` and so on.",
             "anyOf": [
               {
                 "type": "string",
@@ -2223,12 +2223,12 @@
           "url": {
             "type": "string",
             "format": "uri",
-            "description": "The page that was captured. `http://undefined` when `custom_html` or `markdown` was sent without a `url`."
+            "description": "The original URL that was captured."
           },
           "created_at": {
             "type": "string",
             "format": "date-time",
-            "description": "Date and time of the request (ISO 8601)."
+            "description": "Timestamp when the screenshot was created (ISO 8601 format)."
           },
           "extracted_html": {
             "type": "string",
@@ -2243,340 +2243,340 @@
           "markdown_file": {
             "type": "string",
             "format": "uri",
-            "description": "URL of the extracted Markdown file. Present when `extract_markdown` is `true`."
+            "description": "URL of the extracted Markdown from the webpage."
           },
           "imagesUrl": {
             "$ref": "#/components/schemas/ImagesUrl"
           },
           "timeout": {
             "type": "integer",
-            "description": "Longest time the request waits for the page to load, in milliseconds."
+            "description": "The timeout duration that was applied in milliseconds."
           },
           "output": {
             "type": "string",
-            "description": "The `output` value sent. Present only when it was sent."
+            "description": "The output type that was used."
           },
           "file_type": {
             "type": "string",
-            "description": "The `file_type` value sent. Present only when it was sent."
+            "description": "The file type of the output."
           },
           "image_quality": {
             "type": "integer",
-            "description": "The `image_quality` value sent. Present only when it was sent."
+            "description": "The image quality level that was applied."
           },
           "omit_background": {
             "type": "boolean",
-            "description": "The `omit_background` value sent. Present only when it was sent."
+            "description": "Whether background was removed (`true`/`false`)."
           },
           "pdf_options": {
             "$ref": "#/components/schemas/PdfOptions"
           },
           "result_file_name": {
             "type": "string",
-            "description": "The `result_file_name` value sent. Present only when it was sent."
+            "description": "The final filename used for the output file."
           },
           "fresh": {
             "type": "boolean",
-            "description": "The `fresh` value sent. Present only when it was sent."
+            "description": "Whether a fresh render was performed (`true`/`false`)."
           },
           "zero_retention": {
             "type": "boolean",
-            "description": "The `zero_retention` value sent. Present only when it was sent."
+            "description": "Whether zero retention was enabled (`true`/`false`)."
           },
           "fail_on_error": {
             "type": "boolean",
-            "description": "The `fail_on_error` value sent. Present only when it was sent."
+            "description": "Whether the request failed on error (`true`/`false`)."
           },
           "width": {
             "type": "integer",
-            "description": "The `width` value sent. Present only when it was sent."
+            "description": "The viewport width that was used in pixels."
           },
           "height": {
             "type": "integer",
-            "description": "The `height` value sent. Present only when it was sent."
+            "description": "The viewport height that was used in pixels."
           },
           "full_page": {
             "type": "boolean",
-            "description": "The `full_page` value sent. Present only when it was sent."
+            "description": "Whether full page capture was used (`true`/`false`)."
           },
           "thumbnail_width": {
             "type": "integer",
-            "description": "The `thumbnail_width` value sent. Present only when it was sent."
+            "description": "The thumbnail width that was used in pixels."
           },
           "retina": {
             "type": "boolean",
-            "description": "The `retina` value sent. Present only when it was sent."
+            "description": "Whether retina capture was used (`true`/`false`)."
           },
           "clip": {
             "$ref": "#/components/schemas/ClipRect"
           },
           "adjust_top": {
             "type": "integer",
-            "description": "The `adjust_top` value sent. Present only when it was sent."
+            "description": "The vertical position that was scrolled to in pixels."
           },
           "wait_for_event": {
             "type": "string",
-            "description": "The `wait_for_event` value sent. Present only when it was sent."
+            "description": "The event that triggered the rendering to start."
           },
           "delay": {
             "type": "integer",
-            "description": "The `delay` value sent. Present only when it was sent."
+            "description": "The delay duration that was applied in milliseconds."
           },
           "lazy_load": {
             "type": "boolean",
-            "description": "The `lazy_load` value sent. Present only when it was sent."
+            "description": "Whether lazy loading was triggered (`true`/`false`)."
           },
           "scroll_delay": {
             "type": "integer",
-            "description": "The `scroll_delay` value sent. Present only when it was sent."
+            "description": "The delay between scroll steps that was applied in milliseconds."
           },
           "selector": {
             "type": "string",
-            "description": "The `selector` value sent. Present only when it was sent."
+            "description": "The element that was selected for rendering."
           },
           "scroll_to_element": {
             "type": "string",
-            "description": "The `scroll_to_element` value sent. Present only when it was sent."
+            "description": "The element that was scrolled to before rendering."
           },
           "selector_to_click": {
             "type": "string",
-            "description": "The `selector_to_click` value sent. Present only when it was sent."
+            "description": "The CSS selector of the element that was clicked before capture."
           },
           "click_recursion": {
             "type": "integer",
-            "description": "The `click_recursion` value sent. Present only when it was sent."
+            "description": "The number of times the selector was clicked."
           },
           "blur_selector": {
             "type": "string",
-            "description": "The `blur_selector` value sent. Present only when it was sent."
+            "description": "The elements that were blurred in the output."
           },
           "remove_selector": {
             "type": "string",
-            "description": "The `remove_selector` value sent. Present only when it was sent."
+            "description": "The elements that were removed from the output."
           },
           "css": {
             "type": "string",
-            "description": "The `css` value sent. Present only when it was sent."
+            "description": "The custom CSS that was injected into the page."
           },
           "css_url": {
             "type": "string",
-            "description": "The `css_url` value sent. Present only when it was sent."
+            "description": "The external CSS URL that was loaded."
           },
           "js": {
             "type": "string",
-            "description": "The `js` value sent. Present only when it was sent."
+            "description": "The custom JavaScript that was injected."
           },
           "js_url": {
             "type": "string",
-            "description": "The `js_url` value sent. Present only when it was sent."
+            "description": "The external JavaScript URL that was loaded."
           },
           "custom_html": {
             "type": "string",
-            "description": "The `custom_html` value sent. Present only when it was sent."
+            "description": "The custom HTML content that was rendered."
           },
           "markdown": {
             "type": "string",
-            "description": "The `markdown` value sent. Present only when it was sent."
+            "description": "The Markdown content that was rendered."
           },
           "user_agent": {
             "type": "string",
-            "description": "The `user_agent` value sent. Present only when it was sent."
+            "description": "The User-Agent string that was used."
           },
           "accept_languages": {
             "type": "string",
-            "description": "The `accept_languages` value sent. Present only when it was sent."
+            "description": "The Accept-Language header that was used."
           },
           "dark_mode": {
             "type": "boolean",
-            "description": "The `dark_mode` value sent. Present only when it was sent."
+            "description": "Whether dark mode was enabled (`true`/`false`)."
           },
           "grayscale": {
             "type": "integer",
-            "description": "The `grayscale` value sent. Present only when it was sent."
+            "description": "The grayscale level that was applied (0-100)."
           },
           "enable_incognito": {
             "type": "boolean",
-            "description": "The `enable_incognito` value sent. Present only when it was sent."
+            "description": "Whether incognito mode was enabled (`true`/`false`)."
           },
           "headers": {
             "type": "string",
-            "description": "The `headers` value sent. Present only when it was sent."
+            "description": "The custom headers that were included in the request."
           },
           "cookies": {
             "type": "string",
-            "description": "The `cookies` value sent. Present only when it was sent."
+            "description": "The cookies that were included in the request."
           },
           "longitude": {
             "type": "number",
-            "description": "The `longitude` value sent. Present only when it was sent."
+            "description": "The longitude value used for geolocation."
           },
           "latitude": {
             "type": "number",
-            "description": "The `latitude` value sent. Present only when it was sent."
+            "description": "The latitude value used for geolocation."
           },
           "timezone": {
             "type": "string",
-            "description": "The `timezone` value sent. Present only when it was sent."
+            "description": "The timezone used while rendering."
           },
           "block_ads": {
             "type": "boolean",
-            "description": "The `block_ads` value sent. Present only when it was sent."
+            "description": "Whether ads were blocked (`true`/`false`)."
           },
           "block_chat_widgets": {
             "type": "boolean",
-            "description": "The `block_chat_widgets` value sent. Present only when it was sent."
+            "description": "Whether chat widgets were blocked (`true`/`false`)."
           },
           "block_tracking": {
             "type": "boolean",
-            "description": "The `block_tracking` value sent. Present only when it was sent."
+            "description": "Whether tracking scripts were blocked (`true`/`false`)."
           },
           "no_cookie_banners": {
             "type": "boolean",
-            "description": "The `no_cookie_banners` value sent. Present only when it was sent."
+            "description": "Whether cookie banners were blocked (`true`/`false`)."
           },
           "block_js": {
             "type": "boolean",
-            "description": "The `block_js` value sent. Present only when it was sent."
+            "description": "Whether JavaScript was blocked (`true`/`false`)."
           },
           "block_stylesheets": {
             "type": "boolean",
-            "description": "The `block_stylesheets` value sent. Present only when it was sent."
+            "description": "Whether stylesheets were blocked (`true`/`false`)."
           },
           "block_images": {
             "type": "boolean",
-            "description": "The `block_images` value sent. Present only when it was sent."
+            "description": "Whether images were blocked (`true`/`false`)."
           },
           "block_media": {
             "type": "boolean",
-            "description": "The `block_media` value sent. Present only when it was sent."
+            "description": "Whether media files were blocked (`true`/`false`)."
           },
           "block_font": {
             "type": "boolean",
-            "description": "The `block_font` value sent. Present only when it was sent."
+            "description": "Whether fonts were blocked (`true`/`false`)."
           },
           "block_text_track": {
             "type": "boolean",
-            "description": "The `block_text_track` value sent. Present only when it was sent."
+            "description": "Whether text tracks were blocked (`true`/`false`)."
           },
           "block_xhr": {
             "type": "boolean",
-            "description": "The `block_xhr` value sent. Present only when it was sent."
+            "description": "Whether XHR requests were blocked (`true`/`false`)."
           },
           "block_fetch": {
             "type": "boolean",
-            "description": "The `block_fetch` value sent. Present only when it was sent."
+            "description": "Whether Fetch API requests were blocked (`true`/`false`)."
           },
           "block_event_source": {
             "type": "boolean",
-            "description": "The `block_event_source` value sent. Present only when it was sent."
+            "description": "Whether EventSource connections were blocked (`true`/`false`)."
           },
           "block_web_socket": {
             "type": "boolean",
-            "description": "The `block_web_socket` value sent. Present only when it was sent."
+            "description": "Whether WebSocket connections were blocked (`true`/`false`)."
           },
           "block_manifest": {
             "type": "boolean",
-            "description": "The `block_manifest` value sent. Present only when it was sent."
+            "description": "Whether manifest files were blocked (`true`/`false`)."
           },
           "block_specific_requests": {
             "type": "string",
-            "description": "The `block_specific_requests` value sent. Present only when it was sent."
+            "description": "The specific requests that were blocked."
           },
           "extract_text": {
             "type": "boolean",
-            "description": "The `extract_text` value sent. Present only when it was sent."
+            "description": "Whether text content was extracted (`true`/`false`)."
           },
           "extract_html": {
             "type": "boolean",
-            "description": "The `extract_html` value sent. Present only when it was sent."
+            "description": "Whether HTML content was extracted (`true`/`false`)."
           },
           "extract_markdown": {
             "type": "boolean",
-            "description": "The `extract_markdown` value sent. Present only when it was sent."
+            "description": "Whether markdown extraction was enabled (`true`/`false`)."
           },
           "get_image_urls": {
             "type": "boolean",
-            "description": "The `get_image_urls` value sent. Present only when it was sent."
+            "description": "Whether image URL extraction was enabled (`true`/`false`)."
           },
           "stealth": {
             "type": "boolean",
-            "description": "The `stealth` value sent. Present only when it was sent."
+            "description": "Whether stealth mode was enabled (`true`/`false`)."
           },
           "gpu": {
             "type": "boolean",
-            "description": "The `gpu` value sent. Present only when it was sent."
+            "description": "Whether GPU rendering was used (`true`/`false`)."
           },
           "proxy": {
             "type": "string",
-            "description": "The `proxy` value sent. Present only when it was sent."
+            "description": "The proxy configuration used for the request."
           },
           "classic_proxy": {
             "type": "boolean",
-            "description": "The `classic_proxy` value sent. Present only when it was sent."
+            "description": "Whether a datacenter proxy was used (`true`/`false`)."
           },
           "premium_proxy": {
             "type": "boolean",
-            "description": "The `premium_proxy` value sent. Present only when it was sent."
+            "description": "Whether a residential proxy was used (`true`/`false`)."
           },
           "country": {
             "type": "string",
-            "description": "The `country` value sent. Present only when it was sent."
+            "description": "The proxy country that was used."
           },
           "solve_captcha": {
             "type": "boolean",
-            "description": "The `solve_captcha` value sent. Present only when it was sent."
+            "description": "Whether the captcha solver was enabled (`true`/`false`)."
           },
           "captcha_image": {
             "type": "string",
-            "description": "The `captcha_image` value sent. Present only when it was sent."
+            "description": "The CSS selector of the captcha picture."
           },
           "captcha_input": {
             "type": "string",
-            "description": "The `captcha_input` value sent. Present only when it was sent."
+            "description": "The CSS selector of the answer box."
           },
           "captcha_submit": {
             "type": "string",
-            "description": "The `captcha_submit` value sent. Present only when it was sent."
+            "description": "The CSS selector of the submit button."
           },
           "captcha_error": {
             "type": "string",
-            "description": "The `captcha_error` value sent. Present only when it was sent."
+            "description": "The CSS selector of the wrong answer message."
           },
           "captcha_refresh": {
             "type": "string",
-            "description": "The `captcha_refresh` value sent. Present only when it was sent."
+            "description": "The CSS selector of the refresh control."
           },
           "captcha_retries": {
             "type": "integer",
-            "description": "The `captcha_retries` value sent. Present only when it was sent."
+            "description": "The number of guesses that were allowed."
           },
           "ocr_model": {
             "type": "string",
-            "description": "The `ocr_model` value sent. Present only when it was sent."
+            "description": "The recognition model that was used."
           },
           "scrolling_screenshot": {
             "type": "boolean",
-            "description": "The `scrolling_screenshot` value sent. Present only when it was sent."
+            "description": "Whether scrolling screenshot mode was enabled (`true`/`false`)."
           },
           "video": {
             "type": "boolean",
-            "description": "The `video` value sent. Present only when it was sent."
+            "description": "Whether viewport recording mode was enabled (`true`/`false`)."
           },
           "scroll_speed": {
             "type": "string",
-            "description": "The `scroll_speed` value sent. Present only when it was sent."
+            "description": "The scrolling speed that was used."
           },
           "scroll_back": {
             "type": "boolean",
-            "description": "The `scroll_back` value sent. Present only when it was sent."
+            "description": "Whether the page was scrolled back to top (`true`/`false`)."
           },
           "start_immediately": {
             "type": "boolean",
-            "description": "The `start_immediately` value sent. Present only when it was sent."
+            "description": "Whether recording started before full page load (`true`/`false`)."
           },
           "multiple_scrolling": {
             "type": "boolean",
-            "description": "The `multiple_scrolling` value sent. Present only when it was sent."
+            "description": "Whether multiple scrolling captures were performed (`true`/`false`)."
           },
           "sizes": {
             "type": [
@@ -2586,17 +2586,17 @@
             "items": {
               "$ref": "#/components/schemas/ScreenshotSize"
             },
-            "description": "The `sizes` sent, or `null`. Left out when a stored capture is returned."
+            "description": "The dimensions used for each capture in the array."
           },
           "duration": {
             "type": "integer",
-            "description": "The `duration` value sent. Present only when it was sent."
+            "description": "The duration of the recording in seconds."
           }
         }
       },
       "MultipleScrollingLinks": {
         "type": "object",
-        "description": "One link per entry in `sizes`, named `url_size_1`, `url_size_2` and so on.",
+        "description": "One URL per entry in `sizes`: `url_size_1`, `url_size_2` and so on.",
         "properties": {
           "url_size_1": {
             "type": "string",
@@ -2616,7 +2616,7 @@
       },
       "ImagesUrl": {
         "type": "object",
-        "description": "Images found on the page. Present when `get_image_urls` is `true`.",
+        "description": "Image URLs extracted from the webpage.",
         "required": [
           "total",
           "images"
@@ -2624,7 +2624,7 @@
         "properties": {
           "total": {
             "type": "integer",
-            "description": "Number of images found."
+            "description": "Total number of images found."
           },
           "images": {
             "type": "array",
@@ -2632,7 +2632,7 @@
               "type": "string",
               "format": "uri"
             },
-            "description": "Full URL of each image."
+            "description": "List of image URLs."
           }
         }
       },

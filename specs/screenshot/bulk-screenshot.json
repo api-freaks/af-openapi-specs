@@ -3,7 +3,7 @@
   "info": {
     "title": "Bulk Screenshot API - Capture Up to 50 URLs in a Single Request",
     "version": "1.0.0",
-    "description": "Capture screenshots of multiple websites in a single POST request. Accepts up to 50 URLs per request with per-URL options for file type, viewport size, blocking, caching, and scrolling capture. Returns a status indicator, metadata with success/failure counts, and an array of per-URL results — each containing either screenshot data or an error message. Also supports stealth mode, GPU rendering, classic and premium proxies with country selection, timezone emulation, text captcha solving, and PDF options for paper size, orientation, page range, media type and backgrounds. A simple screenshot costs 50 credits. Options add credits on top: scrolling or video +20, classic proxy +20, premium proxy +200 (used instead of a classic proxy), GPU rendering +20, captcha solver +20. Stealth, timezone and the other options add no credits.",
+    "description": "Capture screenshots of multiple websites in a single POST request. Accepts up to 50 URLs per request with per-URL options for file type, viewport size, blocking, and scrolling capture. Returns a status indicator, metadata with success/failure counts, and an array of per-URL results - each containing either screenshot data or an error message. Also supports stealth mode, GPU rendering, classic and premium proxies with country selection, timezone emulation, text captcha solving, and PDF options for paper size, orientation, page range, media type and backgrounds. A simple screenshot costs 50 credits. Options add credits on top: scrolling or video +20, classic proxy +20, premium proxy +200 (used instead of a classic proxy), GPU rendering +20, captcha solver +20. Stealth, timezone and the other options add no credits.",
     "contact": {
       "name": "APIFreaks Support",
       "url": "https://apifreaks.com/contact",
@@ -19,7 +19,9 @@
   "paths": {
     "/screenshot": {
       "post": {
-        "tags": ["Screenshot APIs"],
+        "tags": [
+          "Screenshot APIs"
+        ],
         "summary": "Capture screenshots of multiple websites in a single request.",
         "description": "Our Bulk Screenshot API allows you to capture screenshots of multiple webpages simultaneously, saving you time and effort. Instead of manually capturing each page one by one, you can batch process URLs and receive high-quality screenshots in the format you choose.\n Maximum `50 URLs` per request.",
         "operationId": "bulkScreenshot",
@@ -30,7 +32,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": ["json"],
+              "enum": [
+                "json"
+              ],
               "default": "json"
             }
           }
@@ -48,30 +52,31 @@
                   "value": {
                     "urls": [
                       {
-                        "url": "https://example.com",
-                        "file_type": "PNG"
+                        "url": "https://www.gov.uk",
+                        "file_type": "jpeg",
+                        "image_quality": 90,
+                        "full_page": true,
+                        "fresh": true
                       },
                       {
-                        "url": "https://github.com",
-                        "file_type": "JPEG",
-                        "full_page": true
+                        "url": "https://www.nasa.gov",
+                        "width": 1280,
+                        "height": 800,
+                        "block_ads": true,
+                        "no_cookie_banners": true
                       }
                     ]
                   }
                 },
-                "gifScrolling": {
-                  "summary": "Scrolling GIF capture",
+                "scrollingVideo": {
+                  "summary": "Scrolling video",
                   "value": {
                     "urls": [
                       {
-                        "url": "https://whoisfreaks.com/",
-                        "file_type": "gif",
-                        "width": 3840,
-                        "height": 2160,
-                        "fresh": true,
-                        "image_quality": 100,
+                        "url": "https://www.gov.uk",
                         "scrolling_screenshot": true,
-                        "duration": 10
+                        "file_type": "mp4",
+                        "duration": 5
                       }
                     ]
                   }
@@ -82,7 +87,7 @@
         },
         "responses": {
           "200": {
-            "description": "Successful response. Each item in `results` corresponds to one requested URL, in the same order; a URL that fails validation or capture returns an error object in its `url` field instead of screenshot data, while `status` stays \"fulfilled\" and `error_message` stays null. A failed URL is not charged. Some malformed values, such as a URL that is not a URL at all or an unsupported `file_type`, come back as `internal_server_error` for that URL instead of a more specific code. Recording one scrolling capture at several sizes is not supported in bulk and returns `invalid_parameters`. A URL can also fail with a gateway error object that has `title`, `detail`, `error_code`, `error_name` and `retry_after` instead of `error` and `message`, as in the last item of the error example.",
+            "description": "Successful response. Each item in `results` corresponds to one requested URL, in the same order. The `url` object holds a `screenshot` link when the capture worked and an `error` field when it failed, while `status` stays `fulfilled`. A failed URL is not charged. `multiple_scrolling` and `sizes` are not supported in bulk and return `invalid_parameters`. A URL can also fail with a gateway error object that has `title`, `detail`, `error_code`, `error_name` and `retry_after` instead of `error` and `message`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -90,7 +95,48 @@
                 },
                 "examples": {
                   "success": {
-                    "summary": "Successful response with mixed results",
+                    "summary": "Successful response",
+                    "value": {
+                      "status": "success",
+                      "meta_data": {
+                        "total_urls": 2,
+                        "successful_urls": 2,
+                        "failed_urls": 0
+                      },
+                      "results": [
+                        {
+                          "url": {
+                            "screenshot": "https://s3.eu-central-2.wasabisys.com/w.storage.apifreaks.com/d1043080-aa74-4859-82ae-a2cc70197e82/www_gov_uk_f0819e58a90c.jpeg",
+                            "url": "https://www.gov.uk",
+                            "created_at": "2026-12-31T05:04:42.315Z",
+                            "file_type": "jpeg",
+                            "image_quality": 90,
+                            "full_page": true,
+                            "fresh": true,
+                            "output": "json",
+                            "timeout": 100000
+                          },
+                          "status": "fulfilled"
+                        },
+                        {
+                          "url": {
+                            "screenshot": "https://s3.eu-central-2.wasabisys.com/w.storage.apifreaks.com/ee6933b6-d0e7-4f45-8062-9b95948da0b8/www_nasa_gov_629819fcd6c1.png",
+                            "url": "https://www.nasa.gov",
+                            "created_at": "2026-12-31T05:04:44.181Z",
+                            "width": 1280,
+                            "height": 800,
+                            "block_ads": true,
+                            "no_cookie_banners": true,
+                            "output": "json",
+                            "timeout": 100000
+                          },
+                          "status": "fulfilled"
+                        }
+                      ]
+                    }
+                  },
+                  "partialFailure": {
+                    "summary": "One URL failed",
                     "value": {
                       "status": "success",
                       "meta_data": {
@@ -101,381 +147,636 @@
                       "results": [
                         {
                           "url": {
-                            "screenshot": "https://s3.eu-central-2.wasabisys.com/w.storage.apifreaks.com/example_com_6d83e1744f01.png",
-                            "url": "https://example.com",
-                            "created_at": "2026-07-27T10:18:31.378Z",
-                            "file_type": "PNG",
+                            "screenshot": "https://s3.eu-central-2.wasabisys.com/w.storage.apifreaks.com/2103b5fd-72fa-40d0-8f04-0696fb97c891/www_gov_uk_e5880bb6743f.png",
+                            "url": "https://www.gov.uk",
+                            "created_at": "2026-12-31T05:04:42.460Z",
                             "output": "json",
-                            "ttl": "2026-08-26T10:18:28.034Z",
-                            "sizes": null
+                            "timeout": 100000
                           },
-                          "status": "fulfilled",
-                          "error_message": null
+                          "status": "fulfilled"
                         },
                         {
                           "url": {
-                            "timestamp": "2026-07-27T10:18:28.872Z",
-                            "status": 400,
-                            "error": "invalid_url",
-                            "message": "Your URL is incorrect",
-                            "path": "/v3/screenshot"
+                            "timestamp": "2026-12-31T05:05:06.523Z",
+                            "status": 408,
+                            "error": "timeout_error",
+                            "message": "The requested selector could not be found within the given time. Please check if the page structure and selector is correct.",
+                            "path": "/v4/screenshot"
                           },
-                          "status": "fulfilled",
-                          "error_message": null
+                          "status": "fulfilled"
                         }
                       ]
                     }
                   },
                   "perUrlCaptureErrors": {
-                    "summary": "Each URL in the batch fails with a different per-URL capture error. The same error codes the single Website Screenshot API can return for a target URL show up here inside each item's `url` field, while the overall response stays 200/success.",
+                    "summary": "Error codes a single URL can return. The overall response stays 200.",
                     "value": {
                       "status": "success",
                       "meta_data": {
-                        "total_urls": 32,
+                        "total_urls": 61,
                         "successful_urls": 0,
-                        "failed_urls": 32
+                        "failed_urls": 61
                       },
                       "results": [
                         {
                           "url": {
-                            "timestamp": "2026-07-27T10:19:12.100Z",
+                            "timestamp": "2026-12-30T13:05:37.775Z",
                             "status": 310,
                             "error": "too_many_redirects",
                             "message": "Too many redirects occurred while trying to access the URL.",
-                            "path": "/v3/screenshot"
+                            "path": "/v4/screenshot"
                           },
-                          "status": "fulfilled",
-                          "error_message": null
+                          "status": "fulfilled"
                         },
                         {
                           "url": {
-                            "timestamp": "2026-07-27T10:19:12.200Z",
+                            "timestamp": "2026-12-30T13:05:37.775Z",
                             "status": 400,
                             "error": "url_required",
                             "message": "URL is required.",
-                            "path": "/v3/screenshot"
+                            "path": "/v4/screenshot"
                           },
-                          "status": "fulfilled",
-                          "error_message": null
+                          "status": "fulfilled"
                         },
                         {
                           "url": {
-                            "timestamp": "2026-07-27T10:19:12.300Z",
-                            "status": 400,
-                            "error": "invalid_file_type",
-                            "message": "The file_type value is not a supported output format.",
-                            "path": "/v3/screenshot"
-                          },
-                          "status": "fulfilled",
-                          "error_message": null
-                        },
-                        {
-                          "url": {
-                            "timestamp": "2026-07-27T10:19:12.400Z",
-                            "status": 400,
-                            "error": "invalid_proxy",
-                            "message": "The proxy value is malformed or invalid.",
-                            "path": "/v3/screenshot"
-                          },
-                          "status": "fulfilled",
-                          "error_message": null
-                        },
-                        {
-                          "url": {
-                            "timestamp": "2026-07-27T10:19:12.500Z",
-                            "status": 400,
-                            "error": "Invalid_geolocation_parameter",
-                            "message": "The latitude or longitude value is outside the allowed range.",
-                            "path": "/v3/screenshot"
-                          },
-                          "status": "fulfilled",
-                          "error_message": null
-                        },
-                        {
-                          "url": {
-                            "timestamp": "2026-07-27T10:19:12.600Z",
-                            "status": 400,
-                            "error": "invalid_css_url",
-                            "message": "The css_url value is not a valid URL.",
-                            "path": "/v3/screenshot"
-                          },
-                          "status": "fulfilled",
-                          "error_message": null
-                        },
-                        {
-                          "url": {
-                            "timestamp": "2026-07-27T10:19:12.700Z",
-                            "status": 400,
-                            "error": "invalid_js_url",
-                            "message": "The js_url value is not a valid URL.",
-                            "path": "/v3/screenshot"
-                          },
-                          "status": "fulfilled",
-                          "error_message": null
-                        },
-                        {
-                          "url": {
-                            "timestamp": "2026-07-27T10:19:12.800Z",
-                            "status": 400,
-                            "error": "invalid_js_code",
-                            "message": "The JavaScript passed in js is invalid and could not be executed.",
-                            "path": "/v3/screenshot"
-                          },
-                          "status": "fulfilled",
-                          "error_message": null
-                        },
-                        {
-                          "url": {
-                            "timestamp": "2026-07-27T10:19:12.900Z",
-                            "status": 400,
-                            "error": "invalid_clipped_area",
-                            "message": "The clip[x], clip[y], clip[width] or clip[height] values are invalid.",
-                            "path": "/v3/screenshot"
-                          },
-                          "status": "fulfilled",
-                          "error_message": null
-                        },
-                        {
-                          "url": {
-                            "timestamp": "2026-07-27T10:19:13.000Z",
-                            "status": 400,
-                            "error": "invalid_input_syntax",
-                            "message": "The provided input is not valid for the expected format.",
-                            "path": "/v3/screenshot"
-                          },
-                          "status": "fulfilled",
-                          "error_message": null
-                        },
-                        {
-                          "url": {
-                            "timestamp": "2026-07-27T10:19:13.100Z",
-                            "status": 400,
-                            "error": "ERR_SSL_PROTOCOL_ERROR",
-                            "message": "This site can’t provide a secure connection due to an SSL certificate issue.",
-                            "path": "/v3/screenshot"
-                          },
-                          "status": "fulfilled",
-                          "error_message": null
-                        },
-                        {
-                          "url": {
-                            "timestamp": "2026-07-27T10:19:13.200Z",
-                            "status": 400,
-                            "error": "ERR_SSL_UNRECOGNIZED_NAME_ALERT",
-                            "message": "The SSL certificate does not match the domain. The site may be down or may have moved.",
-                            "path": "/v3/screenshot"
-                          },
-                          "status": "fulfilled",
-                          "error_message": null
-                        },
-                        {
-                          "url": {
-                            "timestamp": "2026-07-27T10:19:13.300Z",
-                            "status": 400,
-                            "error": "feature_not_supported",
-                            "message": "HTML or Text extraction is not supported for this file type",
-                            "path": "/v3/screenshot"
-                          },
-                          "status": "fulfilled",
-                          "error_message": null
-                        },
-                        {
-                          "url": {
-                            "timestamp": "2026-07-27T10:19:13.400Z",
-                            "status": 400,
-                            "error": "invalid_scrolling_file_type",
-                            "message": "Invalid file type for scrolling screenshot or video.",
-                            "path": "/v3/screenshot"
-                          },
-                          "status": "fulfilled",
-                          "error_message": null
-                        },
-                        {
-                          "url": {
-                            "timestamp": "2026-07-27T10:19:13.500Z",
-                            "status": 400,
-                            "error": "request_aborted",
-                            "message": "The request was aborted before it completed, for example due to a timeout or cancellation.",
-                            "path": "/v3/screenshot"
-                          },
-                          "status": "fulfilled",
-                          "error_message": null
-                        },
-                        {
-                          "url": {
-                            "timestamp": "2026-07-27T10:19:20.100Z",
-                            "status": 407,
-                            "error": "network_connection_failed",
-                            "message": "A tunnel connection to the target could not be established. Check the URL and proxy setting.",
-                            "path": "/v3/screenshot"
-                          },
-                          "status": "fulfilled",
-                          "error_message": null
-                        },
-                        {
-                          "url": {
-                            "timestamp": "2026-07-27T10:19:20.200Z",
-                            "status": 407,
-                            "error": "ERR_TUNNEL_CONNECTION_FAILED",
-                            "message": "A tunnel to the target failed. Verify the URL and proxy settings.",
-                            "path": "/v3/screenshot"
-                          },
-                          "status": "fulfilled",
-                          "error_message": null
-                        },
-                        {
-                          "url": {
-                            "timestamp": "2026-07-27T10:19:30.100Z",
-                            "status": 444,
-                            "error": "ERR_CONNECTION_CLOSED",
-                            "message": "The target site unexpectedly closed the connection.",
-                            "path": "/v3/screenshot"
-                          },
-                          "status": "fulfilled",
-                          "error_message": null
-                        },
-                        {
-                          "url": {
-                            "timestamp": "2026-07-27T10:19:30.200Z",
-                            "status": 444,
-                            "error": "ERR_EMPTY_RESPONSE",
-                            "message": "The target server closed the connection without returning any data.",
-                            "path": "/v3/screenshot"
-                          },
-                          "status": "fulfilled",
-                          "error_message": null
-                        },
-                        {
-                          "url": {
-                            "timestamp": "2026-07-27T10:19:31.100Z",
-                            "status": 495,
-                            "error": "ssl_version_or_cipher_mismatch",
-                            "message": "The browser and the target website have incompatible SSL/TLS versions or ciphers.",
-                            "path": "/v3/screenshot"
-                          },
-                          "status": "fulfilled",
-                          "error_message": null
-                        },
-                        {
-                          "url": {
-                            "timestamp": "2026-07-27T10:19:32.100Z",
-                            "status": 503,
-                            "error": "temporary_unavailable",
-                            "message": "The request could not be completed due to temporary unavailability, such as a closed browser. Retry the request.",
-                            "path": "/v3/screenshot"
-                          },
-                          "status": "fulfilled",
-                          "error_message": null
-                        },
-                        {
-                          "url": {
-                            "timestamp": "2026-07-27T10:19:32.200Z",
-                            "status": 503,
-                            "error": "ERR_SOCKET_NOT_CONNECTED",
-                            "message": "The target page may be temporarily down or may have moved permanently.",
-                            "path": "/v3/screenshot"
-                          },
-                          "status": "fulfilled",
-                          "error_message": null
-                        },
-                        {
-                          "url": {
-                            "timestamp": "2026-07-27T10:19:32.300",
+                            "timestamp": "2026-12-30T13:05:37.775Z",
                             "status": 400,
                             "error": "invalid_url",
                             "message": "Your URL is incorrect",
-                            "path": "/v3/screenshot"
+                            "path": "/v4/screenshot"
                           },
-                          "status": "fulfilled",
-                          "error_message": null
+                          "status": "fulfilled"
                         },
                         {
                           "url": {
-                            "timestamp": "2026-07-27T10:19:32.400",
+                            "timestamp": "2026-12-30T13:05:37.775Z",
                             "status": 400,
-                            "error": "INVALID_PROXY_FORMAT",
-                            "message": "The provided proxy string is not in a valid format. Please check the format (e.g., http://user:pass@host:port).",
-                            "path": "/v3/screenshot"
+                            "error": "Invalid URL",
+                            "message": "The 'url' parameter must be a string. Please ensure the 'url' field is passed as a single valid URL string.",
+                            "path": "/v4/screenshot"
                           },
-                          "status": "fulfilled",
-                          "error_message": null
+                          "status": "fulfilled"
                         },
                         {
                           "url": {
-                            "timestamp": "2026-07-27T10:19:32.500",
+                            "timestamp": "2026-12-30T13:05:37.775Z",
                             "status": 400,
-                            "error": "invalid_parameters",
-                            "message": "Multiple scrolling is not supported for bulk json.",
-                            "path": "/v3/screenshot"
+                            "error": "url_not_allowed",
+                            "message": "This URL cannot be captured. Either it is not a public web address, or this website is not allowed on our service.",
+                            "path": "/v4/screenshot"
                           },
-                          "status": "fulfilled",
-                          "error_message": null
+                          "status": "fulfilled"
                         },
                         {
                           "url": {
-                            "timestamp": "2026-07-27T10:19:32.600",
+                            "timestamp": "2026-12-30T13:05:37.775Z",
+                            "status": 400,
+                            "error": "invalid_file_type",
+                            "message": "file_type must be one of: png, jpeg, jpg, webp, pdf, mp4, webm, gif.",
+                            "path": "/v4/screenshot"
+                          },
+                          "status": "fulfilled"
+                        },
+                        {
+                          "url": {
+                            "timestamp": "2026-12-30T13:05:37.775Z",
+                            "status": 400,
+                            "error": "invalid_scrolling_file_type",
+                            "message": "Invalid file type for scrolling screenshot or video.",
+                            "path": "/v4/screenshot"
+                          },
+                          "status": "fulfilled"
+                        },
+                        {
+                          "url": {
+                            "timestamp": "2026-12-30T13:05:37.775Z",
+                            "status": 400,
+                            "error": "feature_not_supported",
+                            "message": "HTML or Text extraction is not supported for this file type",
+                            "path": "/v4/screenshot"
+                          },
+                          "status": "fulfilled"
+                        },
+                        {
+                          "url": {
+                            "timestamp": "2026-12-30T13:05:37.775Z",
                             "status": 400,
                             "error": "invalid_parameters",
                             "message": "Provide sizes for multiple scrolling screenshots",
-                            "path": "/v3/screenshot"
+                            "path": "/v4/screenshot"
                           },
-                          "status": "fulfilled",
-                          "error_message": null
+                          "status": "fulfilled"
                         },
                         {
                           "url": {
-                            "timestamp": "2026-07-27T10:19:32.700",
+                            "timestamp": "2026-12-30T13:05:37.775Z",
                             "status": 400,
-                            "error": "invalid_parameters",
-                            "message": "Remove sizes for single scrolling screenshots",
-                            "path": "/v3/screenshot"
+                            "error": "invalid_pdf_options",
+                            "message": "pdf_options[format] must be one of: letter, legal, tabloid, ledger, a0, a1, a2, a3, a4, a5, a6.",
+                            "path": "/v4/screenshot"
                           },
-                          "status": "fulfilled",
-                          "error_message": null
+                          "status": "fulfilled"
                         },
                         {
                           "url": {
-                            "timestamp": "2026-07-27T10:19:32.800",
+                            "timestamp": "2026-12-30T13:05:37.775Z",
+                            "status": 400,
+                            "error": "invalid_scroll_speed",
+                            "message": "scroll_speed must be one of: fast, normal, slow.",
+                            "path": "/v4/screenshot"
+                          },
+                          "status": "fulfilled"
+                        },
+                        {
+                          "url": {
+                            "timestamp": "2026-12-30T13:05:37.775Z",
+                            "status": 400,
+                            "error": "invalid_wait_for_event",
+                            "message": "wait_for_event must be one of: load, domcontentloaded, networkidle, networkidle0, networkidle2.",
+                            "path": "/v4/screenshot"
+                          },
+                          "status": "fulfilled"
+                        },
+                        {
+                          "url": {
+                            "timestamp": "2026-12-30T13:05:37.775Z",
+                            "status": 400,
+                            "error": "INVALID_PROXY_FORMAT",
+                            "message": "The provided proxy string is not in a valid format. Please check the format (e.g., http://user:pass@host:port).",
+                            "path": "/v4/screenshot"
+                          },
+                          "status": "fulfilled"
+                        },
+                        {
+                          "url": {
+                            "timestamp": "2026-12-30T13:05:37.775Z",
+                            "status": 400,
+                            "error": "proxy_not_allowed",
+                            "message": "This proxy address is not allowed. Only public proxy addresses can be used.",
+                            "path": "/v4/screenshot"
+                          },
+                          "status": "fulfilled"
+                        },
+                        {
+                          "url": {
+                            "timestamp": "2026-12-30T13:05:37.775Z",
+                            "status": 400,
+                            "error": "invalid_proxy_flag",
+                            "message": "classic_proxy and premium_proxy must be true or false.",
+                            "path": "/v4/screenshot"
+                          },
+                          "status": "fulfilled"
+                        },
+                        {
+                          "url": {
+                            "timestamp": "2026-12-30T13:05:37.775Z",
+                            "status": 400,
+                            "error": "invalid_proxy_country",
+                            "message": "The provided country code is invalid. Use a 2-letter ISO code, for example US.",
+                            "path": "/v4/screenshot"
+                          },
+                          "status": "fulfilled"
+                        },
+                        {
+                          "url": {
+                            "timestamp": "2026-12-30T13:05:37.775Z",
+                            "status": 400,
+                            "error": "ERR_PROXY_CONNECTION_FAILED",
+                            "message": "The proxy server could not be reached. Check your proxy.",
+                            "path": "/v4/screenshot"
+                          },
+                          "status": "fulfilled"
+                        },
+                        {
+                          "url": {
+                            "timestamp": "2026-12-30T13:05:37.775Z",
+                            "status": 400,
+                            "error": "invalid_captcha_selectors",
+                            "message": "solve_captcha requires captcha_image and captcha_input selectors.",
+                            "path": "/v4/screenshot"
+                          },
+                          "status": "fulfilled"
+                        },
+                        {
+                          "url": {
+                            "timestamp": "2026-12-30T13:05:37.775Z",
+                            "status": 400,
+                            "error": "invalid_captcha_retries",
+                            "message": "captcha_retries must be a whole number from 1 to 5.",
+                            "path": "/v4/screenshot"
+                          },
+                          "status": "fulfilled"
+                        },
+                        {
+                          "url": {
+                            "timestamp": "2026-12-30T13:05:37.775Z",
+                            "status": 400,
+                            "error": "captcha_image_not_found",
+                            "message": "captcha_image did not match an element on the page. Check the selector.",
+                            "path": "/v4/screenshot"
+                          },
+                          "status": "fulfilled"
+                        },
+                        {
+                          "url": {
+                            "timestamp": "2026-12-30T13:05:37.775Z",
+                            "status": 400,
+                            "error": "invalid_parameter",
+                            "message": "The specified DOM node is not visible on the page or is not a valid HTMLElement.",
+                            "path": "/v4/screenshot"
+                          },
+                          "status": "fulfilled"
+                        },
+                        {
+                          "url": {
+                            "timestamp": "2026-12-30T13:05:37.775Z",
+                            "status": 400,
+                            "error": "INVALID_SELECTOR_CONTEXT",
+                            "message": "The selector could not be found in the page. Check that it matches an element.",
+                            "path": "/v4/screenshot"
+                          },
+                          "status": "fulfilled"
+                        },
+                        {
+                          "url": {
+                            "timestamp": "2026-12-30T13:05:37.775Z",
+                            "status": 400,
+                            "error": "screenshot_too_large",
+                            "message": "The page is too large to capture as one screenshot. Turn off retina, use a smaller width, or capture part of the page with clip or selector.",
+                            "path": "/v4/screenshot"
+                          },
+                          "status": "fulfilled"
+                        },
+                        {
+                          "url": {
+                            "timestamp": "2026-12-30T13:05:37.775Z",
+                            "status": 400,
+                            "error": "SCREENSHOT_CAPTURE_FAILED",
+                            "message": "The capture failed because of a viewport or rendering limit. Try a smaller height, or turn off full_page.",
+                            "path": "/v4/screenshot"
+                          },
+                          "status": "fulfilled"
+                        },
+                        {
+                          "url": {
+                            "timestamp": "2026-12-30T13:05:37.775Z",
+                            "status": 400,
+                            "error": "Invalid_geolocation_parameter",
+                            "message": "The latitude or longitude value is outside the allowed range.",
+                            "path": "/v4/screenshot"
+                          },
+                          "status": "fulfilled"
+                        },
+                        {
+                          "url": {
+                            "timestamp": "2026-12-30T13:05:37.775Z",
+                            "status": 400,
+                            "error": "invalid_css_url",
+                            "message": "The css_url value is not a valid URL.",
+                            "path": "/v4/screenshot"
+                          },
+                          "status": "fulfilled"
+                        },
+                        {
+                          "url": {
+                            "timestamp": "2026-12-30T13:05:37.775Z",
+                            "status": 400,
+                            "error": "invalid_js_url",
+                            "message": "The js_url value is not a valid URL.",
+                            "path": "/v4/screenshot"
+                          },
+                          "status": "fulfilled"
+                        },
+                        {
+                          "url": {
+                            "timestamp": "2026-12-30T13:05:37.775Z",
+                            "status": 400,
+                            "error": "invalid_js_code",
+                            "message": "The JavaScript passed in js is invalid and could not be executed.",
+                            "path": "/v4/screenshot"
+                          },
+                          "status": "fulfilled"
+                        },
+                        {
+                          "url": {
+                            "timestamp": "2026-12-30T13:05:37.775Z",
+                            "status": 400,
+                            "error": "invalid_clipped_area",
+                            "message": "The clip[x], clip[y], clip[width] or clip[height] values are invalid.",
+                            "path": "/v4/screenshot"
+                          },
+                          "status": "fulfilled"
+                        },
+                        {
+                          "url": {
+                            "timestamp": "2026-12-30T13:05:37.775Z",
+                            "status": 400,
+                            "error": "invalid_input_syntax",
+                            "message": "The provided input is not valid for the expected format.",
+                            "path": "/v4/screenshot"
+                          },
+                          "status": "fulfilled"
+                        },
+                        {
+                          "url": {
+                            "timestamp": "2026-12-30T13:05:37.775Z",
+                            "status": 400,
+                            "error": "ERR_SSL_PROTOCOL_ERROR",
+                            "message": "A secure connection could not be established because of an SSL certificate problem on the target site.",
+                            "path": "/v4/screenshot"
+                          },
+                          "status": "fulfilled"
+                        },
+                        {
+                          "url": {
+                            "timestamp": "2026-12-30T13:05:37.775Z",
+                            "status": 400,
+                            "error": "ERR_SSL_UNRECOGNIZED_NAME_ALERT",
+                            "message": "The SSL certificate does not match the domain. The site may be down or may have moved.",
+                            "path": "/v4/screenshot"
+                          },
+                          "status": "fulfilled"
+                        },
+                        {
+                          "url": {
+                            "timestamp": "2026-12-30T13:05:37.775Z",
+                            "status": 400,
+                            "error": "request_aborted",
+                            "message": "The request was aborted before it completed, for example due to a timeout, network issue or cancellation.",
+                            "path": "/v4/screenshot"
+                          },
+                          "status": "fulfilled"
+                        },
+                        {
+                          "url": {
+                            "timestamp": "2026-12-30T13:05:37.775Z",
+                            "status": 400,
+                            "error": "ERR_ADDRESS_UNREACHABLE",
+                            "message": "Target address is unreachable. Please check the URL or network connectivity.",
+                            "path": "/v4/screenshot"
+                          },
+                          "status": "fulfilled"
+                        },
+                        {
+                          "url": {
+                            "timestamp": "2026-12-30T13:05:37.775Z",
+                            "status": 400,
+                            "error": "ERR_INVALID_URL",
+                            "message": "The browser could not open the URL because it is not valid. Check it and try again.",
+                            "path": "/v4/screenshot"
+                          },
+                          "status": "fulfilled"
+                        },
+                        {
+                          "url": {
+                            "timestamp": "2026-12-30T13:05:37.775Z",
+                            "status": 400,
+                            "error": "ERR_CERT_COMMON_NAME_INVALID",
+                            "message": "The website's certificate does not match its domain name.",
+                            "path": "/v4/screenshot"
+                          },
+                          "status": "fulfilled"
+                        },
+                        {
+                          "url": {
+                            "timestamp": "2026-12-30T13:05:37.775Z",
+                            "status": 401,
+                            "error": "invalid_auth_credentials",
+                            "message": "The browser reported that authentication failed. Check the credentials in your proxy URL, or any login details your request sends.",
+                            "path": "/v4/screenshot"
+                          },
+                          "status": "fulfilled"
+                        },
+                        {
+                          "url": {
+                            "timestamp": "2026-12-30T13:05:37.775Z",
+                            "status": 403,
+                            "error": "feature_not_on_plan",
+                            "message": "Your plan allows a timeout up to 100 seconds.",
+                            "path": "/v4/screenshot"
+                          },
+                          "status": "fulfilled"
+                        },
+                        {
+                          "url": {
+                            "timestamp": "2026-12-30T13:05:37.775Z",
+                            "status": 403,
+                            "error": "request_blocked_by_client",
+                            "message": "The page request was blocked in the browser, for example by one of your block options or a blocked request URL.",
+                            "path": "/v4/screenshot"
+                          },
+                          "status": "fulfilled"
+                        },
+                        {
+                          "url": {
+                            "timestamp": "2026-12-30T13:05:37.775Z",
+                            "status": 407,
+                            "error": "network_connection_failed",
+                            "message": "A tunnel connection to the target could not be established. Check the URL and proxy setting.",
+                            "path": "/v4/screenshot"
+                          },
+                          "status": "fulfilled"
+                        },
+                        {
+                          "url": {
+                            "timestamp": "2026-12-30T13:05:37.775Z",
+                            "status": 407,
+                            "error": "ERR_TUNNEL_CONNECTION_FAILED",
+                            "message": "A tunnel to the target failed. Verify the URL and proxy configuration.",
+                            "path": "/v4/screenshot"
+                          },
+                          "status": "fulfilled"
+                        },
+                        {
+                          "url": {
+                            "timestamp": "2026-12-30T13:05:37.775Z",
                             "status": 408,
                             "error": "timeout_error",
                             "message": "The requested selector could not be found within the given time. Please check if the page structure and selector is correct.",
-                            "path": "/v3/screenshot"
+                            "path": "/v4/screenshot"
                           },
-                          "status": "fulfilled",
-                          "error_message": null
+                          "status": "fulfilled"
                         },
                         {
                           "url": {
-                            "timestamp": "2026-07-27T10:19:32.900",
+                            "timestamp": "2026-12-30T13:05:37.775Z",
+                            "status": 408,
+                            "error": "ERR_TIMED_OUT",
+                            "message": "The website took too long to respond.",
+                            "path": "/v4/screenshot"
+                          },
+                          "status": "fulfilled"
+                        },
+                        {
+                          "url": {
+                            "timestamp": "2026-12-30T13:05:37.775Z",
+                            "status": 408,
+                            "error": "ERR_CONNECTION_TIMED_OUT",
+                            "message": "The connection to the website timed out. Check that the site is up, then try again.",
+                            "path": "/v4/screenshot"
+                          },
+                          "status": "fulfilled"
+                        },
+                        {
+                          "url": {
+                            "timestamp": "2026-12-30T13:05:37.775Z",
+                            "status": 409,
+                            "error": "EXECUTION_CONTEXT_DESTROYED",
+                            "message": "The page navigated before an action finished, for example a click or a script. Make sure the page has fully loaded, then try again.",
+                            "path": "/v4/screenshot"
+                          },
+                          "status": "fulfilled"
+                        },
+                        {
+                          "url": {
+                            "timestamp": "2026-12-30T13:05:37.775Z",
+                            "status": 422,
+                            "error": "captcha_solve_failed",
+                            "message": "Every guess was rejected, or the picture had no readable text.",
+                            "path": "/v4/screenshot"
+                          },
+                          "status": "fulfilled"
+                        },
+                        {
+                          "url": {
+                            "timestamp": "2026-12-30T13:05:37.775Z",
+                            "status": 444,
+                            "error": "ERR_CONNECTION_CLOSED",
+                            "message": "The target site unexpectedly closed the connection.",
+                            "path": "/v4/screenshot"
+                          },
+                          "status": "fulfilled"
+                        },
+                        {
+                          "url": {
+                            "timestamp": "2026-12-30T13:05:37.775Z",
+                            "status": 444,
+                            "error": "ERR_EMPTY_RESPONSE",
+                            "message": "The target server closed the connection without returning any data.",
+                            "path": "/v4/screenshot"
+                          },
+                          "status": "fulfilled"
+                        },
+                        {
+                          "url": {
+                            "timestamp": "2026-12-30T13:05:37.775Z",
+                            "status": 495,
+                            "error": "ERR_CERT_AUTHORITY_INVALID",
+                            "message": "The website's certificate is not trusted, for example a self-signed certificate.",
+                            "path": "/v4/screenshot"
+                          },
+                          "status": "fulfilled"
+                        },
+                        {
+                          "url": {
+                            "timestamp": "2026-12-30T13:05:37.775Z",
+                            "status": 495,
+                            "error": "ssl_version_or_cipher_mismatch",
+                            "message": "The browser and the target website have incompatible SSL/TLS versions or ciphers.",
+                            "path": "/v4/screenshot"
+                          },
+                          "status": "fulfilled"
+                        },
+                        {
+                          "url": {
+                            "timestamp": "2026-12-30T13:05:37.775Z",
                             "status": 500,
                             "error": "internal_server_error",
                             "message": "An internal server error occured while processing the request. Please try again or contact support if the issue persists.",
-                            "path": "/v3/screenshot"
+                            "path": "/v4/screenshot"
                           },
-                          "status": "fulfilled",
-                          "error_message": null
+                          "status": "fulfilled"
                         },
                         {
                           "url": {
-                            "timestamp": "2026-07-27T10:19:33.000",
-                            "status": 408,
-                            "error": "timeout_error",
-                            "message": "The request took too long to complete. Please try again later.",
-                            "path": "/v3/screenshot"
+                            "timestamp": "2026-12-30T13:05:37.775Z",
+                            "status": 500,
+                            "error": "ocr_not_configured",
+                            "message": "The captcha solver is not available. Contact support if it keeps happening.",
+                            "path": "/v4/screenshot"
                           },
-                          "status": "fulfilled",
-                          "error_message": null
+                          "status": "fulfilled"
                         },
                         {
                           "url": {
-                            "timestamp": "2026-07-27T10:19:33.100",
-                            "status": 403,
+                            "timestamp": "2026-12-30T13:05:37.775Z",
+                            "status": 502,
                             "error": "ERR_CONNECTION_REFUSED",
-                            "message": "Access to this website is restricted due to country blocking. You might override it using a proxy.",
-                            "path": "/v3/screenshot"
+                            "message": "The website refused the connection. It may be down or blocking our servers. Check that the site is up, or try a proxy.",
+                            "path": "/v4/screenshot"
                           },
-                          "status": "fulfilled",
-                          "error_message": null
+                          "status": "fulfilled"
+                        },
+                        {
+                          "url": {
+                            "timestamp": "2026-12-30T13:05:37.775Z",
+                            "status": 502,
+                            "error": "ERR_CONNECTION_RESET",
+                            "message": "The website closed the connection while it was loading. Try again, or check that the site is up.",
+                            "path": "/v4/screenshot"
+                          },
+                          "status": "fulfilled"
+                        },
+                        {
+                          "url": {
+                            "timestamp": "2026-12-30T13:05:37.775Z",
+                            "status": 502,
+                            "error": "ERR_INVALID_REDIRECT",
+                            "message": "The website sent an invalid redirect. Try the final address of the page instead.",
+                            "path": "/v4/screenshot"
+                          },
+                          "status": "fulfilled"
+                        },
+                        {
+                          "url": {
+                            "timestamp": "2026-12-30T13:05:37.775Z",
+                            "status": 502,
+                            "error": "ERR_INVALID_RESPONSE",
+                            "message": "The website sent a response the browser could not read. Check that the page opens in a normal browser.",
+                            "path": "/v4/screenshot"
+                          },
+                          "status": "fulfilled"
+                        },
+                        {
+                          "url": {
+                            "timestamp": "2026-12-30T13:05:37.775Z",
+                            "status": 502,
+                            "error": "ocr_request_failed",
+                            "message": "The captcha solver did not answer. Try again in a moment.",
+                            "path": "/v4/screenshot"
+                          },
+                          "status": "fulfilled"
+                        },
+                        {
+                          "url": {
+                            "timestamp": "2026-12-30T13:05:37.775Z",
+                            "status": 503,
+                            "error": "temporary_unavailable",
+                            "message": "The request could not be completed due to temporary unavailability, such as a closed browser. Retry the request.",
+                            "path": "/v4/screenshot"
+                          },
+                          "status": "fulfilled"
+                        },
+                        {
+                          "url": {
+                            "timestamp": "2026-12-30T13:05:37.775Z",
+                            "status": 503,
+                            "error": "ERR_SOCKET_NOT_CONNECTED",
+                            "message": "The target page may be temporarily down or may have moved permanently.",
+                            "path": "/v4/screenshot"
+                          },
+                          "status": "fulfilled"
+                        },
+                        {
+                          "url": {
+                            "timestamp": "2026-12-30T13:05:37.775Z",
+                            "status": 503,
+                            "error": "ERR_INTERNET_DISCONNECTED",
+                            "message": "The connection was lost while the page was loading. Try again in a moment.",
+                            "path": "/v4/screenshot"
+                          },
+                          "status": "fulfilled"
                         },
                         {
                           "url": {
@@ -490,40 +791,7 @@
                             "retry_after": 60,
                             "what_you_should_do": "Wait and retry. Back off for at least 60 seconds."
                           },
-                          "status": "fulfilled",
-                          "error_message": null
-                        }
-                      ]
-                    }
-                  },
-                  "scrollingGif": {
-                    "summary": "Scrolling GIF capture",
-                    "value": {
-                      "status": "success",
-                      "meta_data": {
-                        "total_urls": 1,
-                        "successful_urls": 1,
-                        "failed_urls": 0
-                      },
-                      "results": [
-                        {
-                          "url": {
-                            "screenshot": "https://s3.eu-central-2.wasabisys.com/w.storage.apifreaks.com/whoisfreaks_com__a34071f0e507.gif",
-                            "url": "https://whoisfreaks.com/",
-                            "created_at": "2026-06-15T17:59:10.306Z",
-                            "file_type": "gif",
-                            "width": 3840,
-                            "height": 2160,
-                            "fresh": true,
-                            "image_quality": 100,
-                            "scrolling_screenshot": true,
-                            "duration": 10,
-                            "output": "json",
-                            "ttl": "2026-07-15T17:58:43.853Z",
-                            "sizes": null
-                          },
-                          "status": "fulfilled",
-                          "error_message": null
+                          "status": "fulfilled"
                         }
                       ]
                     }
@@ -741,40 +1009,43 @@
       "BulkScreenshotSuccessItem": {
         "type": "object",
         "description": "Per-URL result entry. The `url` field holds either the screenshot metadata or an error object, depending on whether that specific URL was captured successfully.",
-        "required": ["status", "url"],
+        "required": [
+          "status",
+          "url"
+        ],
         "properties": {
           "status": {
             "type": "string",
-            "description": "Processing status of the individual URL. Usually `fulfilled`."
+            "description": "Processing status of the individual URL. `fulfilled` for both captured and failed URLs."
           },
           "url": {
-            "description": "Screenshot metadata for this URL, or an error object if this specific URL could not be captured.",
+            "description": "Screenshot metadata of the submitted URL, or the error details when the URL fails.",
             "oneOf": [
               {
-                "description": "Screenshot metadata with the same structure as the single Website Screenshot API response.",
                 "$ref": "#/components/schemas/BulkScreenshotUrlData"
               },
               {
-                "description": "Per-item error returned when this specific URL cannot be captured.",
                 "$ref": "#/components/schemas/ErrorResponse"
               }
             ]
-          },
-          "error_message": {
-            "type": ["string", "null"],
-            "description": "Error message if processing failed, null if successful."
           }
         }
       },
       "BulkScreenshotUrlData": {
         "type": "object",
-        "description": "Screenshot result data for a single URL. Contains the same fields as the single Website Screenshot API response.",
-        "required": ["screenshot", "url", "created_at"],
+        "description": "Screenshot metadata of the submitted URL. Any request parameter passed is echoed back.",
+        "required": [
+          "screenshot",
+          "url",
+          "created_at",
+          "output",
+          "timeout"
+        ],
         "properties": {
           "screenshot": {
             "type": "string",
             "format": "uri",
-            "description": "URL of the captured screenshot image file."
+            "description": "URL of the captured file."
           },
           "url": {
             "type": "string",
@@ -786,81 +1057,117 @@
             "format": "date-time",
             "description": "Timestamp when the screenshot was created (ISO 8601 format)."
           },
-          "format": {
+          "extracted_html": {
             "type": "string",
-            "description": "Response format type."
+            "description": "URL of the extracted HTML from the webpage.",
+            "format": "uri"
           },
-          "ttl": {
+          "extracted_text": {
             "type": "string",
-            "description": "Cache deadline for this capture (ISO 8601 format). It is the time until which an identical request can reuse the capture, not the time the hosted file is deleted. Hosted files are kept for 90 days."
+            "description": "URL of the extracted plain text from the webpage.",
+            "format": "uri"
+          },
+          "markdown_file": {
+            "type": "string",
+            "format": "uri",
+            "description": "URL of the extracted Markdown from the webpage."
+          },
+          "imagesUrl": {
+            "$ref": "#/components/schemas/ImagesUrl"
+          },
+          "timeout": {
+            "type": "integer",
+            "description": "The timeout duration that was applied in milliseconds."
+          },
+          "output": {
+            "type": "string",
+            "description": "The output type that was used."
           },
           "file_type": {
             "type": "string",
             "description": "The file type of the output."
           },
-          "extracted_html": {
-            "type": "string",
-            "format": "uri",
-            "description": "URL of the extracted HTML from the webpage."
-          },
-          "extracted_text": {
-            "type": "string",
-            "format": "uri",
-            "description": "URL of the extracted plain text from the webpage."
-          },
-          "enable_caching": {
-            "type": "boolean",
-            "description": "Whether caching was enabled (`true`/`false`)."
+          "image_quality": {
+            "type": "integer",
+            "description": "The image quality level that was applied."
           },
           "omit_background": {
             "type": "boolean",
             "description": "Whether background was removed (`true`/`false`)."
           },
-          "destroy_screenshot": {
+          "pdf_options": {
+            "$ref": "#/components/schemas/PdfOptions"
+          },
+          "result_file_name": {
+            "type": "string",
+            "description": "The final filename used for the output file."
+          },
+          "fresh": {
             "type": "boolean",
-            "description": "Whether the screenshot was destroyed after generation (`true`/`false`)."
+            "description": "Whether a fresh render was performed (`true`/`false`)."
           },
           "fail_on_error": {
             "type": "boolean",
             "description": "Whether the request failed on error (`true`/`false`)."
           },
-          "longitude": {
-            "type": "number",
-            "format": "float",
-            "description": "The longitude value used for geolocation."
+          "width": {
+            "type": "integer",
+            "description": "The viewport width that was used in pixels."
           },
-          "latitude": {
-            "type": "number",
-            "format": "float",
-            "description": "The latitude value used for geolocation."
+          "height": {
+            "type": "integer",
+            "description": "The viewport height that was used in pixels."
           },
-          "proxy": {
-            "type": "string",
-            "description": "The proxy configuration used for the request."
-          },
-          "no_cookie_banners": {
+          "full_page": {
             "type": "boolean",
-            "description": "Whether cookie banners were blocked (`true`/`false`)."
+            "description": "Whether full page capture was used (`true`/`false`)."
           },
-          "block_ads": {
+          "thumbnail_width": {
+            "type": "integer",
+            "description": "The thumbnail width that was used in pixels."
+          },
+          "retina": {
             "type": "boolean",
-            "description": "Whether ads were blocked (`true`/`false`)."
+            "description": "Whether retina capture was used (`true`/`false`)."
           },
-          "headers": {
-            "type": "string",
-            "description": "The custom headers that were included in the request."
+          "clip": {
+            "$ref": "#/components/schemas/ClipRect"
           },
-          "cookies": {
+          "adjust_top": {
+            "type": "integer",
+            "description": "The vertical position that was scrolled to in pixels."
+          },
+          "wait_for_event": {
             "type": "string",
-            "description": "The cookies that were included in the request."
+            "description": "The event that triggered the rendering to start."
+          },
+          "delay": {
+            "type": "integer",
+            "description": "The delay duration that was applied in milliseconds."
+          },
+          "lazy_load": {
+            "type": "boolean",
+            "description": "Whether lazy loading was triggered (`true`/`false`)."
+          },
+          "scroll_delay": {
+            "type": "integer",
+            "description": "The delay between scroll steps that was applied in milliseconds."
+          },
+          "selector": {
+            "type": "string",
+            "description": "The element that was selected for rendering."
           },
           "scroll_to_element": {
             "type": "string",
             "description": "The element that was scrolled to before rendering."
           },
-          "selector": {
+          "selector_to_click": {
             "type": "string",
-            "description": "The element that was selected for rendering."
+            "description": "The CSS selector of the element that was clicked before capture."
+          },
+          "click_recursion": {
+            "type": "integer",
+            "description": "The number of times the selector was clicked."
           },
           "blur_selector": {
             "type": "string",
@@ -876,7 +1183,6 @@
           },
           "css_url": {
             "type": "string",
-            "format": "uri",
             "description": "The external CSS URL that was loaded."
           },
           "js": {
@@ -885,8 +1191,15 @@
           },
           "js_url": {
             "type": "string",
-            "format": "uri",
             "description": "The external JavaScript URL that was loaded."
+          },
+          "custom_html": {
+            "type": "string",
+            "description": "The custom HTML content that was rendered."
+          },
+          "markdown": {
+            "type": "string",
+            "description": "The Markdown content that was rendered."
           },
           "user_agent": {
             "type": "string",
@@ -896,49 +1209,53 @@
             "type": "string",
             "description": "The Accept-Language header that was used."
           },
-          "delay": {
-            "type": "integer",
-            "description": "The delay duration that was applied in milliseconds."
+          "dark_mode": {
+            "type": "boolean",
+            "description": "Whether dark mode was enabled (`true`/`false`)."
           },
-          "thumbnail_width": {
+          "grayscale": {
             "type": "integer",
-            "description": "The thumbnail width that was used in pixels."
+            "description": "The grayscale level that was applied (0-100)."
           },
-          "output": {
+          "enable_incognito": {
+            "type": "boolean",
+            "description": "Whether incognito mode was enabled (`true`/`false`)."
+          },
+          "headers": {
             "type": "string",
-            "description": "The output type that was used."
+            "description": "The custom headers that were included in the request."
           },
-          "fresh": {
-            "type": "boolean",
-            "description": "Whether a fresh render was performed (`true`/`false`)."
-          },
-          "lazy_load": {
-            "type": "boolean",
-            "description": "Whether lazy loading was triggered (`true`/`false`)."
-          },
-          "full_page": {
-            "type": "boolean",
-            "description": "Whether full page capture was used (`true`/`false`)."
-          },
-          "retina": {
-            "type": "boolean",
-            "description": "Whether retina capture was used (`true`/`false`)."
-          },
-          "height": {
-            "type": "integer",
-            "description": "The viewport height that was used in pixels."
-          },
-          "width": {
-            "type": "integer",
-            "description": "The viewport width that was used in pixels."
-          },
-          "custom_html": {
+          "cookies": {
             "type": "string",
-            "description": "The custom HTML content that was rendered."
+            "description": "The cookies that were included in the request."
+          },
+          "longitude": {
+            "type": "number",
+            "description": "The longitude value used for geolocation."
+          },
+          "latitude": {
+            "type": "number",
+            "description": "The latitude value used for geolocation."
+          },
+          "timezone": {
+            "type": "string",
+            "description": "The timezone used while rendering."
+          },
+          "block_ads": {
+            "type": "boolean",
+            "description": "Whether ads were blocked (`true`/`false`)."
           },
           "block_chat_widgets": {
             "type": "boolean",
             "description": "Whether chat widgets were blocked (`true`/`false`)."
+          },
+          "block_tracking": {
+            "type": "boolean",
+            "description": "Whether tracking scripts were blocked (`true`/`false`)."
+          },
+          "no_cookie_banners": {
+            "type": "boolean",
+            "description": "Whether cookie banners were blocked (`true`/`false`)."
           },
           "block_js": {
             "type": "boolean",
@@ -988,64 +1305,13 @@
             "type": "string",
             "description": "The specific requests that were blocked."
           },
-          "adjust_top": {
-            "type": "integer",
-            "description": "The vertical position that was scrolled to in pixels."
-          },
-          "image_quality": {
-            "type": "integer",
-            "description": "The image quality level that was applied."
-          },
-          "extract_html": {
-            "type": "boolean",
-            "description": "Whether HTML content was extracted (`true`/`false`)."
-          },
           "extract_text": {
             "type": "boolean",
             "description": "Whether text content was extracted (`true`/`false`)."
           },
-          "dark_mode": {
+          "extract_html": {
             "type": "boolean",
-            "description": "Whether dark mode was enabled (`true`/`false`)."
-          },
-          "block_tracking": {
-            "type": "boolean",
-            "description": "Whether tracking scripts were blocked (`true`/`false`)."
-          },
-          "wait_for_event": {
-            "type": "string",
-            "description": "The event that triggered the rendering to start."
-          },
-          "grayscale": {
-            "type": "integer",
-            "description": "The grayscale level that was applied (0-100)."
-          },
-          "clip": {
-            "$ref": "#/components/schemas/ClipRect",
-            "description": "The dimensions of the clipped area that was captured."
-          },
-          "result_file_name": {
-            "type": "string",
-            "description": "The final filename used for the output file."
-          },
-          "enable_incognito": {
-            "type": "boolean",
-            "description": "Whether incognito mode was enabled (`true`/`false`)."
-          },
-          "timeout": {
-            "type": "integer",
-            "description": "The actual timeout duration that was applied in milliseconds."
-          },
-          "scrolling_screenshot": {
-            "type": "boolean",
-            "description": "Whether scrolling screenshot mode was enabled (`true`/`false`)."
-          },
-          "sizes": {
-            "type": ["array", "null"],
-            "items": {
-              "type": "string"
-            },
-            "description": "Always `null` in a bulk response. Capturing one scrolling page at several sizes is only available on the single Screenshot API."
+            "description": "Whether HTML content was extracted (`true`/`false`)."
           },
           "extract_markdown": {
             "type": "boolean",
@@ -1055,17 +1321,65 @@
             "type": "boolean",
             "description": "Whether image URL extraction was enabled (`true`/`false`)."
           },
-          "scroll_delay": {
-            "type": "integer",
-            "description": "The delay between scroll steps that was applied in milliseconds."
+          "stealth": {
+            "type": "boolean",
+            "description": "Whether stealth mode was enabled (`true`/`false`)."
           },
-          "selector_to_click": {
+          "gpu": {
+            "type": "boolean",
+            "description": "Whether GPU rendering was used (`true`/`false`)."
+          },
+          "proxy": {
             "type": "string",
-            "description": "The CSS selector of the element that was clicked before capture."
+            "description": "The proxy configuration used for the request."
           },
-          "click_recursion": {
+          "classic_proxy": {
+            "type": "boolean",
+            "description": "Whether a datacenter proxy was used (`true`/`false`)."
+          },
+          "premium_proxy": {
+            "type": "boolean",
+            "description": "Whether a residential proxy was used (`true`/`false`)."
+          },
+          "country": {
+            "type": "string",
+            "description": "The proxy country that was used."
+          },
+          "solve_captcha": {
+            "type": "boolean",
+            "description": "Whether the captcha solver was enabled (`true`/`false`)."
+          },
+          "captcha_image": {
+            "type": "string",
+            "description": "The CSS selector of the captcha picture."
+          },
+          "captcha_input": {
+            "type": "string",
+            "description": "The CSS selector of the answer box."
+          },
+          "captcha_submit": {
+            "type": "string",
+            "description": "The CSS selector of the submit button."
+          },
+          "captcha_error": {
+            "type": "string",
+            "description": "The CSS selector of the wrong answer message."
+          },
+          "captcha_refresh": {
+            "type": "string",
+            "description": "The CSS selector of the refresh control."
+          },
+          "captcha_retries": {
             "type": "integer",
-            "description": "The number of times the selector was clicked."
+            "description": "The number of guesses that were allowed."
+          },
+          "ocr_model": {
+            "type": "string",
+            "description": "The recognition model that was used."
+          },
+          "scrolling_screenshot": {
+            "type": "boolean",
+            "description": "Whether scrolling screenshot mode was enabled (`true`/`false`)."
           },
           "video": {
             "type": "boolean",
@@ -1073,49 +1387,56 @@
           },
           "scroll_speed": {
             "type": "string",
-            "description": "Scrolling speed that was used."
+            "description": "The scrolling speed that was used."
           },
           "scroll_back": {
             "type": "boolean",
-            "description": "Whether scroll back was enabled."
+            "description": "Whether the page was scrolled back to top (`true`/`false`)."
           },
           "start_immediately": {
             "type": "boolean",
-            "description": "Whether recording started immediately."
+            "description": "Whether recording started before full page load (`true`/`false`)."
           },
           "duration": {
             "type": "integer",
-            "description": "Duration of scrolling capture in seconds."
+            "description": "The duration of the recording in seconds."
           }
         }
       },
       "ClipRect": {
         "type": "object",
-        "description": "Clipping rectangle dimensions for the captured area.",
-        "required": ["x", "y", "width", "height"],
+        "description": "Area of the page to capture, sent as an object. All four values are required.",
+        "required": [
+          "x",
+          "y",
+          "width",
+          "height"
+        ],
         "properties": {
           "x": {
             "type": "integer",
-            "description": "X position of the clip rectangle in pixels."
+            "description": "X coordinate (in pixels) for the top-left corner of the clip area."
           },
           "y": {
             "type": "integer",
-            "description": "Y position of the clip rectangle in pixels."
+            "description": "Y coordinate (in pixels) for the top-left corner of the clip area."
           },
           "width": {
             "type": "integer",
-            "description": "Width of the clip rectangle in pixels."
+            "description": "Width of the clip area in pixels."
           },
           "height": {
             "type": "integer",
-            "description": "Height of the clip rectangle in pixels."
+            "description": "Height of the clip area in pixels."
           }
         }
       },
       "BulkScreenshotRequest": {
         "type": "object",
         "description": "Request body for bulk screenshot capture.",
-        "required": ["urls"],
+        "required": [
+          "urls"
+        ],
         "properties": {
           "urls": {
             "type": "array",
@@ -1129,196 +1450,133 @@
       },
       "BulkScreenshotUrlItem": {
         "type": "object",
-        "description": "A single URL entry in a bulk screenshot request with per-URL options.",
-        "required": ["url"],
+        "description": "A single URL entry in a bulk screenshot request with per-URL options. Only `url` is required, or `custom_html` or `markdown` in its place.",
         "properties": {
           "url": {
             "type": "string",
-            "format": "uri",
-            "description": "URL of the website to be rendered as a screenshot or other format."
+            "description": "URL of the website to be rendered as a screenshot or other format. Not needed when `custom_html` or `markdown` is sent."
           },
           "file_type": {
             "type": "string",
             "enum": [
-              "PNG",
-              "JPEG",
-              "WEBP",
-              "PDF",
-              "MP4",
-              "GIF",
-              "WEBM",
+              "png",
+              "jpeg",
+              "jpg",
+              "webp",
+              "pdf",
               "mp4",
               "gif",
               "webm"
             ],
-            "description": "Output format. PNG (lossless, transparency), JPEG (compressed, smaller size), WebP (modern, efficient), PDF (document). For scrolling captures: MP4, GIF, WebM. Scrolling capture formats: WEBM (web-optimized), MP4 (widely compatible, default), GIF (short loops).",
-            "default": "PNG"
+            "default": "png",
+            "description": "Output format. Static captures: `png` (lossless, transparency), `jpeg` or `jpg` (compressed, smaller size), `webp` (modern, efficient), `pdf` (document). Scrolling captures: `mp4`, `gif`, `webm`."
           },
           "image_quality": {
             "type": "integer",
-            "description": "Compression level for JPEG output (0-100). Lower = smaller file, higher = better quality. Only applies to JPEG.",
-            "default": 80
+            "default": 80,
+            "description": "Compression level for JPEG output (1-100). Lower = smaller file, higher = better quality. Only applies to JPEG.",
+            "minimum": 1,
+            "maximum": 100
           },
           "omit_background": {
             "type": "boolean",
-            "description": "Replaces simple white/plain backgrounds with transparency for a cut-out effect. Only works with PNG output.",
-            "default": false
+            "default": false,
+            "description": "Replaces simple white/plain backgrounds with transparency for a cut-out effect. Only works with PNG output."
           },
           "pdf_options": {
-            "type": "object",
-            "description": "PDF output options. Applies when file_type is PDF.",
-            "properties": {
-              "format": {
-                "type": "string",
-                "enum": [
-                  "A0",
-                  "A1",
-                  "A2",
-                  "A3",
-                  "A4",
-                  "A5",
-                  "A6",
-                  "Letter",
-                  "Legal",
-                  "Tabloid",
-                  "Ledger"
-                ],
-                "description": "Paper size of the PDF. Applies when file_type is PDF. Without it, width and height are used if set, otherwise the page renders as one long page: A0, A1, A2, A3, A4, A5, A6, Letter, Legal, Tabloid, or Ledger."
-              },
-              "landscape": {
-                "type": "boolean",
-                "description": "Renders the PDF in landscape orientation, swapping the width and height of the paper size. Applies when file_type is PDF.",
-                "default": false
-              },
-              "page_range": {
-                "type": "string",
-                "description": "Pages to keep in the PDF, as start-end, for example 1-3 or 5-5. Pages are rendered first and then trimmed. Has no effect on a single-page PDF. Applies when file_type is PDF."
-              },
-              "media": {
-                "type": "string",
-                "enum": ["print", "screen"],
-                "description": "CSS media type used to render the PDF: print or screen."
-              },
-              "print_background": {
-                "type": "boolean",
-                "description": "Includes background colors and images in the PDF. Applies when file_type is PDF.",
-                "default": false
-              }
-            }
+            "$ref": "#/components/schemas/PdfOptions"
           },
           "result_file_name": {
             "type": "string",
-            "description": "Custom name for the output file. Helps with organized storage and retrieval. Note: non-unique names may overwrite existing files."
-          },
-          "ttl": {
-            "type": "integer",
-            "description": "Time in seconds the render stays cached before auto-invalidation. Use higher values for static pages, lower for dynamic content. Default: 2592000 (30 days).",
-            "default": 2592000
+            "description": "Custom name for the output file, without the extension. Helps with organized storage and retrieval. Note: non-unique names may overwrite existing files."
           },
           "fresh": {
             "type": "boolean",
-            "description": "If `true`, bypasses cache and captures a fresh render. If `false`, returns cached version when available.",
-            "default": true
-          },
-          "enable_caching": {
-            "type": "boolean",
-            "description": "Stores the render in cache for reuse on subsequent identical requests.",
-            "default": false
-          },
-          "destroy_screenshot": {
-            "type": "boolean",
-            "description": "If `true`, screenshot/PDF is not stored on server and must be downloaded immediately.",
-            "default": false
+            "default": false,
+            "description": "If `true`, captures a fresh render of the page. If `false`, returns a stored capture when available."
           },
           "fail_on_error": {
             "type": "boolean",
-            "description": "If `true`, returns an error when the target page responds with 4xx or 5xx status.",
-            "default": false
+            "default": false,
+            "description": "If `true`, returns an error when the target page responds with 4xx or 5xx status."
           },
           "width": {
             "type": "integer",
+            "default": 1680,
             "description": "Viewport width in pixels. Simulates device screen sizes. Max: 7680.",
-            "default": 1680
+            "minimum": 0
           },
           "height": {
             "type": "integer",
+            "default": 876,
             "description": "Viewport height in pixels. Controls how much vertical area is visible. Max: 4320.",
-            "default": 867
+            "minimum": 0
           },
           "full_page": {
             "type": "boolean",
-            "description": "Captures the entire webpage from top to bottom, including scrollable content outside the viewport. Ideal for long-form pages.",
-            "default": false
+            "default": false,
+            "description": "Captures the entire webpage from top to bottom, including scrollable content outside the viewport. Ideal for long-form pages."
           },
           "thumbnail_width": {
             "type": "integer",
-            "description": "Specifies the width of the thumbnail in pixels. Default value is 0 (meaning no specific value is set, and the screenshot is returned at its original resolution)."
+            "description": "Resizes the screenshot to fit a box of this width and height in pixels, keeping the aspect ratio. Not applied with `selector`, PDF or video.",
+            "minimum": 1
           },
           "retina": {
             "type": "boolean",
-            "description": "Captures at 2x resolution for sharper, high-DPI output. Increases file size.",
-            "default": false
+            "default": false,
+            "description": "Captures at 2x resolution for sharper, high-DPI output. Increases file size."
           },
           "clip": {
-            "type": "object",
-            "description": "Area of the page to capture, sent as one nested object with `x`, `y`, `width` and `height` in pixels. Flat fields such as `clip[x]` are ignored in a bulk request. Default: null.",
-            "properties": {
-              "x": {
-                "type": "integer",
-                "description": "X coordinate (in pixels) for the top-left corner of the clip area."
-              },
-              "y": {
-                "type": "integer",
-                "description": "Y coordinate (in pixels) for the top-left corner of the clip area."
-              },
-              "width": {
-                "type": "integer",
-                "description": "Width of the clip area in pixels."
-              },
-              "height": {
-                "type": "integer",
-                "description": "Height of the clip area in pixels."
-              }
-            }
+            "$ref": "#/components/schemas/ClipRect"
           },
           "adjust_top": {
             "type": "integer",
-            "description": "Initial vertical scroll position in pixels before capture. Use to position mid-page content in viewport. Not supported for PDF.",
-            "default": 0
+            "default": 0,
+            "description": "Initial vertical scroll position in pixels before capture. Use to position mid-page content in viewport. Not supported for PDF."
           },
           "wait_for_event": {
             "type": "string",
-            "enum": ["load", "domcontentloaded", "networkidle0", "networkidle2"],
-            "description": "Controls when rendering starts based on the page load lifecycle. `load` waits for all resources, `domcontentloaded` waits for the HTML to be parsed, `networkidle0` waits until there are no network requests for 500ms, and `networkidle2` waits until no more than 2 requests are active for 500ms. Use `networkidle2` when a page keeps one or two long-running requests open, such as a polling call, that stop `networkidle0` from completing. Write the value in lowercase, exactly as listed.",
-            "default": "load"
+            "enum": [
+              "load",
+              "domcontentloaded",
+              "networkidle",
+              "networkidle0",
+              "networkidle2"
+            ],
+            "default": "load",
+            "description": "Controls when rendering starts based on the page load lifecycle. `load` waits for all resources, `domcontentloaded` waits for the HTML to be parsed, `networkidle0` waits until there are no network requests for 500 ms, `networkidle2` waits until no more than 2 requests are active for 500 ms. `networkidle` works as `networkidle0`."
           },
           "delay": {
             "type": "integer",
-            "description": "Wait period in milliseconds before capture. Allows animations, API responses, and dynamic elements to finish rendering. A value above 30000 is cut to 30 seconds and the request still succeeds.",
-            "default": 0
+            "default": 0,
+            "description": "Wait period in milliseconds before capture. Allows animations, API responses, and dynamic elements to finish rendering. Max: 30000."
           },
           "lazy_load": {
             "type": "boolean",
-            "description": "Automatically scrolls the page to trigger lazy-loaded images and components. Ensures complete content capture.",
-            "default": false
+            "default": false,
+            "description": "Automatically scrolls the page to trigger lazy-loaded images and components. Ensures complete content capture."
           },
           "scroll_delay": {
             "type": "integer",
-            "description": "Delay in milliseconds between scroll steps when `lazy_load` is enabled. Use higher values for heavy pages. On a long page, a very high value can push the total time past `timeout` and fail the request.",
-            "default": 500
+            "default": 500,
+            "description": "Delay in milliseconds between scroll steps when `lazy_load` is enabled (0-30000). Use higher values for heavy pages.",
+            "minimum": 0,
+            "maximum": 30000
           },
           "timeout": {
             "type": "integer",
-            "description": "Maximum wait in milliseconds for page load before aborting. Adjust for slow/heavy pages. Default: 100000 (100s).",
-            "default": 100000
+            "default": 100000,
+            "description": "Maximum wait in milliseconds for page load before aborting. Adjust for slow/heavy pages. Max: 100000 (100s).",
+            "maximum": 100000
           },
           "selector": {
             "type": "string",
-            "description": "CSS selector to capture a specific element. Only that element is rendered. Falls back to full page if not found. Default: empty."
+            "description": "CSS selector to capture a specific element. Only that element is rendered. The request fails if the element is not found."
           },
           "scroll_to_element": {
             "type": "string",
-            "description": "Scrolls the page to bring the specified CSS selector into view before capture. Ideal for below-the-fold content. Default: empty."
+            "description": "Scrolls the page to bring the specified CSS selector into view before capture. Ideal for below-the-fold content."
           },
           "selector_to_click": {
             "type": "string",
@@ -1326,16 +1584,18 @@
           },
           "click_recursion": {
             "type": "integer",
-            "description": "Number of times to click the selector (when set via `selector_to_click`).",
-            "default": 1
+            "default": 0,
+            "description": "Number of times to repeat the click on `selector_to_click` (0-50).",
+            "minimum": 0,
+            "maximum": 50
           },
           "blur_selector": {
             "type": "string",
-            "description": "CSS selectors to blur before capture. Masks sensitive data like emails, payments, or personal info. Multiple selectors supported. Default: empty."
+            "description": "CSS selectors to blur before capture. Masks sensitive data like emails, payments, or personal info. Multiple selectors supported."
           },
           "remove_selector": {
             "type": "string",
-            "description": "CSS selectors to remove before capture. Deletes matched elements from DOM. Ideal for cleaning ads, popups, sidebars. Multiple selectors supported. Default: empty."
+            "description": "CSS selectors to remove before capture. Ideal for cleaning ads, popups, sidebars. Multiple selectors supported."
           },
           "css": {
             "type": "string",
@@ -1355,39 +1615,41 @@
           },
           "custom_html": {
             "type": "string",
-            "description": "Custom HTML to render instead of loading a URL. Overrides the url option. Use for capturing specific HTML structures or dynamic content."
+            "description": "Custom HTML to render instead of loading a URL. Use for capturing specific HTML structures or dynamic content."
           },
           "markdown": {
             "type": "string",
-            "description": "Markdown to render instead of loading a URL. Works like custom_html, so you can capture a README or notes without hosting a page."
+            "description": "Markdown to render instead of loading a URL. Works like `custom_html`, so you can capture a README or notes without hosting a page."
           },
           "user_agent": {
             "type": "string",
-            "description": "Custom User-Agent string sent in the request headers."
+            "description": "Custom User-Agent string sent in the request headers. A recent desktop browser string is used by default."
           },
           "accept_languages": {
             "type": "string",
-            "description": "Sets the accepted languages for the HTTP request. This is sent as the Accept-Language header.",
-            "default": "en-US,en;q=0.8"
+            "default": "en-US,en;q=0.8",
+            "description": "Sets the accepted languages for the HTTP request. This is sent as the Accept-Language header."
           },
           "dark_mode": {
             "type": "boolean",
-            "description": "When set to `true`, websites that support prefers-color-scheme: dark will render in dark mode.",
-            "default": false
+            "default": false,
+            "description": "When set to `true`, websites that support prefers-color-scheme: dark will render in dark mode."
           },
           "grayscale": {
             "type": "integer",
+            "default": 0,
             "description": "Applies a grayscale filter to the screenshot. Requires a value from 0 (no effect) to 100 (fully grayscale).",
-            "default": 0
+            "minimum": 0,
+            "maximum": 100
           },
           "enable_incognito": {
             "type": "boolean",
-            "description": "Enables private/incognito browsing. Each render starts with a clean slate - no cookies, cache, or session data persisted.",
-            "default": false
+            "default": false,
+            "description": "Enables private/incognito browsing. Each render starts with a clean slate - no cookies, cache, or session data persisted."
           },
           "headers": {
             "type": "string",
-            "description": "Custom HTTP headers to include as key=value pairs. Use a semicolon to separate multiple headers (e.g., `key1=value1;key2=value2`)."
+            "description": "Custom HTTP headers to include as `Name: value` pairs. Use a semicolon to separate multiple headers (e.g., `X-Header: value; X-Other: value;`)."
           },
           "cookies": {
             "type": "string",
@@ -1395,165 +1657,169 @@
           },
           "longitude": {
             "type": "number",
-            "format": "float",
-            "description": "Specify longitude for the browser Geolocation API. Provide a numeric value. Default: null (not set)."
+            "description": "Specify longitude for the browser Geolocation API (-180 to 180).",
+            "minimum": -180,
+            "maximum": 180
           },
           "latitude": {
             "type": "number",
-            "format": "float",
-            "description": "Specify latitude for the browser Geolocation API. Provide a numeric value. Default: null (not set)."
+            "description": "Specify latitude for the browser Geolocation API (-90 to 90).",
+            "minimum": -90,
+            "maximum": 90
           },
           "timezone": {
             "type": "string",
-            "description": "IANA timezone the browser uses while rendering, such as Asia/Karachi or Europe/London. Useful for clocks and localized dates."
+            "description": "IANA timezone the browser uses while rendering, such as Europe/London or America/New_York. Useful for clocks and localized dates."
           },
           "block_ads": {
             "type": "boolean",
-            "description": "Blocks requests to known ad networks for cleaner, distraction-free screenshots.",
-            "default": false
+            "default": false,
+            "description": "Blocks requests to known ad networks for cleaner, distraction-free screenshots."
           },
           "block_chat_widgets": {
             "type": "boolean",
-            "description": "Blocks live chat popups, support bubbles, and messaging interfaces.",
-            "default": false
+            "default": false,
+            "description": "Blocks live chat popups, support bubbles, and messaging interfaces."
           },
           "block_tracking": {
             "type": "boolean",
-            "description": "Blocks tracking scripts and analytics services for cleaner, privacy-oriented renders.",
-            "default": false
+            "default": false,
+            "description": "Blocks tracking scripts and analytics services for cleaner, privacy-oriented renders."
           },
           "no_cookie_banners": {
             "type": "boolean",
-            "description": "Hides or blocks cookie consent banners and popups before capture.",
-            "default": false
+            "default": false,
+            "description": "Hides or blocks cookie consent banners and popups before capture."
           },
           "block_js": {
             "type": "boolean",
-            "description": "Disables all JavaScript execution. Renders a static version of the page. Speeds up capture but may break dynamic content.",
-            "default": false
+            "default": false,
+            "description": "Disables all JavaScript execution. Renders a static version of the page. Speeds up capture but may break dynamic content."
           },
           "block_stylesheets": {
             "type": "boolean",
-            "description": "Blocks all stylesheets - page renders as raw HTML without visual formatting.",
-            "default": false
+            "default": false,
+            "description": "Blocks all stylesheets - page renders as raw HTML without visual formatting."
           },
           "block_images": {
             "type": "boolean",
-            "description": "Blocks all image resources (jpg, png, gif, webp, svg, etc.) for faster rendering.",
-            "default": false
+            "default": false,
+            "description": "Blocks all image resources (jpg, png, gif, webp, svg, etc.) for faster rendering."
           },
           "block_media": {
             "type": "boolean",
-            "description": "Blocks audio and video resources (mp3, mp4, webm, etc.) from loading.",
-            "default": false
+            "default": false,
+            "description": "Blocks audio and video resources (mp3, mp4, webm, etc.) from loading."
           },
           "block_font": {
             "type": "boolean",
-            "description": "Blocks external font files - page falls back to system defaults. Supported: woff, woff2, ttf, otf, eot.",
-            "default": false
+            "default": false,
+            "description": "Blocks external font files - page falls back to system defaults. Supported: woff, woff2, ttf, otf, eot."
           },
           "block_text_track": {
             "type": "boolean",
-            "description": "Blocks subtitles and caption overlays from loading.",
-            "default": false
+            "default": false,
+            "description": "Blocks subtitles and caption overlays from loading."
           },
           "block_xhr": {
             "type": "boolean",
-            "description": "Blocks all XMLHttpRequest (AJAX) calls - prevents dynamic API-driven content.",
-            "default": false
+            "default": false,
+            "description": "Blocks all XMLHttpRequest (AJAX) calls - prevents dynamic API-driven content."
           },
           "block_fetch": {
             "type": "boolean",
-            "description": "Blocks all Fetch API requests - stops async data loading.",
-            "default": false
+            "default": false,
+            "description": "Blocks all Fetch API requests - stops async data loading."
           },
           "block_event_source": {
             "type": "boolean",
-            "description": "Blocks EventSource (SSE) connections - prevents real-time data streams.",
-            "default": false
+            "default": false,
+            "description": "Blocks EventSource (SSE) connections - prevents real-time data streams."
           },
           "block_web_socket": {
             "type": "boolean",
-            "description": "Blocks WebSocket connections - prevents real-time bidirectional communication.",
-            "default": false
+            "default": false,
+            "description": "Blocks WebSocket connections - prevents real-time bidirectional communication."
           },
           "block_manifest": {
             "type": "boolean",
-            "description": "Blocks manifest files (.json, .webmanifest) - disables PWA-related functionality.",
-            "default": false
+            "default": false,
+            "description": "Blocks manifest files (.json, .webmanifest) - disables PWA-related functionality."
           },
           "block_specific_requests": {
             "type": "string",
-            "description": "Blocks specific requests. Separate rules by comma, space, or newline. A rule without `*` must match the full request URL exactly, including the scheme and path; a bare domain or partial path does not match. A rule with `*` is a wildcard: each `*` matches any run of characters, including dots and slashes, the whole URL must match, and matching is not case-sensitive. Use wildcards for URLs that change on every load, such as a random subdomain or port, for example `https://*.example.com:*/*`. Default: empty."
+            "description": "Blocks specific requests by URL. Separate rules by comma, space, or newline. A rule without `*` must match the full request URL; use `*` as a wildcard, for example `*://*.example.com/*`."
           },
           "extract_text": {
             "type": "boolean",
-            "description": "Strips all HTML and returns visible text as a .txt file. Ideal for text analysis, indexing, or AI pipelines. Only with output=json.",
-            "default": false
+            "default": false,
+            "description": "Strips all HTML and returns visible text as a .txt file. Ideal for text analysis, indexing, or AI pipelines. Only with `output` set to `json`."
           },
           "extract_html": {
             "type": "boolean",
-            "description": "Returns rendered HTML as a .html file (includes JS-executed DOM). Only available with output=json.",
-            "default": false
+            "default": false,
+            "description": "Returns rendered HTML as a .html file (includes JS-executed DOM). Only with `output` set to `json`."
           },
           "extract_markdown": {
             "type": "boolean",
-            "description": "Extracts rendered page content as a structured .md (Markdown) file. Preserves headings, lists, links. Only with output=json.",
-            "default": false
+            "default": false,
+            "description": "Extracts rendered page content as a structured .md (Markdown) file. Preserves headings, lists, links. Only with `output` set to `json`. Not available for PDF."
           },
           "get_image_urls": {
             "type": "boolean",
-            "description": "Extracts all image URLs from the rendered DOM and returns them in structured format. Only with output=json.",
-            "default": false
+            "default": false,
+            "description": "Extracts all image URLs from the rendered DOM and returns them in structured format. Only with `output` set to `json`."
           },
           "stealth": {
             "type": "boolean",
-            "description": "Makes the browser look like a regular visitor for pages that block automated traffic. No extra credits.",
-            "default": false
+            "default": false,
+            "description": "Makes the browser look like a regular visitor for pages that block automated traffic. No extra credits."
           },
           "gpu": {
             "type": "boolean",
-            "description": "Renders the page with a GPU, including WebGL and canvas content. Adds 20 credits per request.",
-            "default": false
+            "default": false,
+            "description": "Renders the page with a GPU, including WebGL and canvas content. Adds 20 credits per request."
           },
           "proxy": {
             "type": "string",
-            "description": "Allows defining a proxy for the connection. Provide a JSON string with keys: server (include port number), username, and password."
+            "description": "Your own HTTP or HTTPS proxy URL, for example `http://user:pass@host:8000`. The port is required."
           },
           "classic_proxy": {
             "type": "boolean",
-            "description": "Loads the page through a datacenter proxy. Adds 20 credits per request. Ignored when premium_proxy is true or a custom proxy is set.",
-            "default": false
+            "default": false,
+            "description": "Loads the page through a datacenter proxy. Adds 20 credits per request. Ignored when `premium_proxy` is `true` or a custom proxy is set."
           },
           "premium_proxy": {
             "type": "boolean",
-            "description": "Loads the page through a residential proxy. Adds 200 credits per request. Used instead of classic_proxy.",
-            "default": false
+            "default": false,
+            "description": "Loads the page through a residential proxy. Adds 200 credits per request. Used instead of `classic_proxy`."
           },
           "country": {
             "type": "string",
-            "description": "Two-letter country code, such as US or DE, for the exit address of classic_proxy or premium_proxy. Ignored when you send your own proxy. Any two-letter code is sent, including one that is not listed. Classic proxy countries: BG, GE, DE, HN, MD, UA, GB, US. Premium proxy countries: AF, AL, DZ, AO, AG, AR, AM, AW, AU, AT, AZ, BS, BH, BD, BB, BY, BE, BZ, BJ, BT, BO, BQ, BA, BW, BR, BN, BG, BF, BI, CV, KH, CM, CA, KY, CF, TD, CL, CN, CO, KM, CG, CR, CI, HR, CU, CW, CY, CZ, CD, DK, DJ, DM, DO, EC, EG, SV, GQ, EE, SZ, ET, FO, FJ, FI, FR, GF, PF, GA, GM, GE, DE, GH, GI, GR, GL, GD, GP, GU, GT, GG, GN, GW, GY, HT, HN, HK, HU, IS, IN, ID, IR, IQ, IE, IL, IT, JM, JP, JE, JO, KZ, KE, XK, KW, KG, LA, LV, LB, LS, LR, LY, LT, MO, MG, MW, MY, MV, ML, MT, MQ, MR, MU, YT, MX, MD, MN, ME, MA, MZ, MM, NA, NP, NL, NC, NZ, NI, NE, NG, MK, NO, OM, PK, PS, PA, PG, PY, PE, PH, PL, PT, PR, QA, RE, RO, RU, RW, KN, LC, VC, WS, SA, SN, RS, SC, SL, SG, SK, SI, SB, SO, ZA, KR, SS, ES, LK, SD, SR, SE, CH, SY, TW, TJ, TZ, TH, TL, TG, TO, TT, TN, TR, TM, UG, UA, AE, GB, US, UY, UZ, VE, VN, YE, ZM, ZW."
+            "description": "Two-letter country code, such as US or DE, for the exit address of `classic_proxy` or `premium_proxy`. Ignored when you send your own proxy.",
+            "minLength": 2,
+            "maxLength": 2
           },
           "solve_captcha": {
             "type": "boolean",
-            "description": "Solves a captcha made of text drawn in a picture, then takes the screenshot. Requires captcha_image and captcha_input. It reads text inside a picture only; checkbox challenges and challenges that ask you to select pictures are not supported. Adds 20 credits per request.",
-            "default": false
+            "default": false,
+            "description": "Solves a captcha made of text drawn in a picture, then takes the screenshot. Requires `captcha_image` and `captcha_input`. Adds 20 credits per request."
           },
           "captcha_image": {
             "type": "string",
-            "description": "CSS selector of the captcha picture, for example `#captcha-img`. Required when solve_captcha is true. The solver waits up to 30 seconds for it to appear."
+            "description": "CSS selector of the captcha picture, for example `#captcha-img`. Required with `solve_captcha`."
           },
           "captcha_input": {
             "type": "string",
-            "description": "CSS selector of the box the answer is typed into. Required when solve_captcha is true."
+            "description": "CSS selector of the box the answer is typed into. Required with `solve_captcha`."
           },
           "captcha_submit": {
             "type": "string",
-            "description": "CSS selector of the button to click after the answer is typed. Without it the answer is typed but no button is pressed, which works only when the page checks the answer as you type."
+            "description": "CSS selector of the button to click after the answer is typed."
           },
           "captcha_error": {
             "type": "string",
-            "description": "CSS selector of the message shown for a wrong answer. While it is visible, the solver tries again. Without it the solver cannot tell that a guess was wrong and makes one try."
+            "description": "CSS selector of the message shown for a wrong answer. While it is visible, the solver tries again."
           },
           "captcha_refresh": {
             "type": "string",
@@ -1568,60 +1834,75 @@
           },
           "ocr_model": {
             "type": "string",
-            "enum": ["mini-ocr-v1", "ocr-v1"],
+            "enum": [
+              "mini-ocr-v1",
+              "ocr-v1"
+            ],
             "default": "mini-ocr-v1",
-            "description": "Recognition model used by the captcha solver: mini-ocr-v1 (default) or ocr-v1."
+            "description": "Recognition model used by the captcha solver: `mini-ocr-v1` or `ocr-v1`."
           },
           "scrolling_screenshot": {
             "type": "boolean",
-            "description": "Enables scrolling screenshot mode to capture a video (webm, gif, mp4) of the webpage.",
-            "default": false
-          },
-          "scroll_speed": {
-            "type": "string",
-            "enum": ["normal", "fast", "slow"],
-            "description": "Scrolling speed: fast, normal (default), or slow. Affects render time and output pacing.",
-            "default": "normal"
-          },
-          "duration": {
-            "type": "integer",
-            "description": "Duration of scrolling action in seconds (0-60). Higher = longer video. Default: null (full page scroll).",
-            "minimum": 0,
-            "maximum": 60
-          },
-          "scroll_back": {
-            "type": "boolean",
-            "description": "If `true`, scrolls to bottom then back to top, creating a seamless loop.",
-            "default": false
-          },
-          "start_immediately": {
-            "type": "boolean",
-            "description": "Starts recording immediately without waiting for full page load.",
-            "default": false
+            "default": false,
+            "description": "Enables scrolling screenshot mode to capture a video (webm, gif, mp4) of the webpage. Adds 20 credits per request."
           },
           "video": {
             "type": "boolean",
-            "description": "Records visible viewport only for a specified duration. Use with `duration` parameter. Ideal for dashboards and animations.",
-            "default": false
+            "default": false,
+            "description": "Records visible viewport only for a specified duration. Use with the `duration` parameter. Ideal for dashboards and animations."
           },
-          "output": {
+          "scroll_speed": {
             "type": "string",
-            "enum": ["json"],
-            "default": "json",
-            "description": "A bulk request always returns JSON with a hosted file URL for each URL. Any other value is ignored. To get the image back directly, use the single Screenshot API."
+            "enum": [
+              "normal",
+              "fast",
+              "slow"
+            ],
+            "default": "normal",
+            "description": "Scrolling speed: `fast`, `normal` or `slow`. Affects render time and output pacing."
           },
-          "format": {
-            "type": "string",
-            "enum": ["json"],
-            "default": "json",
-            "description": "Response format: json (default)."
+          "scroll_back": {
+            "type": "boolean",
+            "default": false,
+            "description": "If `true`, scrolls to bottom then back to top, creating a seamless loop."
+          },
+          "start_immediately": {
+            "type": "boolean",
+            "default": false,
+            "description": "Starts recording immediately without waiting for full page load."
+          },
+          "duration": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Duration of the recording in seconds. Max: 100. Required with `video`. For scrolling captures, the full page is scrolled when it is not set."
           }
-        }
+        },
+        "anyOf": [
+          {
+            "required": [
+              "url"
+            ]
+          },
+          {
+            "required": [
+              "custom_html"
+            ]
+          },
+          {
+            "required": [
+              "markdown"
+            ]
+          }
+        ]
       },
       "BulkScreenshotMetaData": {
         "type": "object",
         "description": "Metadata about the bulk screenshot request results.",
-        "required": ["total_urls", "successful_urls", "failed_urls"],
+        "required": [
+          "total_urls",
+          "successful_urls",
+          "failed_urls"
+        ],
         "properties": {
           "total_urls": {
             "type": "integer",
@@ -1640,7 +1921,11 @@
       "BulkScreenshotResponse": {
         "type": "object",
         "description": "Bulk screenshot response containing status, metadata, and per-URL results.",
-        "required": ["status", "meta_data", "results"],
+        "required": [
+          "status",
+          "meta_data",
+          "results"
+        ],
         "properties": {
           "status": {
             "type": "string",
@@ -1664,7 +1949,9 @@
       "ErrorResponse": {
         "type": "object",
         "description": "Standard error envelope returned by the API on failed requests.",
-        "required": ["message"],
+        "required": [
+          "message"
+        ],
         "properties": {
           "error": {
             "type": "string",
@@ -1686,6 +1973,74 @@
             "type": "string",
             "format": "date-time",
             "description": "Timestamp when the error occurred (ISO 8601)."
+          }
+        }
+      },
+      "PdfOptions": {
+        "type": "object",
+        "description": "PDF settings, sent as an object. Applies when `file_type` is `pdf`.",
+        "properties": {
+          "format": {
+            "type": "string",
+            "enum": [
+              "A0",
+              "A1",
+              "A2",
+              "A3",
+              "A4",
+              "A5",
+              "A6",
+              "Letter",
+              "Legal",
+              "Tabloid",
+              "Ledger"
+            ],
+            "description": "Paper size of the PDF: `A0` to `A6`, `Letter`, `Legal`, `Tabloid` or `Ledger`. Ignored with `full_page`."
+          },
+          "landscape": {
+            "type": "boolean",
+            "default": false,
+            "description": "Renders the PDF in landscape orientation."
+          },
+          "page_range": {
+            "type": "string",
+            "description": "Pages to keep in the PDF, for example `1-3`, `3` or `1-3, 5`. Ignored with `full_page`."
+          },
+          "media": {
+            "type": "string",
+            "enum": [
+              "print",
+              "screen"
+            ],
+            "description": "CSS media type used to render the PDF: `print` or `screen`.",
+            "default": "print"
+          },
+          "print_background": {
+            "type": "boolean",
+            "default": false,
+            "description": "Includes background colors and images in the PDF."
+          }
+        }
+      },
+      "ImagesUrl": {
+        "type": "object",
+        "description": "Image URLs extracted from the webpage.",
+        "required": [
+          "total",
+          "images"
+        ],
+        "properties": {
+          "total": {
+            "type": "integer",
+            "description": "Total number of images found."
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "List of image URLs."
           }
         }
       }
