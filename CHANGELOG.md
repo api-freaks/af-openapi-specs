@@ -10,6 +10,9 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Bulk Screenshot response**: the `url` object of each result now lists every field, including `error`, `message`, `status`, `path` and `timestamp` for a URL that failed. `ttl` and `error_message` are removed, since the API does not return them.
 - **Bulk Screenshot request**: takes the same per-URL options as the single API, except `output`, `zero_retention`, `multiple_scrolling` and `sizes`. `ttl`, `enable_caching` and `destroy_screenshot` are removed.
 - **Wording**: parameter, response and error descriptions match the reference pages in both specs. Bulk examples are live responses.
+- **`ocr_model`**: removed from the request and response of both specs. The captcha solver takes no model as input.
+- **`output: image`**: documented as a 302 redirect to the file, not raw bytes in a 200.
+- **Option rules**: videos do not support extraction, `video` and `scrolling_screenshot` cannot be combined, `sizes` is rejected without `multiple_scrolling`, and `lazy_load` overrides `scroll_to_element` and `adjust_top`.
 
 ## [0.6.6] - 2026-12-30
 

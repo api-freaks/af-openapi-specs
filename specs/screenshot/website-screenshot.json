@@ -121,7 +121,7 @@
         },
         "responses": {
           "200": {
-            "description": "Capture succeeded. JSON with the link to the hosted file, or the file itself when `output` is `image`.",
+            "description": "Capture succeeded. JSON with the link to the hosted file.",
             "headers": {
               "X-AF-Credits-Cost": {
                 "$ref": "#/components/headers/X-AF-Credits-Cost"
@@ -251,30 +251,27 @@
                     }
                   }
                 }
-              },
-              "image/png": {
+              }
+            }
+          },
+          "302": {
+            "description": "Capture succeeded with `output` set to `image`. Redirects to the file.",
+            "headers": {
+              "Location": {
+                "description": "URL of the captured file.",
                 "schema": {
                   "type": "string",
-                  "format": "binary"
+                  "format": "uri"
                 }
               },
-              "image/jpeg": {
-                "schema": {
-                  "type": "string",
-                  "format": "binary"
-                }
+              "X-AF-Credits-Cost": {
+                "$ref": "#/components/headers/X-AF-Credits-Cost"
               },
-              "image/webp": {
-                "schema": {
-                  "type": "string",
-                  "format": "binary"
-                }
+              "X-Concurrent-Threads": {
+                "$ref": "#/components/headers/X-Concurrent-Threads"
               },
-              "application/pdf": {
-                "schema": {
-                  "type": "string",
-                  "format": "binary"
-                }
+              "X-Concurrent-Threads-Active": {
+                "$ref": "#/components/headers/X-Concurrent-Threads-Active"
               }
             }
           },
@@ -806,7 +803,7 @@
                       "timestamp": "2026-12-30T13:05:37.775Z",
                       "status": 400,
                       "error": "request_aborted",
-                      "message": "The request was aborted before it completed, for example due to a timeout, network issue or cancellation.",
+                      "message": "The browser aborted the request before it completed, for example because the page navigated away or a resource load was cancelled.",
                       "path": "/v4/screenshot"
                     }
                   },
@@ -1655,7 +1652,7 @@
               "image"
             ],
             "default": "json",
-            "description": "Set the output format. `json` returns metadata with a hosted file URL. `image` streams the raw file bytes directly."
+            "description": "Set the output format. `json` returns metadata with a hosted file URL. `image` redirects (302) to the file and is not available for videos."
           },
           "file_type": {
             "type": "string",
@@ -1670,7 +1667,7 @@
               "webm"
             ],
             "default": "png",
-            "description": "Output format. Static captures: `png` (lossless, transparency), `jpeg` or `jpg` (compressed, smaller size), `webp` (modern, efficient), `pdf` (document). Scrolling captures: `mp4`, `gif`, `webm`."
+            "description": "Output format. Static captures: `png` (lossless, transparency), `jpeg` or `jpg` (compressed, smaller size), `webp` (modern, efficient), `pdf` (document). Scrolling captures: `mp4`, `gif`, `webm`. A `gif` is always 1280 px wide."
           },
           "image_quality": {
             "type": "integer",
@@ -1682,7 +1679,7 @@
           "omit_background": {
             "type": "boolean",
             "default": false,
-            "description": "Replaces simple white/plain backgrounds with transparency for a cut-out effect. Only works with PNG output."
+            "description": "Makes the default white page background transparent. A background set by the page stays. Only works with PNG output."
           },
           "pdf_options": {
             "$ref": "#/components/schemas/PdfOptions"
@@ -1704,7 +1701,7 @@
           "fail_on_error": {
             "type": "boolean",
             "default": false,
-            "description": "If `true`, returns an error when the target page responds with 4xx or 5xx status."
+            "description": "If `true`, returns a 500 error when the target page responds with 4xx or 5xx status. Not used for videos, `custom_html` or `markdown`."
           },
           "width": {
             "type": "integer",
@@ -1739,7 +1736,7 @@
           "adjust_top": {
             "type": "integer",
             "default": 0,
-            "description": "Initial vertical scroll position in pixels before capture. Use to position mid-page content in viewport. Not supported for PDF."
+            "description": "Initial vertical scroll position in pixels before capture. Use to position mid-page content in viewport. Not supported for PDF. No effect with `full_page`, `lazy_load` or `scroll_to_element`."
           },
           "wait_for_event": {
             "type": "string",
@@ -1778,11 +1775,11 @@
           },
           "selector": {
             "type": "string",
-            "description": "CSS selector to capture a specific element. Only that element is rendered. The request fails if the element is not found."
+            "description": "CSS selector to capture a specific element. Only that element is rendered. The request fails if the element is not found. Cannot be used with `full_page`."
           },
           "scroll_to_element": {
             "type": "string",
-            "description": "Scrolls the page to bring the specified CSS selector into view before capture. Ideal for below-the-fold content."
+            "description": "Scrolls the page to bring the specified CSS selector into view before capture. Ideal for below-the-fold content. No effect with `lazy_load`."
           },
           "selector_to_click": {
             "type": "string",
@@ -1859,7 +1856,7 @@
           },
           "cookies": {
             "type": "string",
-            "description": "Cookies to include in the request before rendering. Supports single or multiple cookies. Example: `cookie=value; otherCookie=otherValue;`."
+            "description": "Cookies to include in the request before rendering. Supports single or multiple cookies. Example: `cookie=value; otherCookie=otherValue;`. Not used with `custom_html` or `markdown`."
           },
           "longitude": {
             "type": "number",
@@ -1885,12 +1882,12 @@
           "block_chat_widgets": {
             "type": "boolean",
             "default": false,
-            "description": "Blocks live chat popups, support bubbles, and messaging interfaces."
+            "description": "Hides live chat popups, support bubbles, and messaging interfaces."
           },
           "block_tracking": {
             "type": "boolean",
             "default": false,
-            "description": "Blocks tracking scripts and analytics services for cleaner, privacy-oriented renders."
+            "description": "Blocks tracking scripts and analytics services for cleaner, privacy-oriented renders. Also blocks ads."
           },
           "no_cookie_banners": {
             "type": "boolean",
@@ -1959,17 +1956,17 @@
           "extract_text": {
             "type": "boolean",
             "default": false,
-            "description": "Strips all HTML and returns visible text as a .txt file. Ideal for text analysis, indexing, or AI pipelines. Only with `output` set to `json`."
+            "description": "Strips all HTML and returns visible text as a .txt file. Ideal for text analysis, indexing, or AI pipelines. Only with `output` set to `json`. Not available for videos."
           },
           "extract_html": {
             "type": "boolean",
             "default": false,
-            "description": "Returns rendered HTML as a .html file (includes JS-executed DOM). Only with `output` set to `json`."
+            "description": "Returns rendered HTML as a .html file (includes JS-executed DOM). Only with `output` set to `json`. Not available for videos."
           },
           "extract_markdown": {
             "type": "boolean",
             "default": false,
-            "description": "Extracts rendered page content as a structured .md (Markdown) file. Preserves headings, lists, links. Only with `output` set to `json`. Not available for PDF."
+            "description": "Extracts rendered page content as a structured .md (Markdown) file. Preserves headings, lists, links. Only with `output` set to `json`. Not available for PDF or videos."
           },
           "get_image_urls": {
             "type": "boolean",
@@ -1988,7 +1985,7 @@
           },
           "proxy": {
             "type": "string",
-            "description": "Your own HTTP or HTTPS proxy URL, for example `http://user:pass@host:8000`. The port is required."
+            "description": "Your own HTTP or HTTPS proxy URL, for example `http://user:pass@host:8000`. The port is required, and cannot be 80 for HTTP or 443 for HTTPS."
           },
           "classic_proxy": {
             "type": "boolean",
@@ -2013,7 +2010,7 @@
           },
           "captcha_image": {
             "type": "string",
-            "description": "CSS selector of the captcha picture, for example `#captcha-img`. Required with `solve_captcha`."
+            "description": "CSS selector of the captcha picture, for example `#captcha-img`. Required with `solve_captcha`. The capture waits up to 30 seconds for it to appear."
           },
           "captcha_input": {
             "type": "string",
@@ -2038,15 +2035,6 @@
             "default": 3,
             "description": "Number of guesses the solver makes, from 1 to 5. When every guess is rejected, the request fails."
           },
-          "ocr_model": {
-            "type": "string",
-            "enum": [
-              "mini-ocr-v1",
-              "ocr-v1"
-            ],
-            "default": "mini-ocr-v1",
-            "description": "Recognition model used by the captcha solver: `mini-ocr-v1` or `ocr-v1`."
-          },
           "scrolling_screenshot": {
             "type": "boolean",
             "default": false,
@@ -2055,7 +2043,7 @@
           "video": {
             "type": "boolean",
             "default": false,
-            "description": "Records visible viewport only for a specified duration. Use with the `duration` parameter. Ideal for dashboards and animations."
+            "description": "Records visible viewport only for a specified duration. Use with the `duration` parameter. Ideal for dashboards and animations. Cannot be used with `scrolling_screenshot`."
           },
           "scroll_speed": {
             "type": "string",
@@ -2080,7 +2068,7 @@
           "multiple_scrolling": {
             "type": "boolean",
             "default": false,
-            "description": "Captures multiple scrolling screenshots at different viewport sizes in one request. Requires the `sizes` parameter."
+            "description": "Captures multiple scrolling screenshots at different viewport sizes in one request. Requires `scrolling_screenshot` and `sizes`."
           },
           "sizes": {
             "type": "array",
@@ -2089,12 +2077,12 @@
             "items": {
               "$ref": "#/components/schemas/ScreenshotSize"
             },
-            "description": "List of screen sizes, one video per size. Max: 10. Required when `multiple_scrolling` is `true`."
+            "description": "List of screen sizes, one video per size. Max: 10. Required when `multiple_scrolling` is `true`, and rejected without it."
           },
           "duration": {
             "type": "integer",
             "minimum": 0,
-            "description": "Duration of the recording in seconds. Max: 100. Required with `video`. For scrolling captures, the full page is scrolled when it is not set."
+            "description": "Duration of the recording in seconds. Longer values are cut to 100. Required with `video`. For scrolling captures, it is the longest the scroll may take, and the full page is scrolled when it is not set."
           }
         }
       },
@@ -2549,10 +2537,6 @@
           "captcha_retries": {
             "type": "integer",
             "description": "The number of guesses that were allowed."
-          },
-          "ocr_model": {
-            "type": "string",
-            "description": "The recognition model that was used."
           },
           "scrolling_screenshot": {
             "type": "boolean",
